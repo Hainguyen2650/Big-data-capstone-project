@@ -4,7 +4,7 @@ import hashlib
 import os
 import re
 import shutil
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable
 from typing import Any
@@ -282,6 +282,7 @@ def _collect_ssc_with_browser(
     lookback_days: int, download_dir: str, max_downloads: int | None = None,
     existing_files: dict[str, list[dict[str, Any]]] | None = None,
     on_record: Callable[[dict[str, Any]], None] | None = None,
+    start_date: date | None = None,
 ):
 
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -292,7 +293,8 @@ def _collect_ssc_with_browser(
     output_dir = Path(download_dir).expanduser().resolve()
     resume_dir = Path(os.getenv("COLLECTOR_RESUME_DIR", "")).expanduser() if os.getenv("COLLECTOR_RESUME_DIR") else None
     existing_files = existing_files or {}
-    cutoff = datetime.now() - timedelta(days=lookback_days)
+    cutoff = (datetime(start_date.year, start_date.month, start_date.day)
+              if start_date else datetime.now() - timedelta(days=lookback_days))
     records_by_id: dict[str, dict[str, Any]] = {}
     attempted = 0
 
@@ -306,7 +308,10 @@ def _collect_ssc_with_browser(
             for _page_number in range(1137):
                 download_buttons = page.locator('a[id^="pt9:t1:"][id$="cil4z"]')
                 row_count = download_buttons.count()
-                page_records: list[dict[str, Any]] = []
+                # Keep the original DOM row index alongside each filtered BCTC
+                # record. The download button locator still addresses all rows,
+                # not just the rows that matched REPORT_TERMS.
+                page_records: list[tuple[int, dict[str, Any]]] = []
 
                 for row_index in range(row_count):
                     button = download_buttons.nth(row_index)
@@ -345,6 +350,8 @@ def _collect_ssc_with_browser(
                         ],
                         "raw_metadata": {
                             "listing_page": source_url,
+                            "listing_page_number": _page_number + 1,
+                            "listing_row_index": row_index,
                             "listing_text": listing_text,
                             "exchange": cells[1].strip(),
                             "company_name": cells[4].strip(),
@@ -354,13 +361,14 @@ def _collect_ssc_with_browser(
                         },
                     }
                     records_by_id[fingerprint] = record
-                    page_records.append(record)
+                    page_records.append((row_index, record))
 
-                dated = [r["published_at"] for r in page_records if r["published_at"]]
+                dated = [record["published_at"] for _, record in page_records
+                         if record["published_at"]]
                 if dated and max(dated) < cutoff:
                     break
 
-                for row_index, record in enumerate(page_records):
+                for source_row_index, record in page_records:
                     if record["published_at"] and record["published_at"] < cutoff:
                         continue
                     if any(item.get("object_uri") for item in record["local_files"]):
@@ -391,7 +399,7 @@ def _collect_ssc_with_browser(
                         })
                         continue
 
-                    button = download_buttons.nth(row_index)
+                    button = download_buttons.nth(source_row_index)
                     temp_path: Path | None = None
                     try:
                         with page.expect_download(timeout=timeout_ms) as pending:
@@ -433,7 +441,7 @@ def _collect_ssc_with_browser(
                     page.wait_for_timeout(500)
 
                 if on_record:
-                    for record in page_records:
+                    for _, record in page_records:
                         on_record(record)
 
                 if max_downloads is not None and attempted >= max_downloads:
@@ -478,13 +486,16 @@ def collect_disclosures(
     max_downloads: int | None = None,
     existing_files: dict[str, list[dict[str, Any]]] | None = None,
     on_record: Callable[[dict[str, Any]], None] | None = None,
+    start_date: date | None = None,
 ) -> list[dict[str, Any]]:
     """Fetch listing pages and optionally download report attachments locally."""
     if source not in SOURCE_CONFIG:
         raise ValueError(f"Unsupported source: {source}")
 
     if source == "ssc" and download_dir:
-        return _collect_ssc_with_browser(lookback_days, download_dir, max_downloads, existing_files, on_record)
+        return _collect_ssc_with_browser(
+            lookback_days, download_dir, max_downloads, existing_files, on_record, start_date
+        )
 
     import os
 
@@ -521,7 +532,8 @@ def collect_disclosures(
     # filter only when a date is actually available.
     from datetime import timedelta
 
-    cutoff = datetime.now() - timedelta(days=lookback_days)
+    cutoff = (datetime(start_date.year, start_date.month, start_date.day)
+              if start_date else datetime.now() - timedelta(days=lookback_days))
     recent_records = [r for r in records if r["published_at"] is None or r["published_at"] >= cutoff]
     if download_dir:
         output_dir = Path(download_dir).expanduser().resolve()

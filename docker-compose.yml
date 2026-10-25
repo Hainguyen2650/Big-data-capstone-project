@@ -10,6 +10,8 @@ services:
       - ./airflow/.env
     environment:
       COLLECTOR_RESUME_DIR: /opt/airflow/checkpoints/ssc-checkpoint
+      COLLECTOR_START_DATE: "2025-10-25"
+      COLLECTOR_MAX_DOWNLOADS: "200"
     ports:
       - "8081:8080"
     volumes:

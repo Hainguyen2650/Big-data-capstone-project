@@ -1,8 +1,12 @@
 airflow/.env
-data/
+data/landing/ssc_manual_sample
+data/landing/sample_ssc_disclosures_20261012.json 
 data/airflow-logs/
-.tmp_ssc_probe/
 bctc/
 bctc bank/
+__pycache__/
+*.py[cod]
 docs/
-airflow/.dockerignore
+spark/
+k8s/bronze
+samples/bronze-demo

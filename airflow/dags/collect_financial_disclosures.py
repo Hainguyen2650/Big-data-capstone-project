@@ -5,7 +5,7 @@ import json
 import os
 import shutil
 import tempfile
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pendulum
 from airflow.decorators import dag, task
@@ -18,15 +18,15 @@ from minio_storage import upload_record_files
 
 POSTGRES_CONN_ID = os.getenv("COLLECTOR_POSTGRES_CONN_ID", "financial_postgres")
 LOOKBACK_DAYS = int(os.getenv("COLLECTOR_LOOKBACK_DAYS", "7"))
-# HNX currently has no verified BCTC listing URL for this collector. Keep it out
-# of scheduled runs until a public report listing/endpoint has been identified.
+START_DATE = os.getenv("COLLECTOR_START_DATE", "2025-10-25").strip()
+MAX_DOWNLOADS = int(os.getenv("COLLECTOR_MAX_DOWNLOADS", "200"))
 ENABLED_SOURCES = ("ssc",)
 
 
 @dag(
     dag_id="collect_financial_disclosures",
     description="Discover BCTC announcements from HNX and UBCKNN/SSC and register metadata in PostgreSQL",
-    schedule="0 7 * * *",
+    schedule="0 19 * * *",
     start_date=pendulum.datetime(2026, 1, 1, tz="Asia/Ho_Chi_Minh"),
     catchup=False,
     max_active_runs=1,
@@ -57,11 +57,25 @@ def collect_financial_disclosures():
         lookback_days = int(run_conf.get("lookback_days", LOOKBACK_DAYS))
         if not 1 <= lookback_days <= 3650:
             raise ValueError("lookback_days must be between 1 and 3650")
-        max_downloads = run_conf.get("max_downloads")
-        if max_downloads is not None:
-            max_downloads = int(max_downloads)
-            if not 1 <= max_downloads <= 1000:
-                raise ValueError("max_downloads must be between 1 and 1000")
+        if "start_date" in run_conf:
+            start_date_value = run_conf["start_date"]
+        elif "lookback_days" in run_conf:
+            start_date_value = None
+        else:
+            start_date_value = START_DATE
+        if start_date_value is not None and start_date_value != "":
+            if not isinstance(start_date_value, str):
+                raise ValueError("start_date must use YYYY-MM-DD format")
+            try:
+                start_date = date.fromisoformat(start_date_value)
+            except ValueError as exc:
+                raise ValueError("start_date must use YYYY-MM-DD format") from exc
+        else:
+            start_date = None
+
+        max_downloads = int(run_conf.get("max_downloads", MAX_DOWNLOADS))
+        if not 1 <= max_downloads <= 1000:
+            raise ValueError("max_downloads must be between 1 and 1000")
 
         hook = PostgresHook(postgres_conn_id=POSTGRES_CONN_ID)
         conn = hook.get_conn()
@@ -95,6 +109,7 @@ def collect_financial_disclosures():
                 source, lookback_days, work_dir,
                 max_downloads=max_downloads if source == "ssc" else None,
                 existing_files=existing_files,
+                start_date=start_date,
                 on_record=lambda record: checkpoint_uploads.__setitem__(
                     0, checkpoint_uploads[0] + _checkpoint_record(
                         conn, record, f"{run_id}:{source}", upload_record_files
