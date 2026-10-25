@@ -1,6 +1,6 @@
 # Big Data Capstone: Financial Disclosures
 
-This repository contains the SSC disclosure crawler and the Spark-to-Iceberg Bronze pipeline. The project has its own Kubernetes cluster, **`k3d-big-data-capstone`** (1 server + 2 agents). Do not switch this project to the separate `k3d-stock-k3d` cluster.
+This repository contains the SSC disclosure crawler and the Spark-to-Iceberg Bronze pipeline. The project has its own Kubernetes cluster, **`k3d-big-data-capstone`** (1 server + 2 agents).
 
 ## Data flow
 
