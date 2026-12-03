@@ -1,0 +1,61 @@
+{
+  "feature_rows": 990,
+  "tickers": 100,
+  "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "facts": {
+    "rows": 357779,
+    "blank_amounts": 0,
+    "mapped_core_rows": 34584,
+    "by_statement": {
+      "notes": 214725,
+      "balance_sheet": 69358,
+      "cash_flow": 43993,
+      "income_statement": 26967,
+      "plan": 2736
+    },
+    "tickers": 100
+  },
+  "ratio_non_null": {
+    "current_ratio": 798,
+    "quick_ratio_ex_inventory": 678,
+    "cash_ratio": 798,
+    "liabilities_to_assets": 988,
+    "liabilities_to_equity": 988,
+    "gross_margin": 799,
+    "operating_margin": 799,
+    "net_margin": 799,
+    "roa_average_assets": 887,
+    "roe_average_equity": 887,
+    "operating_cashflow_to_net_income": 988,
+    "operating_cashflow_to_current_liabilities": 798
+  },
+  "checks": {
+    "passed": 2774,
+    "not_evaluable": 196
+  },
+  "extreme_values": {
+    "current_ratio": 16,
+    "quick_ratio_ex_inventory": 14,
+    "cash_ratio": 16,
+    "liabilities_to_assets": 20,
+    "liabilities_to_equity": 20,
+    "gross_margin": 16,
+    "operating_margin": 16,
+    "net_margin": 16,
+    "roa_average_assets": 18,
+    "roe_average_equity": 18,
+    "operating_cashflow_to_net_income": 20,
+    "operating_cashflow_to_current_liabilities": 16
+  }
+}

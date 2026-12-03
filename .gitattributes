@@ -1,0 +1,2 @@
+# Source cell text can contain meaningful trailing spaces inside CSV fields.
+eda/data/gold_company_fact_samples.csv whitespace=-blank-at-eol

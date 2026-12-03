@@ -12,11 +12,19 @@ services:
       COLLECTOR_RESUME_DIR: /opt/airflow/checkpoints/ssc-checkpoint
       COLLECTOR_START_DATE: "2025-10-25"
       COLLECTOR_MAX_DOWNLOADS: "200"
+      KUBECONFIG_FILE: /opt/airflow/.kube/config
+      SPARK_K8S_NAMESPACE: big-data-capstone
+      SPARK_IMAGE: big-data-capstone/spark-bronze:0.2.37
+      SPARK_BRONZE_BATCH_SIZE: "4"
+      SPARK_BRONZE_MAX_BYTES: "10737418240"
+      LAKEHOUSE_BUCKET: big-data-capstone-lakehouse
     ports:
       - "8081:8080"
     volumes:
       - airflow_logs:/opt/airflow/logs
+      - ./airflow/dags:/opt/airflow/dags:ro
       - ./data/ssc-checkpoint:/opt/airflow/checkpoints/ssc-checkpoint
+      - ./.local/airflow-kube:/opt/airflow/.kube:ro
     command: >-
       bash -c "rm -f /opt/airflow/airflow-webserver.pid && exec airflow standalone"
     restart: unless-stopped

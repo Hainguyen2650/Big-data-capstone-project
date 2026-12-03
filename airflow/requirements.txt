@@ -1,5 +1,6 @@
 # Install these in the Airflow image used by this project.
 apache-airflow-providers-postgres>=5.14,<7
+apache-airflow-providers-cncf-kubernetes>=10,<11
 requests>=2.32,<3
 beautifulsoup4>=4.12,<5
 playwright==1.63.0

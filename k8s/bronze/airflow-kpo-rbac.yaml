@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: airflow-kubernetes-operator
+  namespace: big-data-capstone
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: airflow-kubernetes-operator
+  namespace: big-data-capstone
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "watch", "delete", "patch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: airflow-kubernetes-operator
+  namespace: big-data-capstone
+subjects:
+  - kind: ServiceAccount
+    name: airflow-kubernetes-operator
+    namespace: big-data-capstone
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: airflow-kubernetes-operator
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: airflow-kubernetes-operator-token
+  namespace: big-data-capstone
+  annotations:
+    kubernetes.io/service-account.name: airflow-kubernetes-operator
+type: kubernetes.io/service-account-token

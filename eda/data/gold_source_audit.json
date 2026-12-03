@@ -1,0 +1,1610 @@
+{
+  "sampled_cells": 200,
+  "sampled_tickers": 100,
+  "source_cell_matches": 200,
+  "ratio_recalculations": {
+    "passed": 3763
+  },
+  "cells": [
+    {
+      "ticker": "ACB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "1025850127000000.1000",
+      "matches": true
+    },
+    {
+      "ticker": "ACB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "15624699000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BID",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "3330825720000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BID",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "30430130000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BSR",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG12",
+      "value": "85143227486974.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BSR",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS12",
+      "value": "5216952296337.0000",
+      "matches": true
+    },
+    {
+      "ticker": "FPT",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG14",
+      "value": "88141991634625.0100",
+      "matches": true
+    },
+    {
+      "ticker": "FPT",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS14",
+      "value": "11232339450734.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GAS",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG15",
+      "value": "93568198109790.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GAS",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS15",
+      "value": "11571631226008.0010",
+      "matches": true
+    },
+    {
+      "ticker": "GVR",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG16",
+      "value": "86282461490860.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GVR",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS16",
+      "value": "5998560895564.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HPG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG18",
+      "value": "257899200817547.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HPG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS18",
+      "value": "15514931571606.0010",
+      "matches": true
+    },
+    {
+      "ticker": "MCH",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG21",
+      "value": "33966203646418.0060",
+      "matches": true
+    },
+    {
+      "ticker": "MCH",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS21",
+      "value": "6764148714587.0005",
+      "matches": true
+    },
+    {
+      "ticker": "MSN",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG22",
+      "value": "128963171000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MSN",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS22",
+      "value": "6763511000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MWG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG23",
+      "value": "83945619612034.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MWG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS23",
+      "value": "7072622885875.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SAB",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG24",
+      "value": "32597353623714.0030",
+      "matches": true
+    },
+    {
+      "ticker": "SAB",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS24",
+      "value": "4573125077058.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VHM",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG32",
+      "value": "794704311000000.1000",
+      "matches": true
+    },
+    {
+      "ticker": "VHM",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS32",
+      "value": "43334776000000.0050",
+      "matches": true
+    },
+    {
+      "ticker": "VIC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG34",
+      "value": "1118622625000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VIC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS34",
+      "value": "11064814000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VJC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG35",
+      "value": "139391011113158.0200",
+      "matches": true
+    },
+    {
+      "ticker": "VJC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS35",
+      "value": "2123433422922.0003",
+      "matches": true
+    },
+    {
+      "ticker": "VNM",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG36",
+      "value": "53312370717301.0040",
+      "matches": true
+    },
+    {
+      "ticker": "VNM",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS36",
+      "value": "9413589732469.0010",
+      "matches": true
+    },
+    {
+      "ticker": "VPL",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG38",
+      "value": "86845921000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VPL",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS38",
+      "value": "1101694000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VRE",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG39",
+      "value": "61279149000000.0050",
+      "matches": true
+    },
+    {
+      "ticker": "VRE",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS39",
+      "value": "6445924000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "ANV",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG40",
+      "value": "5824715466874.0000",
+      "matches": true
+    },
+    {
+      "ticker": "ANV",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS40",
+      "value": "999477864573.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BAF",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG41",
+      "value": "10780028795300.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BAF",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS41",
+      "value": "127130389938.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BCM",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG42",
+      "value": "60941012421870.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BCM",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS42",
+      "value": "3525385110684.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BMP",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG43",
+      "value": "3378833589624.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BMP",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS43",
+      "value": "1228735173562.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BVH",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG45",
+      "value": "291805652090226.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BVH",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS45",
+      "value": "2921571759353.0003",
+      "matches": true
+    },
+    {
+      "ticker": "BWE",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG46",
+      "value": "15148255852020.0020",
+      "matches": true
+    },
+    {
+      "ticker": "BWE",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS46",
+      "value": "1026421339731.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CII",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG47",
+      "value": "37524891642819.0060",
+      "matches": true
+    },
+    {
+      "ticker": "CII",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS47",
+      "value": "367611267033.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CMG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG48",
+      "value": "10048216349475.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CMG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS48",
+      "value": "498596738223.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTD",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG49",
+      "value": "34442241560980.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTD",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS49",
+      "value": "781346595404.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTR",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG50",
+      "value": "8185544854669.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTR",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS50",
+      "value": "599717125636.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DBC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG52",
+      "value": "15976734904060.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DBC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS52",
+      "value": "1506767998626.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DCM",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG53",
+      "value": "17643638367886.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DCM",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS53",
+      "value": "1961837624585.0002",
+      "matches": true
+    },
+    {
+      "ticker": "DGW",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG54",
+      "value": "11259354886919.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DGW",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS54",
+      "value": "554897159618.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DIG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG55",
+      "value": "18959638759856.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DIG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS55",
+      "value": "606406807588.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DPM",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG56",
+      "value": "17776328981155.0020",
+      "matches": true
+    },
+    {
+      "ticker": "DPM",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS56",
+      "value": "1095006518479.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DXG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG58",
+      "value": "38014588960817.0040",
+      "matches": true
+    },
+    {
+      "ticker": "DXG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS58",
+      "value": "594823003482.0000",
+      "matches": true
+    },
+    {
+      "ticker": "FRT",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG61",
+      "value": "23714236170376.0000",
+      "matches": true
+    },
+    {
+      "ticker": "FRT",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS61",
+      "value": "984239727074.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GEE",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG63",
+      "value": "16345960484828.0010",
+      "matches": true
+    },
+    {
+      "ticker": "GEE",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS63",
+      "value": "3417130507358.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GEX",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG64",
+      "value": "73592590903667.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GEX",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS64",
+      "value": "2956122328335.0000",
+      "matches": true
+    },
+    {
+      "ticker": "GMD",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG65",
+      "value": "19826401375577.0030",
+      "matches": true
+    },
+    {
+      "ticker": "GMD",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS65",
+      "value": "2302523181352.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HAG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG66",
+      "value": "26381628496000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HAG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS66",
+      "value": "2240151385000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HDG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG68",
+      "value": "14685890149474.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HDG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS68",
+      "value": "993468988593.0001",
+      "matches": true
+    },
+    {
+      "ticker": "HHV",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG69",
+      "value": "40752075682457.0050",
+      "matches": true
+    },
+    {
+      "ticker": "HHV",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS69",
+      "value": "671183550117.0001",
+      "matches": true
+    },
+    {
+      "ticker": "HSG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG70",
+      "value": "21058290984205.0030",
+      "matches": true
+    },
+    {
+      "ticker": "HSG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS70",
+      "value": "628322173758.0001",
+      "matches": true
+    },
+    {
+      "ticker": "HT1",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG71",
+      "value": "7600347667748.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HT1",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS71",
+      "value": "273930355164.0000",
+      "matches": true
+    },
+    {
+      "ticker": "KBC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG72",
+      "value": "69581173766629.0000",
+      "matches": true
+    },
+    {
+      "ticker": "KBC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS72",
+      "value": "2208140955280.0000",
+      "matches": true
+    },
+    {
+      "ticker": "KDC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG73",
+      "value": "13907212327484.0010",
+      "matches": true
+    },
+    {
+      "ticker": "KDC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS73",
+      "value": "587493288554.0001",
+      "matches": true
+    },
+    {
+      "ticker": "KDH",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG74",
+      "value": "34074020087000.0040",
+      "matches": true
+    },
+    {
+      "ticker": "KDH",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS74",
+      "value": "1626638365000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "KOS",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG75",
+      "value": "4866349020903.0010",
+      "matches": true
+    },
+    {
+      "ticker": "KOS",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS75",
+      "value": "19067000054.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NKG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG78",
+      "value": "16493912202087.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NKG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS78",
+      "value": "197096350389.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NLG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG79",
+      "value": "26564516185390.0030",
+      "matches": true
+    },
+    {
+      "ticker": "NLG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS79",
+      "value": "946308935190.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NT2",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG80",
+      "value": "9273311226003.0010",
+      "matches": true
+    },
+    {
+      "ticker": "NT2",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS80",
+      "value": "1130284802854.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NVL",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG81",
+      "value": "249907848818804.0200",
+      "matches": true
+    },
+    {
+      "ticker": "NVL",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS81",
+      "value": "1861407508211.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PAN",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG83",
+      "value": "15594873545966.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PAN",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS83",
+      "value": "1165031781058.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PC1",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG84",
+      "value": "24562870833213.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PC1",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS84",
+      "value": "1356086271256.0001",
+      "matches": true
+    },
+    {
+      "ticker": "PDR",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG85",
+      "value": "27270246564755.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PDR",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS85",
+      "value": "514688349163.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PHR",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG86",
+      "value": "6148040165838.0010",
+      "matches": true
+    },
+    {
+      "ticker": "PHR",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS86",
+      "value": "496946238886.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PLX",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG87",
+      "value": "85855397411812.0100",
+      "matches": true
+    },
+    {
+      "ticker": "PLX",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS87",
+      "value": "3026744562818.0003",
+      "matches": true
+    },
+    {
+      "ticker": "PNJ",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG88",
+      "value": "20163630247041.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PNJ",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS88",
+      "value": "2828497462890.0000",
+      "matches": true
+    },
+    {
+      "ticker": "POW",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG89",
+      "value": "88611929063776.0000",
+      "matches": true
+    },
+    {
+      "ticker": "POW",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS89",
+      "value": "3007141457275.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PVD",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG90",
+      "value": "28309862682750.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PVD",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS90",
+      "value": "1051572991932.0001",
+      "matches": true
+    },
+    {
+      "ticker": "PVT",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG91",
+      "value": "22308656455937.0000",
+      "matches": true
+    },
+    {
+      "ticker": "PVT",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS91",
+      "value": "1328896801463.0000",
+      "matches": true
+    },
+    {
+      "ticker": "REE",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG92",
+      "value": "40074533653744.0000",
+      "matches": true
+    },
+    {
+      "ticker": "REE",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS92",
+      "value": "3150404939011.0004",
+      "matches": true
+    },
+    {
+      "ticker": "SBT",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG93",
+      "value": "35898659501110.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SBT",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS93",
+      "value": "736101402505.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SIP",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG94",
+      "value": "28670187894442.0020",
+      "matches": true
+    },
+    {
+      "ticker": "SIP",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS94",
+      "value": "1467087873685.0002",
+      "matches": true
+    },
+    {
+      "ticker": "SJS",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG95",
+      "value": "7880010002298.0005",
+      "matches": true
+    },
+    {
+      "ticker": "SJS",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS95",
+      "value": "362966442309.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TAL",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG96",
+      "value": "15313047131318.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TAL",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS96",
+      "value": "673234552287.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCH",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG97",
+      "value": "21120690828321.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCH",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS97",
+      "value": "418513119673.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCG",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG99",
+      "value": "31268714831689.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCG",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS99",
+      "value": "3865204197884.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VGC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG102",
+      "value": "26436634618157.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VGC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS102",
+      "value": "1594454042297.0001",
+      "matches": true
+    },
+    {
+      "ticker": "VHC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG103",
+      "value": "13408288560345.0010",
+      "matches": true
+    },
+    {
+      "ticker": "VHC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS103",
+      "value": "1506795315615.0002",
+      "matches": true
+    },
+    {
+      "ticker": "VPI",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG106",
+      "value": "14727969035197.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VPI",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS106",
+      "value": "392860287634.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VSC",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG108",
+      "value": "12962909058393.0010",
+      "matches": true
+    },
+    {
+      "ticker": "VSC",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS108",
+      "value": "525544437637.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VTP",
+      "metric": "total_assets",
+      "sheet": "Sheet1",
+      "cell": "AG109",
+      "value": "7518675499825.0010",
+      "matches": true
+    },
+    {
+      "ticker": "VTP",
+      "metric": "profit_after_tax",
+      "sheet": "Sheet1",
+      "cell": "BS109",
+      "value": "404894289496.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTG",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "2767699300000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTG",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "34871266000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HDB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "931103944999999.9000",
+      "matches": true
+    },
+    {
+      "ticker": "HDB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "17073622000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "LPB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "605584514000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "LPB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "11422379000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MBB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "1615763927000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MBB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "27382978000000.0040",
+      "matches": true
+    },
+    {
+      "ticker": "SHB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "892008709000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SHB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "11960295000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SSB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "396443131000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SSB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "5509539000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SSI",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "94049979396183.0000",
+      "matches": true
+    },
+    {
+      "ticker": "SSI",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "4106880733899.0000",
+      "matches": true
+    },
+    {
+      "ticker": "STB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "917119803000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "STB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "5939111000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "1192344137000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "25954472000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCX",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "80632256999009.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TCX",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "5683328855108.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "2442279166000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "35197940000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VIB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "556098441000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VIB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "7285430000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VPB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "1260149596000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VPB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "24354596000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BSI",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "16627752225049.0000",
+      "matches": true
+    },
+    {
+      "ticker": "BSI",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "493666033520.0000",
+      "matches": true
+    },
+    {
+      "ticker": "CTS",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "12410698820601.0010",
+      "matches": true
+    },
+    {
+      "ticker": "CTS",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "577371584960.0000",
+      "matches": true
+    },
+    {
+      "ticker": "DSE",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "15139226704905.0010",
+      "matches": true
+    },
+    {
+      "ticker": "DSE",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "272529626638.0000",
+      "matches": true
+    },
+    {
+      "ticker": "EIB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "273270407000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "EIB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "1136939000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "EVF",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "83058158000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "EVF",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "894337000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "FTS",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "13919681054918.0000",
+      "matches": true
+    },
+    {
+      "ticker": "FTS",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "396754274822.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HCM",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "46499006209611.0000",
+      "matches": true
+    },
+    {
+      "ticker": "HCM",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "1178617386238.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MSB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "407673941000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "MSB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "5628520000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NAB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "418333322000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "NAB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "4182234000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "OCB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "322949479567113.0000",
+      "matches": true
+    },
+    {
+      "ticker": "OCB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "4010081114025.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TPB",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J15",
+      "value": "505901570000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "TPB",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J36",
+      "value": "7402001000000.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCI",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "36005864835815.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCI",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "1341954507258.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCK",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "48402380273658.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VCK",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "3578662786915.0005",
+      "matches": true
+    },
+    {
+      "ticker": "VIX",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "34167047236850.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VIX",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "5410022178202.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VND",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "51628903137232.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VND",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "2022085027284.0000",
+      "matches": true
+    },
+    {
+      "ticker": "VPX",
+      "metric": "total_assets",
+      "sheet": "Bảng cân đối kế toán",
+      "cell": "J106",
+      "value": "73017077466072.0100",
+      "matches": true
+    },
+    {
+      "ticker": "VPX",
+      "metric": "profit_after_tax",
+      "sheet": "Kết quả kinh doanh",
+      "cell": "J85",
+      "value": "3569118213112.0000",
+      "matches": true
+    }
+  ]
+}

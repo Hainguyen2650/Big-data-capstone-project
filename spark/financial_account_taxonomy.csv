@@ -1,0 +1,107 @@
+statement_type,canonical_metric,canonical_label,aliases
+balance_sheet,total_assets,Tổng tài sản,tong cong tai san;tong tai san;total assets
+balance_sheet,current_assets,Tài sản ngắn hạn,tai san ngan han;current assets
+balance_sheet,noncurrent_assets,Tài sản dài hạn,tai san dai han;non current assets;non-current assets
+balance_sheet,cash_and_cash_equivalents,Tiền và các khoản tương đương tiền,tien va cac khoan tuong duong tien;cash and cash equivalents;cash and cash equivalents at banks
+balance_sheet,cash_equivalents,Tương đương tiền,tuong duong tien;cash equivalents;cac khoan tuong duong tien
+balance_sheet,cash,Tiền,tien;cash on hand;cash
+balance_sheet,short_term_investments,Đầu tư tài chính ngắn hạn,dau tu tai chinh ngan han
+balance_sheet,short_term_receivables,Các khoản phải thu ngắn hạn,cac khoan phai thu ngan han;short term receivables;current receivables;trade receivables
+balance_sheet,short_term_trade_receivables,Phải thu ngắn hạn của khách hàng,phai thu ngan han cua khach hang;short term trade receivables;short term accounts receivable
+balance_sheet,short_term_intercompany_receivables,Phải thu nội bộ ngắn hạn,phai thu noi bo ngan han;short term inter-company receivables;short term intercompany receivables
+balance_sheet,short_term_tax_receivables,Thuế và các khoản phải thu Nhà nước ngắn hạn,thue va cac khoan phai thu nha nuoc;thue va cac khoan khac phai thu nha nuoc;taxes and other receivables from the state;taxes and other state receivables
+balance_sheet,short_term_advance_to_suppliers,Trả trước cho người bán ngắn hạn,tra truoc cho nguoi ban ngan han;short term prepayments to suppliers;short term advance to suppliers
+balance_sheet,short_term_other_receivables,Phải thu ngắn hạn khác,phai thu ngan han khac;other short term receivables
+balance_sheet,short_term_prepayments,Chi phí trả trước ngắn hạn,chi phi cho phan bo ngan han;short term prepaid expenses;short term prepayments
+balance_sheet,long_term_prepayments,Chi phí trả trước dài hạn,chi phi cho phan bo dai han;long term prepaid expenses;long term prepayments
+balance_sheet,short_term_vat_receivable,Thuế giá trị gia tăng được khấu trừ,thue gia tri gia tang duoc khau tru;thue gtgt duoc khau tru;deductible vat;deductible value added tax
+balance_sheet,inventory,Hàng tồn kho,hang ton kho;inventories;inventory
+balance_sheet,other_current_assets,Tài sản ngắn hạn khác,tai san ngan han khac;other current assets
+balance_sheet,long_term_receivables,Các khoản phải thu dài hạn,cac khoan phai thu dai han;cac khoan phai thu dai han khac;phai thu dai han khac;other long term receivables;other non current receivables
+balance_sheet,long_term_spare_parts,Thiết bị vật tư phụ tùng thay thế dài hạn,thiet bi vat tu phu tung thay the dai han;long term spare parts and replacement equipment
+balance_sheet,fixed_assets,Tài sản cố định,tai san co dinh
+balance_sheet,investment_property,Bất động sản đầu tư,bat dong san dau tu
+balance_sheet,construction_in_progress,Chi phí xây dựng cơ bản dở dang,chi phi xay dung co ban do dang;tai san do dang dai han
+balance_sheet,long_term_investments,Đầu tư tài chính dài hạn,dau tu tai chinh dai han;other long term investments
+balance_sheet,held_to_maturity_investments,Đầu tư nắm giữ đến ngày đáo hạn,dau tu nam giu den ngay dao han;held to maturity investments
+balance_sheet,short_term_held_to_maturity_investments,Đầu tư nắm giữ đến ngày đáo hạn ngắn hạn,dau tu nam giu den ngay dao han ngan han;short term investments held to maturity
+balance_sheet,investment_in_associates,Đầu tư vào công ty liên doanh liên kết,dau tu vao cong ty lien doanh lien ket;investment in associates and joint ventures;investments in joint ventures and associates
+balance_sheet,investment_in_subsidiaries,Đầu tư vào công ty con,dau tu vao cong ty con;investment in subsidiaries
+balance_sheet,equity_investments_in_other_entities,Đầu tư góp vốn vào đơn vị khác,dau tu gop von vao don vi khac;equity investments in other entities
+balance_sheet,tangible_fixed_assets,Tài sản cố định hữu hình,tai san co dinh huu hinh;tangible fixed assets;property plant and equipment
+balance_sheet,intangible_fixed_assets,Tài sản cố định vô hình,tai san co dinh vo hinh;intangible fixed assets
+balance_sheet,fixed_asset_historical_cost,Nguyên giá tài sản cố định,nguyen gia;historical costs;historical cost
+balance_sheet,accumulated_depreciation,Giá trị hao mòn lũy kế,gia tri hao mon luy ke;accumulated depreciation
+balance_sheet,owners_contributed_capital,Vốn góp của chủ sở hữu,von gop cua chu so huu;capital contributed by owners;owners contributed capital
+balance_sheet,share_premium,Thặng dư vốn cổ phần,thang du von;share premium;share premiums
+balance_sheet,other_equity,Nguồn vốn khác của chủ sở hữu,other sources of capital;von khac cua chu so huu
+balance_sheet,common_shares_with_voting_rights,Cổ phiếu phổ thông có quyền biểu quyết,co phieu pho thong co quyen bieu quyet;ordinary shares with voting rights;ordinary shares carrying voting rights
+balance_sheet,other_noncurrent_assets,Tài sản dài hạn khác,tai san dai han khac;other non current assets;other non-current assets
+balance_sheet,total_liabilities_and_equity,Tổng cộng nguồn vốn,tong cong nguon von;tong cong no phai tra va von chu so huu;total liabilities and equity;total sources of funds
+balance_sheet,total_liabilities,Nợ phải trả,no phai tra;total liabilities;total debt and liabilities
+balance_sheet,current_liabilities,Nợ ngắn hạn,no ngan han;current liabilities;short term liabilities
+balance_sheet,short_term_trade_payables,Phải trả người bán ngắn hạn,phai tra nguoi ban ngan han;short term trade payables;short-term trade payables;short term accounts payable
+balance_sheet,short_term_customer_advances,Người mua trả tiền trước ngắn hạn,nguoi mua tra tien truoc ngan han;short term advances from customers;short term customer advances
+balance_sheet,short_term_dividends_payable,Phải trả cổ tức và lợi nhuận,phai tra co tuc loi nhuan;dividends payable;dividends and profit payable;profit payable
+balance_sheet,short_term_employee_payables,Phải trả người lao động,phai tra nguoi lao dong;payables to employees;employee payables
+balance_sheet,short_term_accrued_expenses,Chi phí phải trả ngắn hạn,chi phi phai tra ngan han;short term accrued expenses;accrued expenses
+balance_sheet,short_term_tax_payables,Thuế và các khoản phải nộp Nhà nước ngắn hạn,thue va cac khoan phai nop nha nuoc ngan han;taxes and other obligations to the state budget;taxes and other obligations to state budget;short term tax payables
+balance_sheet,short_term_tax_payables,Thuế và các khoản phải nộp Nhà nước ngắn hạn,thue va cac khoan phai nop nha nuoc;taxes and other obligations to the state
+balance_sheet,employee_benefit_fund,Quỹ khen thưởng phúc lợi,quy khen thuong phuc loi;bonus and welfare fund
+balance_sheet,short_term_borrowings,Vay và nợ thuê tài chính ngắn hạn,vay va no thue tai chinh ngan han;short term borrowings;short term loans and finance leases
+balance_sheet,short_term_borrowings,Vay và nợ thuê tài chính ngắn hạn,short term borrowings and financial leases
+balance_sheet,other_short_term_payables,Phải trả ngắn hạn khác,phai tra ngan han khac;other short term payables;other current payables
+balance_sheet,long_term_liabilities,Nợ dài hạn,no dai han;non current liabilities;long term liabilities
+balance_sheet,long_term_borrowings,Vay và nợ thuê tài chính dài hạn,vay va no thue tai chinh dai han;long term borrowings;long term loans and finance leases
+balance_sheet,long_term_other_payables,Phải trả dài hạn khác,phai tra dai han khac;other long term payables
+balance_sheet,short_term_unearned_revenue,Doanh thu chưa thực hiện ngắn hạn,doanh thu chua thuc hien ngan han;doanh thu cho phan bo ngan han;short term unearned revenue
+balance_sheet,short_term_bad_debt_allowance,Dự phòng phải thu ngắn hạn khó đòi,du phong cac khoan phai thu ngan han kho doi;allowance for doubtful short term receivables
+balance_sheet,investment_impairment_allowance,Dự phòng tổn thất đầu tư tài chính,dự phòng tổn thất đầu tư vào đơn vị khác dài hạn;du phong ton that dau tu vao don vi khac dai han;provisions for diminution in value of long term financial investments
+balance_sheet,employee_benefit_fund,Quỹ khen thưởng phúc lợi,bonus and welfare funds
+balance_sheet,other_asset_decrease,Giảm tài sản khác,giam khac;other decreases
+balance_sheet,fixed_asset_depreciation_period,Khấu hao trong năm,khau hao trong nam;depreciation during the year
+balance_sheet,fixed_asset_disposals_period,Thanh lý nhượng bán tài sản cố định,thanh ly nhuong ban;disposals during the year
+balance_sheet,equity,Vốn chủ sở hữu,von chu so huu;owners equity;owner's equity;total equity
+income_statement,net_revenue,Doanh thu thuần,doanh thu thuan;net revenue;net sales;revenue from sales of goods and services
+income_statement,cost_of_sales,Giá vốn hàng bán,gia von hang ban;cost of goods sold;cost of sales
+income_statement,gross_profit,Lợi nhuận gộp,loi nhuan gop;gross profit
+income_statement,financial_income,Doanh thu hoạt động tài chính,doanh thu hoat dong tai chinh
+income_statement,financial_expense,Chi phí tài chính,chi phi tai chinh;interest expense;interest expenses
+income_statement,selling_expense,Chi phí bán hàng,chi phi ban hang
+income_statement,administrative_expense,Chi phí quản lý doanh nghiệp,chi phi quan ly doanh nghiep
+income_statement,operating_profit,Lợi nhuận thuần từ hoạt động kinh doanh,loi nhuan thuan tu hoat dong kinh doanh;operating profit;operating income
+income_statement,other_income,Thu nhập khác,thu nhap khac
+income_statement,other_expense,Chi phí khác,chi phi khac
+income_statement,profit_before_tax,Tổng lợi nhuận kế toán trước thuế,tong loi nhuan ke toan truoc thue
+income_statement,income_tax_expense,Chi phí thuế thu nhập doanh nghiệp,chi phi thue thu nhap doanh nghiep
+income_statement,profit_after_tax,Lợi nhuận sau thuế thu nhập doanh nghiệp,loi nhuan sau thue thu nhap doanh nghiep;profit after tax;profit after income tax;profit (loss) after tax;net profit after tax;net profit (loss) after tax;net income
+cash_flow,operating_cash_flow,Lưu chuyển tiền thuần từ hoạt động kinh doanh,luu chuyen tien thuan tu hoat dong kinh doanh;net cash flows from operating activities;cash flows from operating activities
+cash_flow,investing_cash_flow,Lưu chuyển tiền thuần từ hoạt động đầu tư,luu chuyen tien thuan tu hoat dong dau tu
+cash_flow,financing_cash_flow,Lưu chuyển tiền thuần từ hoạt động tài chính,luu chuyen tien thuan tu hoat dong tai chinh
+cash_flow,net_change_in_cash,Lưu chuyển tiền thuần trong kỳ,luu chuyen tien thuan trong ky
+cash_flow,beginning_cash,Tiền và tương đương tiền đầu kỳ,tien va tuong duong tien dau ky
+cash_flow,ending_cash,Tiền và tương đương tiền cuối kỳ,tien va tuong duong tien cuoi ky
+cash_flow,change_in_inventory,Thay đổi hàng tồn kho,thay doi hang ton kho;increase decrease of inventories;increase decrease in inventories
+cash_flow,change_in_receivables,Thay đổi các khoản phải thu,thay doi cac khoan phai thu;increase decrease of receivables;increase decrease in receivables
+cash_flow,change_in_prepaid_expenses,Thay đổi chi phí trả trước,thay doi chi phi tra truoc;increase decrease of prepaid expenses
+cash_flow,change_in_payables,Thay đổi các khoản phải trả,thay doi cac khoan phai tra;increase decrease of payables;increase decrease in payables
+cash_flow,depreciation_and_amortization,Khấu hao và phân bổ,khau hao va phan bo;depreciation and amortization;depreciation of property plant and equipment and investment property
+cash_flow,corporate_income_tax_paid,Thuế thu nhập doanh nghiệp đã nộp,thue thu nhap doanh nghiep da nop;corporate income tax paid
+cash_flow,interest_paid,Tiền lãi vay đã trả,tien lai vay da tra;interest paid;borrowing costs paid
+cash_flow,other_investing_financing_gains_losses,Lãi lỗ từ hoạt động đầu tư và tài chính,lai lo tu hoat dong dau tu va tai chinh;lai lo tu hoat dong dau tu tai chinh;gains losses from investing and financing activities
+cash_flow,other_operating_cash_inflows,Tiền thu khác từ hoạt động kinh doanh,tien thu khac tu hoat dong kinh doanh;other cash inflows from operating activities
+cash_flow,other_operating_cash_outflows,Tiền chi khác cho hoạt động kinh doanh,tien chi khac cho hoat dong kinh doanh;other cash outflows from operating activities;tien chi khac tu hoat dong kinh doanh
+cash_flow,profit_before_working_capital_changes,Lợi nhuận từ hoạt động kinh doanh trước thay đổi vốn lưu động,loi nhuan tu hoat dong kinh doanh truoc thay doi von luu dong;operating profit before changes in working capital
+cash_flow,capital_expenditures,Tiền chi mua sắm và xây dựng tài sản cố định,cash outflows for purchases and construction of fixed assets and other non-current assets;purchases and construction of fixed assets and other non current assets;tien chi de mua sam xay dung tscd va cac tai san dai han khac;tien chi de mua sam xay dung tscd va cac ts dai han khac;mua tscd va xay dung co ban do dang
+cash_flow,proceeds_from_fixed_asset_disposals,Tiền thu từ thanh lý nhượng bán tài sản cố định,proceeds from disposals of fixed assets and other non current assets;tien thu tu thanh ly nhuong ban tscd va cac tai san dai han khac
+cash_flow,cash_outflows_for_lending,Tiền chi cho vay và mua công cụ nợ,cash outflows for lending buying debt instruments of other entities;tien chi cho vay mua cac cong cu no cua don vi khac
+cash_flow,cash_recovered_from_lending,Tiền thu hồi cho vay và bán công cụ nợ,cash recovered from lending selling debt instruments of other entities;tien thu hoi cho vay ban lai cac cong cu no cua don vi khac
+cash_flow,proceeds_from_borrowings,Tiền thu từ đi vay,tien thu tu di vay;proceeds from borrowings
+cash_flow,repayment_of_borrowings,Tiền trả nợ gốc vay,tien tra no goc vay;repayment of borrowings
+cash_flow,repayment_of_lease_liabilities,Tiền trả nợ gốc thuê tài chính,tien tra no goc thue tai chinh;repayment of lease liabilities
+cash_flow,dividends_paid,Cổ tức lợi nhuận đã trả cho chủ sở hữu,co tuc loi nhuan da tra cho chu so huu;dividends paid;dividends and profit paid to owners
+cash_flow,interest_dividends_received,Tiền thu lãi cho vay cổ tức và lợi nhuận được chia,tien thu lai cho vay co tuc va loi nhuan duoc chia;interest and dividends received
+cash_flow,proceeds_from_term_deposits,Tiền thu từ tiền gửi ngân hàng có kỳ hạn,tien thu tu tien gui ngan hang co ky han;collection from bank deposits
+cash_flow,provisions,Chi phí dự phòng,provisions;cac khoan du phong
+cash_flow,fx_remeasurement_gains_losses,Lãi lỗ đánh giá lại chênh lệch tỷ giá,lai lo chenh lech ty gia hoi doai do danh gia lai cac khoan muc tien te co goc ngoai te
+cash_flow,foreign_exchange_investing_gains_losses,Lãi lỗ từ hoạt động đầu tư,lai lo tu hoat dong dau tu;gain loss from investing activities

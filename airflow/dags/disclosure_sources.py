@@ -288,8 +288,14 @@ def _collect_ssc_with_browser(
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     from playwright.sync_api import sync_playwright
 
-    source_url = "https://congbothongtin.ssc.gov.vn/"
+    # Use the explicit Oracle ADF search view. The bare root can return an
+    # empty bootstrap document to headless clients instead of rendering rows.
+    source_url = "https://congbothongtin.ssc.gov.vn/faces/NewsSearch"
     timeout_ms = int(os.getenv("COLLECTOR_HTTP_TIMEOUT_SECONDS", "30")) * 1000
+    # The SSC site uses Oracle ADF and keeps background requests open. Waiting
+    # for networkidle can therefore time out even when the page has loaded.
+    # ADF row ids also contain generated prefixes, so match the stable suffix.
+    download_button_selector = 'a[id$="cil4z"]'
     output_dir = Path(download_dir).expanduser().resolve()
     resume_dir = Path(os.getenv("COLLECTOR_RESUME_DIR", "")).expanduser() if os.getenv("COLLECTOR_RESUME_DIR") else None
     existing_files = existing_files or {}
@@ -302,11 +308,20 @@ def _collect_ssc_with_browser(
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(accept_downloads=True)
         try:
-            page.goto(source_url, wait_until="networkidle", timeout=timeout_ms)
-            page.locator('a[id^="pt9:t1:"][id$="cil4z"]').first.wait_for(timeout=timeout_ms)
+            response = page.goto(source_url, wait_until="domcontentloaded", timeout=timeout_ms)
+            try:
+                page.locator(download_button_selector).first.wait_for(state="visible", timeout=timeout_ms)
+            except PlaywrightTimeoutError as exc:
+                body_text = " ".join(page.locator("body").inner_text(timeout=5000).split())[:500]
+                status = response.status if response else "no response"
+                raise SourceLayoutError(
+                    "ssc: page loaded but disclosure-table download controls were not found "
+                    f"(HTTP {status}, title={page.title()!r}, url={page.url!r}, "
+                    f"body={body_text!r}). The SSC site may be unavailable or its ADF layout changed."
+                ) from exc
 
             for _page_number in range(1137):
-                download_buttons = page.locator('a[id^="pt9:t1:"][id$="cil4z"]')
+                download_buttons = page.locator(download_button_selector)
                 row_count = download_buttons.count()
                 # Keep the original DOM row index alongside each filtered BCTC
                 # record. The download button locator still addresses all rows,
@@ -455,7 +470,7 @@ def _collect_ssc_with_browser(
                 try:
                     next_page.click(timeout=timeout_ms)
                     page.wait_for_function(
-                        "old => { const a=document.querySelector('a[id^=\\\"pt9:t1:\\\"][id$=\\\"cil4z\\\"]'); "
+                        "old => { const a=document.querySelector('a[id$=\\\"cil4z\\\"]'); "
                         "return a && a.closest('tr').innerText !== old; }",
                         arg=previous_text,
                         timeout=timeout_ms,

@@ -1,0 +1,16 @@
+ARG SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.4
+FROM ${SPARK_BASE_IMAGE}
+
+USER root
+COPY bronze_extract.py /opt/spark/work-dir/bronze_extract.py
+COPY transform_lakehouse.py /opt/spark/work-dir/transform_lakehouse.py
+COPY ingest_offline_bronze.py /opt/spark/work-dir/ingest_offline_bronze.py
+COPY export_eda_snapshot.py /opt/spark/work-dir/export_eda_snapshot.py
+COPY download_eda_snapshot.py /opt/spark/work-dir/download_eda_snapshot.py
+COPY financial_semantics.py /opt/spark/work-dir/financial_semantics.py
+COPY financial_account_taxonomy.csv /opt/spark/work-dir/financial_account_taxonomy.csv
+COPY load_structured_financials.py /opt/spark/work-dir/load_structured_financials.py
+RUN chown spark:spark /opt/spark/work-dir/bronze_extract.py /opt/spark/work-dir/transform_lakehouse.py /opt/spark/work-dir/ingest_offline_bronze.py /opt/spark/work-dir/export_eda_snapshot.py /opt/spark/work-dir/download_eda_snapshot.py /opt/spark/work-dir/financial_semantics.py /opt/spark/work-dir/financial_account_taxonomy.csv
+ENV HOME=/tmp/spark-home
+RUN mkdir -p /tmp/spark-home/.paddleocr && chown -R spark:spark /tmp/spark-home
+USER spark

@@ -17,5 +17,4 @@ USER airflow
 RUN python -m playwright install chromium
 
 COPY dags /opt/airflow/dags
-COPY scripts /opt/airflow/scripts
 COPY sql /opt/airflow/sql

@@ -1,35 +1,106 @@
-# Big Data Capstone: Financial Disclosures
+# Lakehouse phân tích sức khỏe tài chính doanh nghiệp niêm yết
 
-This repository contains the SSC disclosure crawler and the Spark-to-Iceberg Bronze pipeline. The project has its own Kubernetes cluster, **`k3d-big-data-capstone`** (1 server + 2 agents).
+Dự án xây dựng kho dữ liệu tài chính trên MinIO, Apache Iceberg và Nessie. Airflow điều phối, Spark chuẩn hóa dữ liệu và kiểm soát chất lượng; Gold cung cấp fact và chỉ số theo công ty/năm để phân tích bằng Python và Power BI. Trọng tâm là các bước transform, quy tắc nghiệp vụ và khả năng truy nguồn.
 
-## Data flow
+## Luồng dữ liệu
 
-```text
-SSC → Airflow → PostgreSQL manifest + MinIO raw PDFs
-                         ↓
-               Spark on k3d Kubernetes
-             PyMuPDF + PaddleOCR/PP-Structure
-                         ↓
-            MinIO lakehouse bucket (Parquet)
-             Iceberg tables registered in Nessie
+```mermaid
+flowchart LR
+    SSC --> Collector[Airflow collector]
+    Collector --> Manifest[PostgreSQL manifest]
+    Collector --> PDF[MinIO PDF gốc]
+    PDF --> Extract[PyMuPDF / PaddleOCR]
+    Extract --> Bronze[Iceberg Bronze: trang và block]
+    Bronze --> SilverOCR[Silver: text / bảng / fact]
+    Statements[Financial statement extracts] --> Normalize[Chuẩn hóa ô / kỳ / đơn vị / taxonomy]
+    Normalize --> Silver[Silver financial facts]
+    Manifest -. ticker .-> Silver
+    Silver --> Gold[Gold fact / health features / validations]
+    Gold --> EDA[EDA notebook và chart]
+    Gold --> BI[CSV / Power BI]
 ```
 
-PostgreSQL holds disclosure metadata and extraction status. The raw PDFs stay in `big-data-capstone-disclosures`. Bronze table data and Iceberg metadata go to `big-data-capstone-lakehouse`. Nessie is the catalog and has a browser UI; it does not store PDF or Parquet data.
+Một warehouse chung: `s3://big-data-capstone-lakehouse/warehouse/`. PDF gốc nằm ở bucket `big-data-capstone-disclosures`. Mọi fact có URI nguồn, vị trí ô, ticker, kỳ, đơn vị và phiên bản taxonomy. Xem [kiến trúc triển khai thực tế](docs/ACTUAL_ARCHITECTURE.md) để biết chi tiết nguồn, chế độ nạp và giới hạn vận hành.
 
-## Start here
+## Các tầng và grain
 
-- [Bronze pipeline: deployment, schema, run and UI](docs/BRONZE_PIPELINE.md)
-- [System architecture checkpoint notes](docs/SYSTEM_ARCHITECTURE_CHECKPOINT.md)
-- [Slide review for the checkpoint](SLIDE_REVISION_GUIDE.md)
-- [Airflow crawler](airflow/README.md)
-- [Spark and k3d smoke test](spark/README.md)
+| Bảng | Một dòng đại diện cho | Nội dung |
+|---|---|---|
+| `bronze.pdf_pages` | Trang PDF | Text/native/OCR, blocks, bảng, tọa độ, metadata |
+| `silver.pdf_pages`, `text_blocks`, `table_rows` | Trang/block/hàng | Chuẩn hóa và cờ chất lượng OCR |
+| `silver.financial_statement_facts` | Ô số nguồn | Tên gốc, giá trị, đơn vị, kỳ, nguồn và trạng thái mapping |
+| `gold.financial_metrics` | Fact được chọn theo ticker/scope/năm/statement/metric | Giá trị tiền chuẩn hóa, vị trí nguồn, ngành và liên kết tài liệu |
+| `gold.financial_health_features` | Công ty/năm/scope/tiền tệ | Đầu vào tài chính, tỷ số, tăng trưởng, độ phủ, trạng thái đối soát |
+| `gold.financial_validations` | Phép kiểm tra cho kỳ báo cáo | Actual, expected, difference, tolerance, trạng thái |
+| `gold.document_quality`, `extraction_profile_by_period` | Tài liệu / nhóm kỳ công bố | Chất lượng PDF, được theo dõi riêng với chất lượng tài chính |
 
-## Current status
+## Transform và rules
 
-- The project k3d cluster is healthy and Spark Pi has completed with two executors.
-- Nessie is deployed in `big-data-capstone` with a persistent RocksDB store.
-- The lakehouse bucket exists in the configured MinIO instance.
-- The Spark Bronze job has completed an end-to-end run for VPH pages 8, 9, and 11. It wrote 3 page rows to Iceberg table `nessie.bronze.pdf_pages`; MinIO contains Parquet data and Iceberg metadata, and the PostgreSQL ledger marks the document `partial` for later full extraction.
-- The SSC crawler remains paused. Bronze extraction is bounded and is started manually until OCR throughput and quality have been measured.
+1. Đọc số typed; giữ ô trống là null và số 0 nguồn là 0. Không điền giá trị thiếu để ép đủ chỉ số.
+2. Chuẩn hóa ticker, tên nhãn và khoảng trắng; nhận diện loại báo cáo, năm và scope từ header.
+3. Quy đổi tỷ/triệu VND sang VND bằng Decimal; EPS và tỷ lệ giữ đúng loại đơn vị.
+4. Map alias vào taxonomy. Nhãn chưa map được giữ với mã nguồn riêng và ghi nhận độ phủ; không dùng làm đầu vào chỉ số cốt lõi.
+5. Silver giữ tất cả ô số. Gold ưu tiên nguồn chi tiết hơn khi cùng metric/kỳ; giữ provenance để giải thích việc chọn. Notes và plan có statement_type riêng, không được dùng để tính chỉ số thực tế.
+6. Ghép ba báo cáo theo ticker, scope, năm và tiền tệ; không ghép công ty khác nhau. Liên kết PDF theo ticker là đường tra cứu, không xác nhận tính tương đương giữa hai tài liệu.
+7. Kiểm tra tài sản = nợ + vốn; tài sản = tổng nguồn vốn; tài sản ngắn hạn + dài hạn = tổng tài sản. Dung sai `max(1 VND, 0,01% expected)`; giữ cả failed và not_evaluable.
+8. Tính current/quick/cash ratio, nợ/tài sản, nợ/vốn, gross/operating/net margin, ROA/ROE bình quân, CFO/lợi nhuận và CFO/nợ ngắn hạn. Ngân hàng có tập chỉ số áp dụng riêng; null không đồng nghĩa bằng 0.
+9. ROA/ROE cần hai năm liên tiếp. Tăng trưởng YoY dùng `(năm nay − năm trước)/abs(năm trước)`; mẫu số 0 hoặc thiếu thì null. Ngày 31/12 là quy ước của export năm, cần lịch tài chính riêng cho doanh nghiệp có niên độ khác năm dương lịch.
+10. Xuất snapshot sau khi các bảng Gold commit thành công. EDA chạy độc lập với ingest.
 
-Keep credentials in `airflow/.env` and Kubernetes Secret `bronze-runtime`; never commit either.
+## Kết quả hiện tại
+
+Snapshot gần nhất: 365.847 ô số Silver, 357.779 fact Gold (34.584 fact mapped taxonomy và 323.195 fact giữ mã nhãn nguồn); 100 ticker; 990 bản ghi công ty/năm thuộc 2016–2025. Độ phủ giai đoạn 2022–2025 đạt 100 ticker mỗi năm. Có 608 bản ghi đủ 12 tỷ số doanh nghiệp; ngân hàng được đánh giá theo số chỉ số phù hợp thay vì buộc đủ 12.
+
+Các số đếm fact và đối soát được ghi tự động ở [structured_summary.json](eda/data/structured_summary.json). Đây là số đếm nguồn và phép kiểm tra, không đồng nghĩa mọi nhãn đã map hay mọi báo cáo đã được xác minh độc lập. Xem [EDA summary](eda/data/structured_eda_summary.json), [notebook phân tích Gold](eda/02_structured_gold_financial_health.ipynb) và thư mục `eda/output/`.
+
+## Khởi động
+
+Yêu cầu: Docker Desktop Linux containers, kubectl/k3d, Python 3.10+; MinIO và PostgreSQL có endpoint trong `airflow/.env`. Không commit credentials. Cluster dùng `k3d-big-data-capstone`.
+
+```powershell
+docker compose up -d airflow
+k3d cluster start big-data-capstone
+kubectl --context k3d-big-data-capstone get nodes
+kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
+```
+
+Airflow: http://localhost:8081. Collector `collect_financial_disclosures` giữ lịch hiện tại. DAG `financial_lakehouse_pipeline` xử lý OCR tăng dần; `structured_financial_pipeline` chạy theo yêu cầu cho Silver/Gold tài chính. Chỉ chạy một lượt ghi Gold tài chính tại một thời điểm. Không unpause OCR hàng loạt khi đang rebuild Gold.
+
+### Chuẩn bị và nạp dataset tài chính
+
+Đặt nguồn tại `bctc/`, `bctc bank/`, cài `pip install -r spark/requirements-structured.txt`. Tạo hạ tầng theo [kiến trúc thực tế](docs/ACTUAL_ARCHITECTURE.md) nếu dùng máy mới. Với hạ tầng hiện có:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File spark/build-bronze.ps1
+powershell -ExecutionPolicy Bypass -File spark/run-structured.ps1 -Python python
+kubectl --context k3d-big-data-capstone -n big-data-capstone logs -f structured-financial-load-v1
+```
+
+Chờ pod `Succeeded` và log `STRUCTURED_LOAD_RESULT`. Script nạp thay toàn bộ ba bảng Gold tài chính và MERGE Silver theo fact_id; đây là rebuild dataset, không append từng file rời. Khi input chuẩn hóa đã ở MinIO, có thể trigger `structured_financial_pipeline` từ Airflow. Các nguồn PDF, Bronze, ledger và collector vẫn giữ nguyên.
+
+### EDA và Power BI
+
+```powershell
+docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.2.37 /workspace/spark/download_structured_results.py
+pip install -r eda/requirements.txt
+python eda/structured_gold_eda.py
+jupyter notebook eda/02_structured_gold_financial_health.ipynb
+```
+
+CSV đầu ra trong `eda/data/`; [hướng dẫn Power BI](docs/POWER_BI_GUIDE.md) có Power Query, mô hình quan hệ, DAX, bố cục dashboard và cách kiểm tra số liệu. Không cộng trực tiếp các tỷ số giữa công ty/năm; không cộng tất cả khoản mục cha/con trong bảng fact.
+
+## Cấu trúc mã nguồn
+
+- `airflow/`: collector, DAG, schema và work ledger.
+- `spark/`: extract, chuẩn hóa, nạp Iceberg, cấu hình image và lệnh vận hành.
+- `k8s/`: Nessie, RBAC, cấu hình cluster và pod runtime.
+- `offline_ocr/`: chia gói và chạy OCR trên máy thành viên.
+- `eda/`: phân tích PDF và tài chính, export cho Power BI.
+- `docs/`: kiến trúc thực tế, hướng dẫn Power BI.
+- `data/structured/`: artifacts trung gian tái tạo được; tệp lớn được lưu trong MinIO, không đưa lên Git.
+
+Workbook, PDF tải về, môi trường Python, credentials và file tạm không phải mã nguồn. Trước khi chuyển máy, sao lưu bucket/volume runtime và cung cấp các workbook ngoài Git; clone repo không tự tạo lại dữ liệu đã lưu trên máy cũ.
+
+## Kiểm chứng dữ liệu
+
+Lượt kiểm tra nguồn so 200 ô total_assets/profit_after_tax năm 2025 của 100 ticker với workbook gốc: 200 khớp. Có 3.763 lần tính lại liabilities/assets, liabilities/equity, net margin và CFO/PAT khớp trong sai số làm tròn. Đây là kiểm tra mẫu có phạm vi rõ ràng; số fact tổng bao gồm các nhãn nguồn chưa map. Chi tiết ở `eda/data/gold_source_audit.json`.

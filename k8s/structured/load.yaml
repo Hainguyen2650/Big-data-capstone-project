@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: structured-financial-load-v1
+  namespace: big-data-capstone
+spec:
+  restartPolicy: Never
+  containers:
+    - name: spark
+      image: big-data-capstone/spark-bronze:0.2.37
+      imagePullPolicy: Never
+      command: ["/opt/spark/bin/spark-submit"]
+      args: ["--master","local[1]","--driver-class-path","/opt/spark/extra-jars/*","--conf","spark.driver.memory=2g","--conf","spark.driver.host=127.0.0.1","--conf","spark.driver.bindAddress=127.0.0.1","--conf","spark.ui.enabled=false","local:///opt/spark/work-dir/load_structured_financials.py"]
+      env:
+        - {name: LAKEHOUSE_BUCKET, value: big-data-capstone-lakehouse}
+        - {name: MINIO_REGION, value: us-east-1}
+        - {name: AWS_REGION, value: us-east-1}
+        - {name: SPARK_LOCAL_MODE, value: "true"}
+        - {name: HOME, value: /tmp/spark-home}
+        - {name: MINIO_USE_SSL, value: "false"}
+        - name: MINIO_ENDPOINT
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: MINIO_ENDPOINT}}
+        - name: MINIO_ACCESS_KEY
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: MINIO_ACCESS_KEY}}
+        - name: MINIO_SECRET_KEY
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: MINIO_SECRET_KEY}}
+        - name: NESSIE_URI
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: NESSIE_URI}}
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: MINIO_ACCESS_KEY}}
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom: {secretKeyRef: {name: bronze-runtime, key: MINIO_SECRET_KEY}}
+      volumeMounts:
+        - {name: script, mountPath: /opt/spark/work-dir/load_structured_financials.py, subPath: load_structured_financials.py}
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "2", memory: 8Gi}
+  volumes:
+    - name: script
+      configMap: {name: structured-financial-loader, defaultMode: 0444}

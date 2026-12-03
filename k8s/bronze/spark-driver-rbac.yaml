@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: big-data-capstone
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark-pi
+  namespace: big-data-capstone
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: spark-pi
+  namespace: big-data-capstone
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "persistentvolumeclaims"]
+    verbs: ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: spark-pi
+  namespace: big-data-capstone
+subjects:
+  - kind: ServiceAccount
+    name: spark-pi
+    namespace: big-data-capstone
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: spark-pi
