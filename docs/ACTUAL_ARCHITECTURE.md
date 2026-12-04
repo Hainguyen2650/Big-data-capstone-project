@@ -38,3 +38,9 @@ Airflow dùng kubeconfig tại `.local/airflow-kube/config`, được mount read
 Số đếm tại `eda/data/structured_summary.json`; EDA tại `structured_eda_summary.json`. Mẫu kiểm tra lịch sử trong `gold_source_audit.json` so 200 ô tài sản/LNST năm 2025 của 100 ticker, và tính lại 3.763 tỷ số. Đây là mẫu kiểm tra, không xác minh toàn bộ nhãn thuyết minh/rủi ro.
 
 Metadata hiện ghi nhận 55/100 ticker có liên kết PDF trong Bronze; các ticker khác vẫn có fact tài chính và mảng raw URI rỗng. Xung đột giá trị giữa các nguồn được ghi trong metadata lịch sử; phép đối soát passed không chứng minh mọi khoản mục đều đúng.
+
+## Demo transform độc lập
+
+DAG `financial_transform_demo` đọc các fact Silver 2024–2025 của FPT/HPG/VNM/ACB, chọn nguồn theo priority và vị trí, đối soát tài sản = nợ + vốn, tính lại 12 tỷ số (ngân hàng chỉ 5 chỉ số áp dụng) và MERGE vào `gold.financial_health_features` theo feature_id hiện có. Giữ source_uri và data_origin, cập nhật processing_run_id và processed_at của 4 bản ghi. Trước khi ghi, tỷ số phải khớp baseline trong dung sai 1e-8. Sau commit, số dòng Gold phải giữ nguyên và snapshot_id phải thay đổi. Lượt chạy không thu thập hoặc OCR lại tài liệu.
+
+Spark demo chạy local[1] trong một pod Kubernetes để hạn chế RAM; luồng PDF gốc sử dụng chế độ driver/executor riêng. Pod demo được giữ ở trạng thái Succeeded để kiểm tra. Xem [hướng dẫn demo](DEMO_GUIDE.md).

@@ -61,23 +61,23 @@ kubectl --context k3d-big-data-capstone get nodes
 kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
 ```
 
-Airflow: http://localhost:8081. Collector `collect_financial_disclosures` giữ lịch hiện tại; `financial_lakehouse_pipeline` xử lý PDF qua Bronze, Silver và Gold. Dataset phân tích hiện có nằm trong warehouse, nguồn được xác định qua `source_uri` và `data_origin`. Công cụ nạp bổ sung đã được gỡ khỏi repo; bản clone này không tái tạo lại dataset đó từ đầu.
+Airflow: http://localhost:8081. Collector `collect_financial_disclosures` và `financial_lakehouse_pipeline` xử lý PDF qua Bronze, Silver và Gold. Hiện hai DAG này được pause để demo không phát sinh crawl/OCR dài; chạy thủ công `financial_transform_demo` để xử lý Silver → Gold. Dataset phân tích hiện có nằm trong warehouse, nguồn được xác định qua `source_uri` và `data_origin`. Công cụ nạp bổ sung đã được gỡ khỏi repo; bản clone này không tái tạo lại dataset đó từ đầu.
 
 ### Build image và cấu hình runtime
 
 Khi đã có image nền local, dùng Docker trực tiếp:
 
 ```sh
-docker build --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.4 -f spark/Dockerfile.update -t big-data-capstone/spark-bronze:current spark
-k3d image import big-data-capstone/spark-bronze:current --cluster big-data-capstone
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.0 spark
+k3d image import big-data-capstone/spark-bronze:0.3.0 --cluster big-data-capstone
 ```
 
-Cập nhật `SPARK_IMAGE` trong Compose trước khi khởi động lại Airflow. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig theo [kiến trúc runtime](docs/ACTUAL_ARCHITECTURE.md). Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
+Compose hiện dùng `SPARK_IMAGE=big-data-capstone/spark-bronze:0.3.0`. Dockerfile Spark thống nhất hai chế độ: bỏ build-arg để build đầy đủ từ stage dependencies, hoặc truyền image nền để cập nhật code nhanh. `spark/requirements.txt` giữ thư viện Python, `spark/pom.xml` giữ thư viện Java; Airflow và EDA có requirements riêng để tránh xung đột. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig theo [kiến trúc runtime](docs/ACTUAL_ARCHITECTURE.md). Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
 
 ### EDA và Power BI
 
 ```powershell
-docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.2.37 /workspace/spark/download_structured_results.py
+docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.3.0 /workspace/spark/download_structured_results.py
 pip install -r eda/requirements.txt
 jupyter notebook eda/02_structured_gold_financial_health.ipynb
 ```
@@ -90,11 +90,14 @@ CSV đầu ra trong `eda/data/`; [hướng dẫn Power BI](docs/POWER_BI_GUIDE.m
 - `spark/`: extract, chuẩn hóa, nạp Iceberg, cấu hình image và lệnh vận hành.
 - `k8s/`: Nessie, RBAC, cấu hình cluster và pod runtime.
 - `eda/`: phân tích PDF và tài chính, export cho Power BI.
-- `docs/`: kiến trúc thực tế, hướng dẫn Power BI.
-- `data/structured/`: metadata lịch sử của dataset; giữ để đối chiếu nguồn.
+- `docs/`: kiến trúc thực tế, hướng dẫn demo và Power BI.
 
 Workbook, PDF tải về, môi trường Python, credentials và file tạm không phải mã nguồn. Trước khi chuyển máy, sao lưu bucket/volume runtime và cung cấp các workbook ngoài Git; clone repo không tự tạo lại dữ liệu đã lưu trên máy cũ.
 
 ## Kiểm chứng dữ liệu
 
 Lượt kiểm tra nguồn so 200 ô total_assets/profit_after_tax năm 2025 của 100 ticker với workbook gốc: 200 khớp. Có 3.763 lần tính lại liabilities/assets, liabilities/equity, net margin và CFO/PAT khớp trong sai số làm tròn. Đây là kiểm tra mẫu có phạm vi rõ ràng; số fact tổng bao gồm các nhãn nguồn chưa map. Chi tiết ở `eda/data/gold_source_audit.json`.
+
+## Demo trực tiếp
+
+Dùng DAG `financial_transform_demo`: kiểm tra Nessie → đọc Silver, dedup, đối soát và tính lại Gold cho 4 công ty → hiển thị pod. Không gọi SSC/OCR trong lượt demo. Hướng dẫn từng màn hình, lệnh terminal và cách giải thích snapshot/idempotency ở [DEMO_GUIDE.md](docs/DEMO_GUIDE.md).

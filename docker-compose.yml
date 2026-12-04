@@ -14,7 +14,7 @@ services:
       COLLECTOR_MAX_DOWNLOADS: "200"
       KUBECONFIG_FILE: /opt/airflow/.kube/config
       SPARK_K8S_NAMESPACE: big-data-capstone
-      SPARK_IMAGE: big-data-capstone/spark-bronze:0.2.37
+      SPARK_IMAGE: big-data-capstone/spark-bronze:0.3.0
       SPARK_BRONZE_BATCH_SIZE: "4"
       SPARK_BRONZE_MAX_BYTES: "10737418240"
       LAKEHOUSE_BUCKET: big-data-capstone-lakehouse

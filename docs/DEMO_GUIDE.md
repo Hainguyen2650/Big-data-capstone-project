@@ -1,0 +1,142 @@
+# Hướng dẫn demo luồng transform tài chính
+
+## Kịch bản nên dùng: 5–7 phút
+
+Trình bày kiến trúc crawl → OCR → Bronze → Silver → Gold ở mức tổng quan. Phần chạy trực tiếp bắt đầu tại Silver vì SSC hiện không ổn định và OCR toàn bộ PDF không phù hợp thời lượng demo. Nói rõ phạm vi: đây là replay transform với dữ liệu Silver đã có, không phải lượt crawl/OCR trực tiếp. Nguồn thực tế của từng fact vẫn nằm trong source_uri/data_origin.
+
+Thứ tự màn hình: Airflow Graph → log task Spark + terminal Kubernetes → bản ghi Gold trong log → notebook/Power BI. Một lượt mặc định cập nhật 4 công ty, thường khoảng một phút trên máy hiện tại, không cần GPU.
+
+## 1. Chuẩn bị trước buổi demo
+
+Mở Docker Desktop, đợi engine sẵn sàng. Tại repo root:
+
+```powershell
+k3d cluster start big-data-capstone
+docker compose up -d airflow
+kubectl --context k3d-big-data-capstone get nodes
+kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
+docker compose exec airflow airflow dags list-import-errors
+```
+
+Các node cần Ready; Nessie cần Running/Ready; danh sách lỗi import cần rỗng. Airflow ở http://localhost:8081; MinIO console ở http://localhost:9101. Dùng tài khoản đã cấu hình trên máy.
+
+Giữ `collect_financial_disclosures` và `financial_lakehouse_pipeline` ở trạng thái pause cho phần demo này để không phát sinh crawl/OCR dài. Bật `financial_transform_demo` (schedule=None nên chỉ chạy khi Trigger). Dữ liệu/bucket/volume hiện tại phải được giữ khi chuyển hoặc khởi động máy.
+
+Nếu cần build lại code Spark, dùng Dockerfile duy nhất:
+
+```powershell
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.0 spark
+k3d image import big-data-capstone/spark-bronze:0.3.0 --cluster big-data-capstone
+docker compose up -d --no-deps airflow
+```
+
+Image nền .37 phải có local. Máy mới dùng `docker build -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.0 spark` để build cả dependencies; cần mạng và wheel Paddle tương thích. Lượt kiểm chứng này đã chạy đường build nhanh từ image nền, không build lại toàn bộ OCR dependencies từ đầu. Airflow và EDA giữ requirements riêng; Spark dùng `spark/requirements.txt` và `spark/pom.xml`.
+
+Thiết kế một Dockerfile nhiều stage dựa trên [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/). Stage runtime dùng lại phần copy code cho cả build đầy đủ và build nhanh.
+
+## 2. Giới thiệu kiến trúc — khoảng 1 phút
+
+Mở Graph của DAG gốc `financial_lakehouse_pipeline`. Giải thích:
+
+- Collector lưu PDF gốc và manifest để pipeline không phụ thuộc việc website còn online khi chạy transform.
+- Bronze giữ text, bảng và vị trí nguồn; Silver chuẩn hóa cấu trúc và số liệu; Gold lưu fact và feature phân tích.
+- Đầu vào của demo live là fact Silver có ticker/kỳ/đơn vị/provenance. Không tuyên bố tất cả Gold hiện tại đều được OCR nhận dạng thành công.
+
+Chuyển sang Graph `financial_transform_demo` với 3 task:
+
+```text
+check_runtime → spark_silver_to_gold → show_pod_summary
+```
+
+## 3. Trigger DAG — khoảng 1 phút
+
+Trong Airflow, chọn DAG `financial_transform_demo` → Trigger DAG. Có thể để cấu hình mặc định hoặc nhập:
+
+```json
+{"tickers":"FPT,HPG,VNM,ACB","year":2025}
+```
+
+CLI tương đương (mỗi lần cần run-id mới):
+
+```powershell
+docker compose exec airflow airflow dags trigger financial_transform_demo
+```
+
+Script giới hạn tối đa 10 ticker, báo cáo hợp nhất VND theo năm; mặc định dùng 4 ticker và đọc thêm năm trước để tính ROA/ROE. Cần có sẵn Gold baseline của những ticker/kỳ đó. Nếu baseline không đủ hoặc tỷ số tính lại lệch baseline, job sẽ báo lỗi trước bước MERGE.
+
+## 4. Quan sát Spark và Kubernetes khi task đang chạy
+
+Mở terminal thứ nhất:
+
+```powershell
+kubectl --context k3d-big-data-capstone -n big-data-capstone get pods -l app=financial-transform-demo -w
+```
+
+Sau khi pod xuất hiện, ở terminal thứ hai lấy pod mới nhất:
+
+```powershell
+$demoPod = kubectl --context k3d-big-data-capstone -n big-data-capstone get pods -l app=financial-transform-demo --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}'
+kubectl --context k3d-big-data-capstone -n big-data-capstone logs $demoPod -f
+```
+
+Trong log, tìm các dòng `TRANSFORM_DEMO`:
+
+| Event | Nội dung cần trình bày |
+|---|---|
+| `silver_inputs` | Đọc 2 năm, lọc ticker/kỳ/loại báo cáo, chỉ lấy fact có số và trạng thái phù hợp; chọn nguồn theo priority và vị trí |
+| `accounting_checks` | Kiểm tra tài sản = nợ + vốn với dung sai; không điền số để ép pass |
+| `gold_values` | Tính lại current/quick/cash, nợ, margins, ROA/ROE và CFO từ đầu vào Silver |
+| `completed` | MERGE theo feature_id, số dòng trước/sau, snapshot trước/sau, số dòng cập nhật và số dòng trùng thêm |
+
+Những phép transform được chạy thật trong Spark: filter, Window row_number khử trùng, groupBy tổng hợp, lag lấy năm trước, Decimal ratio, quy tắc áp dụng theo ngành và Iceberg MERGE. Nguồn và định danh fact được giữ; run-id và processed_at cập nhật cho 4 dòng feature.
+
+Để xem cấu hình và tài nguyên:
+
+```powershell
+kubectl --context k3d-big-data-capstone -n big-data-capstone get pod $demoPod -o wide
+kubectl --context k3d-big-data-capstone -n big-data-capstone describe pod $demoPod
+kubectl --context k3d-big-data-capstone -n big-data-capstone top pod $demoPod
+```
+
+`top` chỉ có số đo khi pod còn Running và metrics đã thu thập; sau khi Completed có thể không còn metrics. `describe` vẫn hiển thị image, node, requests/limits, thời gian và exit code. Demo giới hạn 2 CPU / 4 GiB; mức RAM quan sát ở lượt kiểm chứng khoảng 1,3 GiB, không phải cam kết peak của mọi lần chạy.
+
+Spark demo chạy `local[1]` bên trong một pod Kubernetes để tiết kiệm tài nguyên. Luồng PDF gốc dùng driver/executor riêng; không mô tả lượt demo local này là chạy phân tán nhiều executor.
+
+## 5. Chứng minh kết quả khi đầu vào không đổi
+
+Kết quả của lượt kiểm chứng đầu:
+
+- 100 fact Silver phù hợp → 90 fact sau lựa chọn nguồn/khử trùng.
+- 4 công ty được đối soát, tính lại và MERGE vào Gold.
+- 990 dòng Gold trước và sau; `duplicate_rows_added=0`.
+- Snapshot trước `7886941370615721510`, sau `2867033202807542951`.
+- Current ratio: FPT 1,40006112; HPG 1,10057872; VNM 1,95791690. ACB không áp dụng current ratio, có ROA 1,653533% và ROE 17,557677%.
+- Toàn DAG khoảng 50 giây ở lượt kiểm chứng; thời gian thực tế thay đổi theo tài nguyên máy.
+
+Giải thích: đầu vào không đổi thì kết quả tài chính không nên đổi. Lượt chạy mới được chứng minh bằng log thực thi, processed_at/run-id và snapshot Iceberg mới. Không cần thêm dữ liệu giả hoặc tăng số dòng để làm kết quả trông khác đi.
+
+Trigger lại cùng cấu hình để trình bày tính idempotent: vẫn 990 dòng, cùng tỷ số, thêm một snapshot mới và không nhân bản feature. Có thể so sánh log hai lượt từ Airflow. Iceberg giữ các file/snapshot cũ, vì vậy không dùng số file Parquet trong MinIO console làm số dòng hiện tại.
+
+Đã kiểm chứng lượt thứ hai `verify-idempotent-demo-20261204`: thành công trong khoảng 44 giây, cập nhật cùng 4 dòng, tổng vẫn 990. Snapshot chuyển từ `2867033202807542951` sang `6872887961615527938`; các tỷ số giữ nguyên. Hai pod kiểm chứng đều kết thúc Succeeded.
+
+## 6. Kết thúc bằng dữ liệu phân tích — khoảng 2 phút
+
+Mở notebook `eda/02_structured_gold_financial_health.ipynb` hoặc Power BI. Chọn năm 2025, so FPT/HPG/VNM; giải thích HPG có quick ratio thấp hơn current ratio do tồn kho. Với ACB, không dùng nhóm thanh khoản của doanh nghiệp sản xuất; trình bày ROA/ROE và nợ/tài sản theo ngành.
+
+Notebook và Power BI đọc export/snapshot, không phải live query từ Nessie. Vì số liệu tài chính giữ nguyên trong replay, chart có thể giữ nguyên; bằng chứng commit mới nằm ở log/snapshot của DAG. Không nhầm timestamp trong CSV cũ với processed_at của bảng Gold vừa cập nhật.
+
+## 7. Pod sau khi chạy và dọn sau demo
+
+Task `show_pod_summary` in tên pod, node, image và requests/limits. Pod giữ trạng thái Succeeded để kiểm tra; process Spark đã kết thúc, không còn chạy tính toán. Ctrl+C ở terminal `get pods -w` chỉ dừng theo dõi, không dừng DAG.
+
+Sau khi demo xong, có thể xóa riêng các pod demo đã thành công:
+
+```powershell
+kubectl --context k3d-big-data-capstone -n big-data-capstone delete pod -l app=financial-transform-demo --field-selector=status.phase=Succeeded
+```
+
+Lệnh chỉ dọn pod demo, không xóa dữ liệu Silver/Gold hoặc Nessie. Không dùng lệnh xóa cluster/volume/bucket để dọn màn hình demo.
+
+## Câu trình bày gợi ý
+
+“Do thời gian trích xuất PDF dài và nguồn bên ngoài không ổn định, em trình diễn giai đoạn transform trên dữ liệu Silver đã lưu. Spark chọn fact theo nguồn/kỳ, khử trùng, kiểm tra phương trình kế toán, tính các nhóm chỉ số rồi MERGE vào Iceberg Gold. Cùng đầu vào cho cùng tỷ số; snapshot và run-id mới chứng minh lượt xử lý đã commit mà không tạo bản ghi trùng.”
