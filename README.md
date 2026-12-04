@@ -79,7 +79,6 @@ Cập nhật `SPARK_IMAGE` trong Compose trước khi khởi động lại Airfl
 ```powershell
 docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.2.37 /workspace/spark/download_structured_results.py
 pip install -r eda/requirements.txt
-python eda/structured_gold_eda.py
 jupyter notebook eda/02_structured_gold_financial_health.ipynb
 ```
 

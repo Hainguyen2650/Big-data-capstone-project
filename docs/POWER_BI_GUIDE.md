@@ -2,7 +2,7 @@
 
 ## 1. Dữ liệu và cập nhật
 
-Chạy lượt ETL thành công, tải snapshot và chạy `python eda/structured_gold_eda.py` như README. Các file nằm trong `eda/data/`:
+Chạy lượt ETL thành công, tải snapshot và chạy **Run All** trong notebook `eda/02_structured_gold_financial_health.ipynb` như README. Các file nằm trong `eda/data/`:
 
 | File | Tên query gợi ý | Grain |
 |---|---|---|
