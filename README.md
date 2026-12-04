@@ -12,10 +12,7 @@ flowchart LR
     PDF --> Extract[PyMuPDF / PaddleOCR]
     Extract --> Bronze[Iceberg Bronze: trang và block]
     Bronze --> SilverOCR[Silver: text / bảng / fact]
-    Statements[Financial statement extracts] --> Normalize[Chuẩn hóa ô / kỳ / đơn vị / taxonomy]
-    Normalize --> Silver[Silver financial facts]
-    Manifest -. ticker .-> Silver
-    Silver --> Gold[Gold fact / health features / validations]
+    SilverOCR --> Gold[Gold fact / health features / validations]
     Gold --> EDA[EDA notebook và chart]
     Gold --> BI[CSV / Power BI]
 ```
@@ -64,19 +61,18 @@ kubectl --context k3d-big-data-capstone get nodes
 kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
 ```
 
-Airflow: http://localhost:8081. Collector `collect_financial_disclosures` giữ lịch hiện tại. DAG `financial_lakehouse_pipeline` xử lý OCR tăng dần; `structured_financial_pipeline` chạy theo yêu cầu cho Silver/Gold tài chính. Chỉ chạy một lượt ghi Gold tài chính tại một thời điểm. Không unpause OCR hàng loạt khi đang rebuild Gold.
+Airflow: http://localhost:8081. Collector `collect_financial_disclosures` giữ lịch hiện tại; `financial_lakehouse_pipeline` xử lý PDF qua Bronze, Silver và Gold. Dataset phân tích hiện có nằm trong warehouse, nguồn được xác định qua `source_uri` và `data_origin`. Công cụ nạp bổ sung đã được gỡ khỏi repo; bản clone này không tái tạo lại dataset đó từ đầu.
 
-### Chuẩn bị và nạp dataset tài chính
+### Build image và cấu hình runtime
 
-Đặt nguồn tại `bctc/`, `bctc bank/`, cài `pip install -r spark/requirements-structured.txt`. Tạo hạ tầng theo [kiến trúc thực tế](docs/ACTUAL_ARCHITECTURE.md) nếu dùng máy mới. Với hạ tầng hiện có:
+Khi đã có image nền local, dùng Docker trực tiếp:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File spark/build-bronze.ps1
-powershell -ExecutionPolicy Bypass -File spark/run-structured.ps1 -Python python
-kubectl --context k3d-big-data-capstone -n big-data-capstone logs -f structured-financial-load-v1
+```sh
+docker build --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.4 -f spark/Dockerfile.update -t big-data-capstone/spark-bronze:current spark
+k3d image import big-data-capstone/spark-bronze:current --cluster big-data-capstone
 ```
 
-Chờ pod `Succeeded` và log `STRUCTURED_LOAD_RESULT`. Script nạp thay toàn bộ ba bảng Gold tài chính và MERGE Silver theo fact_id; đây là rebuild dataset, không append từng file rời. Khi input chuẩn hóa đã ở MinIO, có thể trigger `structured_financial_pipeline` từ Airflow. Các nguồn PDF, Bronze, ledger và collector vẫn giữ nguyên.
+Cập nhật `SPARK_IMAGE` trong Compose trước khi khởi động lại Airflow. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig theo [kiến trúc runtime](docs/ACTUAL_ARCHITECTURE.md). Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
 
 ### EDA và Power BI
 
@@ -94,10 +90,9 @@ CSV đầu ra trong `eda/data/`; [hướng dẫn Power BI](docs/POWER_BI_GUIDE.m
 - `airflow/`: collector, DAG, schema và work ledger.
 - `spark/`: extract, chuẩn hóa, nạp Iceberg, cấu hình image và lệnh vận hành.
 - `k8s/`: Nessie, RBAC, cấu hình cluster và pod runtime.
-- `offline_ocr/`: chia gói và chạy OCR trên máy thành viên.
 - `eda/`: phân tích PDF và tài chính, export cho Power BI.
 - `docs/`: kiến trúc thực tế, hướng dẫn Power BI.
-- `data/structured/`: artifacts trung gian tái tạo được; tệp lớn được lưu trong MinIO, không đưa lên Git.
+- `data/structured/`: metadata lịch sử của dataset; giữ để đối chiếu nguồn.
 
 Workbook, PDF tải về, môi trường Python, credentials và file tạm không phải mã nguồn. Trước khi chuyển máy, sao lưu bucket/volume runtime và cung cấp các workbook ngoài Git; clone repo không tự tạo lại dữ liệu đã lưu trên máy cũ.
 

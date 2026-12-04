@@ -240,35 +240,3 @@ def financial_lakehouse_pipeline():
 
 
 financial_lakehouse_pipeline()
-
-@dag(
-    dag_id="structured_financial_pipeline",
-    description="Normalize staged financial workbook cells into Silver and analytical Gold",
-    schedule=None,
-    start_date=pendulum.datetime(2026, 1, 1, tz="Asia/Ho_Chi_Minh"),
-    catchup=False,
-    max_active_runs=1,
-    default_args={"owner": "data-platform", "retries": 0},
-    tags=["spark", "silver", "gold", "financial-statements"],
-)
-def structured_financial_pipeline():
-    runtime = dict(COMMON)
-    runtime["container_resources"] = k8s.V1ResourceRequirements(
-        requests={"cpu": "1", "memory": "2Gi"}, limits={"cpu": "2", "memory": "8Gi"})
-    runtime["env_from"] = [k8s.V1EnvFromSource(secret_ref=k8s.V1SecretEnvSource(name="bronze-runtime"))]
-    runtime["env_vars"] = {"LAKEHOUSE_BUCKET": "big-data-capstone-lakehouse",
-        "SPARK_LOCAL_MODE": "true", "AWS_REGION": "us-east-1", "MINIO_REGION": "us-east-1",
-        "HOME": "/tmp/spark-home", "MINIO_USE_SSL": "false"}
-    runtime["env_vars"] = [k8s.V1EnvVar(name=k, value=v) for k, v in runtime["env_vars"].items()] + [
-        k8s.V1EnvVar(name=aws, value_from=k8s.V1EnvVarSource(
-            secret_key_ref=k8s.V1SecretKeySelector(name="bronze-runtime", key=key)))
-        for aws,key in [("AWS_ACCESS_KEY_ID", "MINIO_ACCESS_KEY"), ("AWS_SECRET_ACCESS_KEY", "MINIO_SECRET_KEY")]
-    ]
-    KubernetesPodOperator(
-        task_id="spark_structured_silver_gold", name="structured-financial-load",
-        arguments=["--master", "local[1]", "--driver-class-path", "/opt/spark/extra-jars/*",
-            "--conf", "spark.driver.memory=2g", "--conf", "spark.driver.host=127.0.0.1",
-            "--conf", "spark.driver.bindAddress=127.0.0.1", "--conf", "spark.ui.enabled=false",
-            "local:///opt/spark/work-dir/load_structured_financials.py"], **runtime)
-
-structured_financial_pipeline()

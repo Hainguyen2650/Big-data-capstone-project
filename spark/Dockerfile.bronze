@@ -24,12 +24,10 @@ ENV PATH=/opt/java/openjdk/bin:$PATH
 
 COPY bronze_extract.py /opt/spark/work-dir/bronze_extract.py
 COPY transform_lakehouse.py /opt/spark/work-dir/transform_lakehouse.py
-COPY ingest_offline_bronze.py /opt/spark/work-dir/ingest_offline_bronze.py
 COPY export_eda_snapshot.py /opt/spark/work-dir/export_eda_snapshot.py
 COPY download_eda_snapshot.py /opt/spark/work-dir/download_eda_snapshot.py
 COPY financial_semantics.py /opt/spark/work-dir/financial_semantics.py
 COPY financial_account_taxonomy.csv /opt/spark/work-dir/financial_account_taxonomy.csv
-COPY load_structured_financials.py /opt/spark/work-dir/load_structured_financials.py
 
 RUN chown -R spark:spark /opt/spark/work-dir
 USER spark
