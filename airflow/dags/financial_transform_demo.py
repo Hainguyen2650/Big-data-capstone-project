@@ -10,7 +10,50 @@ from kubernetes.client import models as k8s
 
 NAMESPACE=os.getenv('SPARK_K8S_NAMESPACE','big-data-capstone')
 KUBECONFIG=os.getenv('KUBECONFIG_FILE','/opt/airflow/.kube/config')
-IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.3.0')
+IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.3.3')
+
+class TransformPodOperator(KubernetesPodOperator):
+    """Use one local pod, or the same client driver plus one Kubernetes executor."""
+    def execute(self, context):
+        mode=(context['dag_run'].conf or {}).get('mode','local')
+        if mode not in ('local','distributed'):
+            raise ValueError('mode must be local or distributed')
+        self.labels['execution_mode']=mode
+        if mode=='distributed':
+            args=list(self.arguments)
+            index=args.index('--master')
+            args[index+1]='k8s://https://kubernetes.default.svc:443'
+            args=[a.replace('spark.driver.host=127.0.0.1','spark.driver.host=$(POD_IP)')
+                    .replace('spark.driver.bindAddress=127.0.0.1','spark.driver.bindAddress=0.0.0.0') for a in args]
+            extra=['--deploy-mode','client']
+            conf={
+                'spark.kubernetes.namespace':NAMESPACE,
+                'spark.kubernetes.driver.pod.name':'$(POD_NAME)',
+                'spark.kubernetes.container.image':IMAGE,
+                'spark.kubernetes.container.image.pullPolicy':'Never',
+                'spark.executor.instances':'1','spark.executor.cores':'1',
+                'spark.executor.memory':'1g','spark.executor.memoryOverhead':'512m',
+                'spark.kubernetes.executor.request.cores':'500m',
+                'spark.kubernetes.executor.limit.cores':'2',
+                'spark.kubernetes.executor.deleteOnTermination':'false',
+                'spark.kubernetes.executor.label.app':'financial-transform-demo',
+                'spark.kubernetes.executor.label.demo_run':self.labels['demo_run'],
+                'spark.kubernetes.executor.label.execution_mode':mode,
+                'spark.executorEnv.HOME':'/tmp/spark-home',
+                'spark.executorEnv.AWS_REGION':'us-east-1',
+                'spark.executorEnv.MINIO_REGION':'us-east-1',
+                'spark.executorEnv.LAKEHOUSE_BUCKET':os.getenv('LAKEHOUSE_BUCKET','big-data-capstone-lakehouse'),
+            }
+            for name,key in [('MINIO_ENDPOINT','MINIO_ENDPOINT'),('MINIO_ACCESS_KEY','MINIO_ACCESS_KEY'),
+                ('MINIO_SECRET_KEY','MINIO_SECRET_KEY'),('NESSIE_URI','NESSIE_URI'),
+                ('AWS_ACCESS_KEY_ID','MINIO_ACCESS_KEY'),('AWS_SECRET_ACCESS_KEY','MINIO_SECRET_KEY')]:
+                conf[f'spark.kubernetes.executor.secretKeyRef.{name}']=f'bronze-runtime:{key}'
+            for name,value in conf.items(): extra.extend(['--conf',f'{name}={value}'])
+            self.arguments=extra+args
+            self.env_vars += [k8s.V1EnvVar(name=name,value_from=k8s.V1EnvVarSource(
+                field_ref=k8s.V1ObjectFieldSelector(field_path=field)))
+                for name,field in [('POD_IP','status.podIP'),('POD_NAME','metadata.name')]]
+        return super().execute(context)
 
 def api():
     config.load_kube_config(config_file=KUBECONFIG,context='k3d-big-data-capstone')
@@ -29,7 +72,9 @@ def pod_summary(demo_run):
         print(json.dumps({'pod':pod.metadata.name,'phase':pod.status.phase,'node':pod.spec.node_name,
             'started_at':str(pod.status.start_time),'containers':[{'name':c.name,'image':c.image,
             'requests':c.resources.requests,'limits':c.resources.limits} for c in pod.spec.containers]},default=str))
-        if pod.status.phase!='Succeeded': raise RuntimeError('Demo pod did not succeed')
+        # Executor termination can trail the driver by a few seconds.
+        if pod.metadata.labels.get('spark-role')!='executor' and pod.status.phase!='Succeeded':
+            raise RuntimeError('Demo driver pod did not succeed')
 
 @dag(dag_id='financial_transform_demo',schedule=None,
     start_date=pendulum.datetime(2026,1,1,tz='Asia/Ho_Chi_Minh'),catchup=False,max_active_runs=1,
@@ -39,13 +84,14 @@ def financial_transform_demo():
     env=[k8s.V1EnvVar(name=k,value=v) for k,v in {
         'LAKEHOUSE_BUCKET':os.getenv('LAKEHOUSE_BUCKET','big-data-capstone-lakehouse'),
         'SPARK_LOCAL_MODE':'true','AWS_REGION':'us-east-1','MINIO_REGION':'us-east-1',
-        'MINIO_USE_SSL':'false','HOME':'/tmp/spark-home'}.items()]
+        'MINIO_USE_SSL':'false','HOME':'/tmp/spark-home',
+        'SPARK_APP_NAME':'financial-silver-gold-transform'}.items()]
     for name,key in [('MINIO_ENDPOINT','MINIO_ENDPOINT'),('MINIO_ACCESS_KEY','MINIO_ACCESS_KEY'),
         ('MINIO_SECRET_KEY','MINIO_SECRET_KEY'),('NESSIE_URI','NESSIE_URI'),
         ('AWS_ACCESS_KEY_ID','MINIO_ACCESS_KEY'),('AWS_SECRET_ACCESS_KEY','MINIO_SECRET_KEY')]:
         env.append(k8s.V1EnvVar(name=name,value_from=k8s.V1EnvVarSource(
             secret_key_ref=k8s.V1SecretKeySelector(name='bronze-runtime',key=key))))
-    transform=KubernetesPodOperator(task_id='spark_silver_to_gold',name='silver-gold-demo',namespace=NAMESPACE,
+    transform=TransformPodOperator(task_id='spark_silver_to_gold',name='silver-gold-demo',namespace=NAMESPACE,
         image=IMAGE,image_pull_policy='Never',cmds=['/opt/spark/bin/spark-submit'],
         arguments=['--master','local[1]','--driver-class-path','/opt/spark/extra-jars/*',
             '--conf','spark.driver.memory=2g','--conf','spark.driver.host=127.0.0.1',
@@ -57,6 +103,7 @@ def financial_transform_demo():
         env_vars=env,service_account_name='spark-pi',config_file=KUBECONFIG,
         cluster_context='k3d-big-data-capstone',in_cluster=False,get_logs=True,
         labels={'app':'financial-transform-demo','demo_run':'{{ ts_nodash | lower }}'},
+        pool='lakehouse_spark',pool_slots=1,
         on_finish_action='keep_pod',log_events_on_failure=True,do_xcom_push=False,startup_timeout_seconds=300,
         container_resources=k8s.V1ResourceRequirements(requests={'cpu':'500m','memory':'1Gi'},limits={'cpu':'2','memory':'4Gi'}))
     info=PythonOperator(task_id='show_pod_summary',python_callable=pod_summary,op_kwargs={'demo_run':'{{ ts_nodash | lower }}'})

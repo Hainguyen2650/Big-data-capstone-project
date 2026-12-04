@@ -1,0 +1,432 @@
+% Compile: xelatex project_report.tex (twice), or tectonic project_report.tex.
+% Standalone source: diagrams and tables are embedded, no external figure files.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{graphicx,amsmath,amssymb,geometry,float,booktabs,array,longtable,enumitem,cite,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{fvextra}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.35em}
+\setlist{nosep,topsep=4pt}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\NA}{\textit{không áp dụng}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\DefineVerbatimEnvironment{commands}{Verbatim}{fontsize=\small,breaklines=true,frame=single,framesep=6pt}
+\tikzset{box/.style={draw=blue!45!black,rounded corners,fill=blue!4,align=center,font=\small,minimum height=1cm,text width=3.8cm},arr/.style={-{Latex},thick,blue!55!black}}
+\title{Thiết kế và triển khai Data Lakehouse phân tích sức khỏe tài chính doanh nghiệp niêm yết}
+\author{Le Hoang Nam \\ Hanoi University of Science and Technology}
+\date{Ngày 04 tháng 12 năm 2026}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\Large\bfseries HANOI UNIVERSITY OF}\\[0.2cm]
+{\Large\bfseries SCIENCE AND TECHNOLOGY}
+\vspace{1.7cm}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[box,fill=orange!15,text width=2.5cm] (b) {BRONZE\\Dữ liệu nguồn};
+\node[box,fill=gray!15,text width=2.5cm,right=0.5cm of b] (s) {SILVER\\Fact chuẩn hóa};
+\node[box,fill=yellow!20,text width=2.5cm,right=0.5cm of s] (g) {GOLD\\Chỉ số tài chính};
+\draw[arr] (b)--(s);\draw[arr] (s)--(g);
+\end{tikzpicture}
+\end{figure}
+\vspace{1.4cm}
+{\Large\bfseries PROJECT 2}\\[0.6cm]
+{\Large\bfseries THIẾT KẾ VÀ TRIỂN KHAI}\\[0.25cm]
+{\Large\bfseries DATA LAKEHOUSE PHÂN TÍCH}\\[0.25cm]
+{\Large\bfseries SỨC KHỎE TÀI CHÍNH}\\[0.25cm]
+{\Large\bfseries DOANH NGHIỆP NIÊM YẾT}
+\par
+\vspace{1.3cm}
+\begin{tabular}{ll}
+\textbf{Student Name:}&Le Hoang Nam\\[0.2cm]
+\textbf{Student ID:}&20235536\\[0.4cm]
+\textbf{Instructor:}&Prof. Dinh Viet Sang
+\end{tabular}
+\vfill
+{Hà Nội, tháng 12 năm 2026}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\clearpage
+\begin{abstract}
+Báo cáo trình bày thiết kế, triển khai và đánh giá một data lakehouse phục vụ phân tích sức khỏe tài chính doanh nghiệp niêm yết. Hệ thống sử dụng Airflow để điều phối, MinIO để lưu object, Apache Iceberg và Nessie để quản lý bảng có phiên bản, Apache Spark để làm sạch, chuẩn hóa và tính toán. Trọng tâm là chuyển dữ liệu báo cáo tài chính thành các fact có định danh, kỳ, đơn vị và nguồn rõ ràng, sau đó xây dựng chỉ số thanh khoản, nợ, sinh lời và dòng tiền.
+
+Pipeline PDF/OCR được triển khai nhưng gặp hạn chế về thời gian, tài nguyên và khả năng nhận diện cấu trúc bảng. Dataset phân tích hiện có vì vậy sử dụng thêm dữ liệu cấu trúc từ workbook, giữ nguồn thực tế trong metadata. Demo trực tiếp chạy lại Silver đến Gold, không phụ thuộc SSC hoặc OCR. Sáu lượt benchmark trên cùng một workload nhỏ cho trung vị 41,18 giây với một pod Spark local và 51,45 giây với một driver cộng một executor. Kết quả cho thấy overhead có thể lấn át lợi ích phân tán trên dữ liệu nhỏ. Báo cáo đồng thời phân tích taxonomy, đối soát kế toán, commit theo tài liệu, backpressure dạng giới hạn nhận việc và phạm vi của những kết quả đã đo.
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Giới thiệu}
+Phân tích sức khỏe tài chính đòi hỏi dữ liệu so sánh được giữa doanh nghiệp và giữa các kỳ. Một con số nhận được từ OCR chưa đủ để dùng phân tích: cần biết công ty, loại báo cáo, hợp nhất hay riêng lẻ, thời kỳ hay thời điểm, tiền tệ, hệ số đơn vị và vị trí trong nguồn. Ghép sai một trong các thuộc tính này có thể tạo ra một tỷ số có vẻ hợp lý nhưng sai về nghiệp vụ.
+
+Dự án tập trung vào Data Engineering: xây dựng luồng dữ liệu có thể chạy lại, giữ lineage, biểu diễn chất lượng và cung cấp đầu ra Gold có grain nhất quán. EDA là lớp sử dụng kết quả, không thay thế bước kiểm soát chất lượng. Đầu ra phục vụ học tập và so sánh tài chính, chưa phải hệ thống xếp hạng tín dụng đã được hiệu chỉnh.
+
+Các mục tiêu chính gồm:
+\begin{itemize}
+\item lưu dữ liệu nguồn và metadata để có thể truy ngược từng fact;
+\item chuẩn hóa cấu trúc bảng, số, đơn vị, kỳ và taxonomy;
+\item chọn fact giữa nhiều nguồn mà không cộng trùng;
+\item đối soát đẳng thức kế toán trước khi diễn giải chỉ số;
+\item chạy tăng dần, giảm lượng việc giữ trong bộ nhớ và hỗ trợ retry;
+\item đo thực tế chi phí triển khai Spark trong một và hai pod Kubernetes.
+\end{itemize}
+
+\section{Bài toán và yêu cầu hệ thống}
+\paragraph*{Phát biểu bài toán.}
+Với các báo cáo tài chính của doanh nghiệp niêm yết, hệ thống cần tạo bảng fact chuẩn hóa và bảng chỉ số công ty/năm. Người dùng có thể so sánh khả năng thanh toán, cơ cấu nguồn vốn, khả năng sinh lời và chất lượng dòng tiền, đồng thời truy được con số về nguồn. Không suy luận tình trạng doanh nghiệp chỉ từ việc phép cân đối kế toán đã pass.
+
+\subsection{Yêu cầu chức năng}
+\begin{enumerate}
+\item Thu thập thông tin công bố, PDF và manifest; giữ URI và định danh ổn định.
+\item Trích xuất text native khi có; dùng OCR khi cần; giữ bảng, block và tọa độ.
+\item Xây dựng Bronze, Silver và Gold với schema và grain rõ ràng.
+\item Khôi phục ngữ cảnh header cho các trang bảng nối tiếp.
+\item Chuẩn hóa nhãn tài khoản theo taxonomy có phiên bản.
+\item Tính các nhóm tỷ số từ fact có kỳ, scope và đơn vị phù hợp.
+\item Xuất dữ liệu cho notebook EDA và Power BI, độc lập với ingest.
+\item Cung cấp demo replay và bằng chứng log, pod, snapshot sau commit.
+\end{enumerate}
+
+\subsection{Yêu cầu vận hành và giả định}
+Hệ thống phải giữ dữ liệu sau khi container khởi động lại, giới hạn số job chạy đồng thời, ghi nhận trạng thái xử lý tài liệu và tránh sinh bản ghi trùng khi retry. Triển khai hiện tại là cluster k3d trên một máy Windows/WSL; nhiều node logic không tương đương nhiều máy vật lý. MinIO, catalog, kubeconfig và secrets phải sẵn sàng trước khi chạy.
+
+SSC không được dùng làm điều kiện thành công của buổi demo. Dataset Gold đang lưu kết hợp nguồn cấu trúc; metadata \code{data_origin}, \code{source_uri}, sheet/cell và các snapshot cũ vẫn được giữ. Bộ mã hiện tại không chứa lại toàn bộ công cụ nạp dataset cấu trúc trước đó, nên chỉ clone Git không thể tái tạo toàn bộ dữ liệu hiện có.
+
+\section{Kiến trúc tổng thể}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.7cm]
+\node[box] (src) {SSC / PDF đã lưu};
+\node[box,below=of src] (ing) {Collector + manifest\\PostgreSQL\\MinIO: PDF gốc};
+\node[box,below=of ing] (bronze) {Bronze: trang và bảng\\Text / block\\Native / OCR};
+\node[box,below=of bronze] (silver) {Silver: metadata + fact\\Kỳ / đơn vị / taxonomy\\Cờ chất lượng};
+\node[box,below=of silver] (gold) {Gold: fact + chỉ số\\Đối soát kế toán\\Grain công ty/năm};
+\node[box,left=0.8cm of silver,text width=2.8cm] (manual) {Nguồn cấu trúc\\đã chuẩn bị\\Giữ provenance};
+\node[box,right=1cm of gold,text width=3cm] (eda) {Export snapshot\\EDA / Power BI};
+\draw[arr] (src)--(ing);\draw[arr] (ing)--(bronze);\draw[arr] (bronze)--(silver);\draw[arr] (silver)--(gold);\draw[arr] (gold)--(eda);
+\draw[arr,dashed] (manual)--(silver);
+\node[draw,dashed,fit=(bronze)(silver)(gold),inner sep=0.25cm,label=below:{\small Iceberg + Nessie / MinIO warehouse}] {};
+\end{tikzpicture}
+\caption{Các tầng dữ liệu và đầu ra phân tích. Dataset cấu trúc đã lưu được nhận biết bằng metadata nguồn; không suy diễn rằng toàn bộ fact Gold được nhận diện thành công từ PDF.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Phân chia trách nhiệm trong runtime.}
+\begin{tabular}{L{3.0cm}L{11.0cm}}
+\toprule Thành phần & Trách nhiệm \\\midrule
+Airflow & Lập lịch, giới hạn run, giữ log và điều phối pod Spark.\\
+PostgreSQL & Manifest công bố, trạng thái xử lý và giữ chỗ ngân sách byte của PDF.\\
+MinIO & Lưu object PDF, Parquet và metadata trong warehouse.\\
+Iceberg / Nessie & Schema, snapshot và catalog tham chiếu các file dữ liệu đã commit.\\
+Spark & Chuẩn hóa cấu trúc, suy luận ngữ cảnh, chọn fact, tính chỉ số và MERGE.\\
+EDA / Power BI & Đọc export Gold để so sánh doanh nghiệp, kỳ và nhóm ngành.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Triển khai và topology runtime}
+Airflow chạy bằng Docker Compose. Spark và Nessie chạy trong namespace \code{big-data-capstone} của cluster \code{k3d-big-data-capstone}. Cluster có một server và hai agent. Bucket lakehouse dùng một gốc warehouse; PDF gốc được lưu trong bucket disclosures riêng. Không cần nhân bản dữ liệu sang một staging warehouse chỉ để demo.
+
+Airflow sử dụng kubeconfig mount read-only; các pod lấy endpoint và credential từ Secret \code{bronze-runtime}. Git không lưu giá trị secret. Dockerfile Spark duy nhất có stage dependencies và runtime, cho phép build đầy đủ hoặc tái sử dụng image nền để cập nhật code nhanh. Python requirements và Maven POM phục vụ hai hệ dependency khác nhau; requirements Airflow/EDA vẫn tách riêng.
+
+Máy kiểm chứng có CPU Intel Core i5-12500H, RAM vật lý khoảng 15,8 GiB. File cấu hình WSL ghi memory 12 GB, processors 6 và swap 8 GB. Đây là cấu hình được quan sát, không phải phép đo peak RAM của VM. Các pod, k3d, MinIO, filesystem cache và tiến trình khác vẫn chia sẻ tài nguyên trên cùng máy.
+
+\section{Thiết kế nguồn và mô hình dữ liệu}
+\subsection{Nguồn và ranh giới tin cậy}
+PDF được định danh bằng URI, hash và metadata công bố. Đường native extraction hoặc OCR tạo ra nội dung Bronze nhưng không xác nhận tự động rằng mọi bảng tài chính đã được hiểu đúng. Workbook cấu trúc cung cấp dữ liệu đã có hàng/cột rõ hơn; nó cũng có hạn chế như nhiều cách đặt tên, đơn vị khác nhau, số âm và sai số biểu diễn floating point ở nguồn.
+
+Dataset tài chính được công bố trong báo cáo này gồm 365.847 ô Silver từ nguồn cấu trúc, 357.779 fact Gold, 100 ticker và 990 bản ghi feature công ty/năm trong giai đoạn 2016--2025. Số Silver này không phải tổng mọi hàng của toàn bộ bảng Silver OCR cộng với dữ liệu cấu trúc. Snapshot export có 69.358 fact balance sheet, 26.967 income statement, 43.993 cash flow, 214.725 notes và 2.736 plan.
+
+\subsection{Schema và grain}
+\begin{longtable}{L{4.0cm}L{4.0cm}L{5.8cm}}
+\toprule Bảng & Grain & Trường cần giữ \\\midrule
+\endfirsthead
+\toprule Bảng & Grain & Trường cần giữ \\\midrule
+\endhead
+\code{bronze.pdf_pages} & Một trang PDF & Document/page ID, URI, method, text, blocks, tables.\\
+\code{silver.table_rows} & Một hàng bảng nguồn & Trang/bảng/hàng, cells, row ID.\\
+\code{silver.financial_statement_facts} & Một ô số nguồn & Nhãn, raw/normalized value, metric, kỳ, đơn vị, status và provenance.\\
+\code{gold.financial_metrics} & Fact được chọn theo công ty/kỳ/chỉ tiêu & Định danh fact, metric, scope, nguồn và số chuẩn hóa.\\
+\code{gold.financial_health_features} & Công ty/năm/scope/tiền tệ & Tỷ số, đầu vào tiền tệ, YoY, coverage và trạng thái đối soát.\\
+\code{gold.financial_validations} & Một phép đối soát kỳ báo cáo & Actual, expected, difference, tolerance, status.\\
+\bottomrule
+\end{longtable}
+Khóa phân tích tối thiểu là ticker, scope, năm, tiền tệ, statement, metric và period role. Định danh nguồn thêm URI, hàng, cột hoặc trang. Không ghép hợp nhất với riêng lẻ hoặc tiền VND với USD chỉ vì trùng ticker/năm.
+
+\section{Transform Bronze đến Silver}
+\subsection{Làm sạch cấu trúc và metadata}
+Spark chuẩn hóa khoảng trắng, ticker và ngày; giá trị metadata không hợp lệ được đặt null kèm cờ. Confidence chỉ hợp lệ trong $[0,1]$. Text được phân loại rỗng, ngắn cần xem xét hoặc có nội dung. Block được explode, kiểm tra bbox nằm trong kích thước trang và gắn block ID ổn định. Bảng được explode thành hàng, làm sạch từng ô và giữ row index.
+
+Các quy tắc trên tách lỗi cấu trúc khỏi lỗi nghiệp vụ. Ví dụ, bbox hợp lệ không đảm bảo OCR đọc đúng dấu âm; text dài không đảm bảo trang chứa bảng cân đối. Vì vậy pipeline không dùng một điểm chất lượng OCR duy nhất thay cho trạng thái fact tài chính.
+
+\subsection{Khôi phục header và ngữ cảnh trang nối tiếp}
+Một BCTC có thể in kỳ, đơn vị và tên cột chỉ ở trang đầu. Pipeline tạo timeline theo \code{source_uri}, sắp thứ tự trang và truyền loại báo cáo gần nhất bằng Window. Header được nhận diện và kế thừa theo ngữ cảnh tài liệu/loại bảng; vị trí cột nhãn, mã và giá trị được suy từ header thay vì gán mọi bảng một offset cố định.
+
+Giả sử trang 12 nêu bảng cân đối với cột cuối năm 2025, đầu năm 2025 và đơn vị triệu VND. Trang 13 tiếp tục phần nợ nhưng không lặp header. Hàng trang 13 vẫn cần metadata kỳ và hệ số $10^6$ từ ngữ cảnh, trong khi vị trí trang/hàng gốc không thay đổi. Nếu tài liệu chuyển sang báo cáo kết quả kinh doanh, không được mang closing balance sang cột lũy kế của flow. Bảng thuyết minh nhiều cấp còn cần section path; không thể giải quyết mọi trường hợp chỉ bằng forward fill.
+
+\subsection{Số, đơn vị và kỳ}
+Giá trị raw được giữ cùng parsed value, normalized value và trạng thái parser. Ô trống khác số 0. Số âm trong ngoặc và dấu phân cách phải được xử lý trước khi tính tỷ số. Giá trị tiền chuẩn hóa theo:
+\begin{equation}
+V_{\mathrm{VND}}=V_{\mathrm{parsed}}\times m,\qquad m\in\{1,10^6,10^9\}.
+\end{equation}
+Không áp multiplier tiền cho EPS hoặc phần trăm. Kiểu Decimal được dùng ở phần số tài chính để hạn chế sai số tính toán; nó không thể xóa sai số floating point vốn đã nằm trong workbook nguồn.
+
+Quy tắc EPS đã có kiểm thử Spark: trên cùng một trang triệu VND, tổng tài sản có parsed value 100 thành 100.000.000 VND; EPS 3.500 giữ 3.500 VND/cổ phiếu. EPS chưa xác định tiền tệ không nhận multiplier triệu VND từ trang để tạo một số sai có vẻ hợp lệ.
+
+Balance là số dư tại thời điểm; income/cash flow là dòng trong kỳ. Pipeline phân biệt opening balance, closing balance, current period và year-to-date. Kỳ năm và quý không được cộng chồng. Ngày 31/12 trong export năm là quy ước cần thay bằng lịch tài chính riêng khi phân tích doanh nghiệp có niên độ khác.
+
+\section{Taxonomy và chuẩn hóa ngữ nghĩa}
+\subsection{Thiết kế taxonomy v11}
+Taxonomy lưu statement type, canonical metric, nhãn chuẩn và alias. Module \code{financial_taxonomy.py} độc lập với Spark/OCR để kiểm tra từ điển bằng Python. Phiên bản v11 có 191 metric, 218 dòng quy tắc và 392 alias khai báo; nhiều dòng có thể bổ sung alias cho cùng một metric.
+
+Quy trình matching chuẩn hóa Unicode và khoảng trắng, tạo bản nhãn cleaned, bỏ tiền tố báo cáo được nhận diện và chú thích trong ngoặc, sau đó exact match trong đúng statement. Nhãn gốc không bị ghi đè. Tiền tố \code{CĐKT.}, \code{KQKD.}, \code{LCTT.} được xử lý; tiền tố thuyết minh và kế hoạch không bị xóa để biến chúng thành số liệu actual. Mã biểu mẫu là fallback cần ngữ cảnh phù hợp, không phải cách đoán mọi layout ngân hàng.
+
+\begin{longtable}{L{4.2cm}L{5.0cm}L{4.6cm}}
+\toprule Nhãn quan sát & Mã chuẩn & Ranh giới nghiệp vụ \\\midrule
+Hàng tồn kho, ròng & \code{inventory} & Thành phần tài sản ngắn hạn, dùng cho quick ratio.\\
+Cho vay khách hàng & \code{bank_customer_loans} & Tài sản tín dụng ngân hàng, không phải tiền mặt.\\
+Tiền gửi của khách hàng & \code{bank_customer_deposits} & Nguồn vốn huy động, không phải tiền gửi tài sản của ngân hàng.\\
+Thu nhập lãi thuần & \code{bank_net_interest_income} & Không thay bằng net revenue của doanh nghiệp sản xuất.\\
+Chi phí dự phòng rủi ro tín dụng & \code{bank_credit_loss_expense} & Chi phí trong kỳ, khác số dư dự phòng trên bảng cân đối.\\
+Chi phí lãi vay & \code{interest_expense} & Không đồng nhất với tổng financial expense.\\
+Lãi cơ bản trên cổ phiếu & \code{basic_earnings_per_share} & Đơn vị VND/cổ phiếu, không nhân như tổng tài sản.\\
+\bottomrule
+\end{longtable}
+
+Các nhãn như ``Trong đó: có kỳ hạn'' không đủ để gán một metric độc lập nếu thiếu khoản mục cha. Các cam kết ngoài bảng không được cộng vào tài sản/nợ đã ghi nhận. Cùng nhãn ``Lợi ích của cổ đông thiểu số'' được tách thành thành phần vốn ở balance sheet và lợi nhuận phân bổ ở income statement. Các test kiểm tra chính những ranh giới này, cùng alias trùng và fallback mã B02 23/24/25.
+
+\subsection{Đo độ phủ từ điển}
+Audit đọc 41 workbook trong hai thư mục nguồn và export Gold. Nó áp cùng cơ chế exact alias lên nhãn gốc với baseline v10 tại commit \code{ada4998}, so với cleaner và registry v11. Mẫu số được giữ cố định trong từng phạm vi.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule Phạm vi & Tổng ô/fact & v10 & v11\\\midrule
+Workbook, ba báo cáo chính &145.115&4,645\%&59,121\%\\
+Gold export, ba báo cáo chính &140.318&4,573\%&57,724\%\\
+Gold export, mọi statement &357.779&1,794\%&22,639\%\\
+\bottomrule
+\end{tabular}
+\caption{Độ phủ exact alias trong audit offline, không phải độ chính xác OCR.}
+\end{table}
+Trong workbook, số ô matched tăng từ 6.741 lên 85.794. Trên ba statement chính của export, số fact matched tăng từ 6.417 lên 80.997. Mức thấp trên toàn export một phần đến từ 214.725 notes và 2.736 plan; các nhóm này không nên bị ép thành metric báo cáo chính chỉ để tăng phần trăm.
+
+Dataset đã lưu có 34.584 fact mapped bằng luồng chuẩn hóa trước đó, gồm quy tắc ngoài exact alias. Con số này có cơ chế khác với audit, nên không dùng làm baseline của bảng trên. Audit chưa backfill bảng Silver/Gold hoặc thay taxonomy version của fact lịch sử. Thêm alias mới cũng chưa tự tạo thêm cột feature ngân hàng trong Gold. Kết quả và ví dụ sheet/cell được lưu trong \code{taxonomy_coverage.json}.
+
+\section{Transform Silver đến Gold và feature engineering}
+\subsection{Lọc và lựa chọn nguồn}
+Demo đọc fact Silver của FPT, HPG, VNM, ACB trong hai năm 2024--2025, scope hợp nhất và tiền tệ VND. Chỉ dùng canonical metric cần thiết, normalized value không null và trạng thái phù hợp. Balance lấy closing balance; flow lấy annual/year-to-date của kỳ năm.
+
+Window \code{row_number} chọn theo source priority giảm dần rồi vị trí hàng, cột và URI. Các nguồn khác nhau của cùng một khoản mục không được cộng lại như doanh thu của nhiều đơn vị. Sau lựa chọn, groupBy và conditional aggregation dựng đầu vào công ty/năm; Window lag lấy tài sản/vốn năm trước. Toàn lượt demo có 100 fact phù hợp, 90 fact sau chọn nguồn và 4 dòng feature đầu ra. Các số này là logical rows sau filter, không phải số row group/file vật lý mà engine đã đọc.
+
+\subsection{Đối soát kế toán}
+Với $A$ là tài sản, $L$ là tổng nợ phải trả, $E$ là vốn chủ sở hữu, kiểm tra:
+\begin{equation}
+\Delta=A-L-E,\qquad |\Delta|\leq\max(1\ \mathrm{VND},10^{-4}|A|).
+\end{equation}
+Dataset còn lưu đối soát tài sản với tổng nguồn vốn và tổng tài sản ngắn/dài hạn. Snapshot hiện có 2.774 phép passed và 196 not evaluable trên tổng 2.970 phép. Not evaluable thường phản ánh thiếu đầu vào hoặc không phù hợp mẫu báo cáo; không được đổi thành passed bằng cách sinh thêm số.
+
+Replay chạy đẳng thức $A=L+E$ cho bốn doanh nghiệp và dừng trước khi ghi nếu thiếu hoặc sai vượt dung sai. Chênh lệch rất nhỏ có thể xuất phát từ biểu diễn nguồn; ví dụ FPT có chênh 0,01 VND và vẫn trong dung sai. Pass phép cộng không chứng minh mọi khoản mục hoặc năm đều chính xác.
+
+\subsection{Nhóm chỉ số}
+Ký hiệu $CA$: tài sản ngắn hạn, $CL$: nợ ngắn hạn, $I$: tồn kho, $C$: tiền và tương đương tiền, $R$: doanh thu thuần, $PAT$: LNST, $CFO$: dòng tiền kinh doanh.
+\begin{align}
+\mathrm{Current}&=CA/CL,&\mathrm{Quick}&=(CA-I)/CL,&\mathrm{Cash}&=C/CL,\\
+\mathrm{LiabilitiesAssets}&=L/A,&\mathrm{LiabilitiesEquity}&=L/E.&&
+\end{align}
+Các chỉ số sinh lời gồm gross profit/$R$, operating profit/$R$ và $PAT/R$. Đây là tổng nợ phải trả trong tỷ số $L/A$, không chỉ các khoản vay chịu lãi. ROA/ROE dùng tài sản/vốn bình quân hai năm liền trước:
+\begin{align}
+\mathrm{ROA}_t&=PAT_t/[(A_t+A_{t-1})/2],\\
+\mathrm{ROE}_t&=PAT_t/[(E_t+E_{t-1})/2],\\
+\mathrm{CashQuality}_t&=CFO_t/PAT_t,\qquad
+\mathrm{CashCoverage}_t=CFO_t/CL_t.
+\end{align}
+Không có năm liền trước hoặc mẫu số thiếu/0 thì tỷ số là null. Doanh nghiệp lỗ vẫn có thể có các tỷ số âm có ý nghĩa; không thay số âm bằng 0 chỉ để biểu đồ đẹp hơn. Các trường tăng trưởng YoY đang có trong Gold dùng $(X_t-X_{t-1})/|X_{t-1}|$; replay benchmark không tính lại các trường YoY.
+
+Ngân hàng hiện áp dụng năm tỷ số: $L/A$, $L/E$, ROA, ROE và $CFO/PAT$. Nhóm current/quick/cash và margin theo doanh thu doanh nghiệp thông thường được để null. Taxonomy mới cung cấp khoản vay, tiền gửi, thu nhập và chi phí ngân hàng, tạo cơ sở cho loan/deposit, cost/income hoặc phân tích tín dụng về sau; các feature đó chưa được coi là đã triển khai trong schema Gold hiện tại.
+
+\subsection{Ví dụ đầu ra năm 2025}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule Ticker&Current&Quick&Nợ/Tài sản&ROA&ROE\\\midrule
+FPT&1,4001&1,3472&50,3664\%&14,0280\%&28,2661\%\\
+HPG&1,1006&0,5397&49,1197\%&6,4325\%&12,6206\%\\
+VNM&1,9579&1,5886&35,3189\%&17,3744\%&26,6457\%\\
+ACB&\NA&\NA&90,7862\%&1,6535\%&17,5577\%\\
+\bottomrule
+\end{tabular}
+\caption{Tỷ số tính lại trong log Spark, làm tròn để trình bày.}
+\end{table}
+HPG có quick ratio thấp đáng kể so với current ratio vì tồn kho chiếm một phần tài sản ngắn hạn. ACB thuộc ngân hàng nên cấu trúc nợ khác doanh nghiệp sản xuất; không kết luận ACB yếu hơn chỉ vì $L/A$ cao hơn. Đây là ví dụ cách đọc dữ liệu và ranh giới so sánh ngành, không phải khuyến nghị đầu tư.
+
+\section{Commit, idempotency và phục hồi}
+\subsection{Dữ liệu nằm ở đâu trong một lượt write?}
+Một write Iceberg không chờ toàn bộ 10 GiB PDF nằm trong RAM rồi mới upload. Spark tạo data file trong quá trình chạy task; metadata snapshot chỉ được commit sau khi write thành công. Object đã có trên MinIO chưa chắc đã thuộc snapshot hiện hành. Iceberg quản lý tập file đang được tham chiếu, vì vậy số file Parquet nhìn thấy trên console không phải số dòng hiện tại. Cơ chế write/MERGE được mô tả trong tài liệu Iceberg~\cite{iceberg}.
+
+Ở Bronze, driver chọn một PDF, worker trích xuất các trang và MERGE tài liệu đó trước khi chuyển sang PDF tiếp theo. Đây là commit theo tài liệu, chưa phải theo trang hoặc chunk trang có giới hạn cứng. Worker vẫn đọc bytes của PDF vào RAM; model OCR và ảnh render là các thành phần tốn bộ nhớ riêng. PDF lớn vẫn có thể OOM dù batch chỉ có một file.
+
+\subsection{Khóa ổn định và retry}
+Bronze dùng page extraction ID; các tầng sau có row/fact/feature ID để MERGE khi chạy lại. Trạng thái PostgreSQL chỉ được cập nhật sau thao tác Iceberg của tài liệu. Nếu process chết ở khoảng giữa hai bước, dữ liệu có thể đã commit nhưng ledger chưa ghi thành công; retry cần dựa vào khóa ổn định để tránh insert trùng. Không có giao dịch nguyên tử xuyên PostgreSQL và catalog trong thiết kế hiện tại.
+
+Replay Gold giữ feature ID, source URI và data origin, chỉ cập nhật các trường tính lại, run ID và processed time cho bốn dòng. Trước khi ghi, tỷ số được so với baseline trong dung sai $10^{-8}$. Sau ghi, job kiểm tra số dòng vẫn 990, bốn dòng có run ID mới và snapshot thay đổi. Đây là guard dành cho replay; nguồn thay đổi thật cần cơ chế tái tính và kiểm duyệt chất lượng khác.
+
+\section{Backpressure và kiểm soát bộ nhớ}
+\subsection{Cơ chế đã triển khai}
+Luồng hiện tại là batch với admission control, không phải Kafka hoặc Spark Structured Streaming. Vì vậy cấu hình backpressure của Spark Streaming không điều khiển được nó. Pipeline hạn chế công việc được nhận vào các tầng bằng các cơ chế sau:
+\begin{enumerate}
+\item Mỗi DAG có \code{max_active_runs=1}; hai DAG Spark dùng chung pool \code{lakehouse_spark} một slot.
+\item Task submit của DAG gốc đặt \code{waitAppCompletion=true} để giữ slot đến khi Spark kết thúc; không nhả slot ngay sau khi tạo driver.
+\item Manifest dùng advisory transaction lock, trạng thái running và giữ chỗ byte để giảm chọn trùng.
+\item Mặc định chọn tối đa bốn PDF mỗi batch, trong trần tích lũy $10\times1024^3$ byte raw thành công/đặt chỗ.
+\item Mỗi PDF được commit trước tài liệu tiếp theo; gặp file lỗi thì dừng batch và để phần còn lại retry.
+\item Kubernetes giới hạn CPU/RAM pod, Spark giới hạn core, heap và executor overhead.
+\end{enumerate}
+Airflow pool giới hạn số task được nhận tài nguyên, các task còn lại chờ slot~\cite{airflow}. Pool chỉ có hiệu lực với DAG/task gắn pool, không chặn người dùng submit Spark trực tiếp bằng CLI. Các DAG phải có pool được tạo trong metadata Airflow trước khi chạy.
+
+\subsection{Backlog và tính ổn định}
+Nếu tốc độ nguồn đến là $\lambda$ tài liệu/giây và khả năng xử lý là $\mu$, backlog gần đúng sau thời gian $T$ là:
+\begin{equation}
+B(T)\approx\max(0,B(0)+(\lambda-\mu)T).
+\end{equation}
+Giảm số tài liệu đang xử lý có thể giảm RAM nhưng không làm backlog biến mất. Khi $\lambda>\mu$ kéo dài, cần giảm admission, tăng năng lực xử lý hoặc thay đổi cơ chế trích xuất. Ngân sách 10 GiB là raw byte tích lũy, không phải giới hạn RAM, thời lượng một run hay bảo đảm hệ thống xử lý hết 20 GB trong một khoảng cố định.
+
+RAM cần xét gồm heap JVM, Python/native OCR, ảnh render, shuffle/buffer và cache ở VM. Giới hạn một pod không phải trần cho toàn bộ WSL. Model OCR hiện được tạo lazy trong worker khi trang không có đủ native text; code container dùng CPU. Tăng executor có thể nhân bản model và native memory, nên không thể chỉ tăng số pod để chữa OOM.
+
+\subsection{Hạn chế và hướng cải thiện}
+Lease manifest hiện dựa trên mốc sáu giờ, chưa có heartbeat cho mọi trường hợp job kéo dài. Chưa có controller đọc RSS rồi tự điều chỉnh batch, chưa có stress test OCR/backlog dài hạn, và chưa commit theo chunk trang có trần bộ nhớ. Hướng tiếp theo là tải PDF về file cục bộ thay vì giữ cả bytes, tách trang theo chunk, ghi checkpoint chunk, đóng model/worker theo chính sách và đo RSS trước khi tăng concurrency.
+
+\section{Benchmark và đánh giá topology một/hai pod}
+\subsection{Thiết kế thí nghiệm}
+Benchmark chạy ngày 04/12/2026, dùng Spark 3.5.7 và image \code{0.3.1}. Sáu lượt chạy tuần tự, ba lượt mỗi mode, đổi thứ tự mode ở vòng kế tiếp. Không nhân bản dữ liệu, không chạy OCR và không phụ thuộc SSC. Cả hai mode dùng cùng 100 fact Silver hợp lệ về điều kiện, chọn 90 fact rồi cập nhật cùng bốn dòng Gold. Mỗi run đều thực hiện MERGE thật.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{3.3cm}L{4.8cm}L{5.2cm}}
+\toprule Thuộc tính & Một pod local & Driver + một executor\\\midrule
+Master & \code{local[1]} & Kubernetes client mode\\
+Task slot & Một slot trong tiến trình local & Một executor, một core\\
+Driver & Heap 2 GiB; pod limit 4 GiB/2 CPU & Cùng cấu hình driver\\
+Executor riêng & Không & Heap 1 GiB + overhead 512 MiB; CPU limit 2\\
+Shuffle partitions & 4 & 4\\
+Node thực thi & Một agent k3d & Driver và executor quan sát trên hai agent\\
+\bottomrule
+\end{tabular}
+\caption{Cấu hình benchmark; hai agent vẫn nằm trên một máy vật lý.}
+\end{table}
+
+Hai pod ở đây không phải hai executor cùng tính. Driver lập kế hoạch và điều phối; một executor chạy task. Chế độ tách tiến trình cần networking, quyền service account và thời gian đăng ký executor. Vai trò driver/executor và yêu cầu client networking được mô tả trong tài liệu Spark Kubernetes~\cite{sparkk8s}. Với một task slot ở cả hai mode, không có cơ sở kỳ vọng gấp đôi tốc độ.
+
+\subsection{Chỉ tiêu đo và kết quả}
+Thời gian toàn DAG được lấy từ start/end trong Airflow, bao gồm điều phối, khởi động pod/JVM, đọc, transform, write và xác minh. \code{process_seconds} trong event completed đo ranh giới Python đến sau kiểm tra commit, chưa bao gồm mọi thao tác dừng Spark và task cuối DAG. Hai số này không được dùng thay cho nhau.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule Cấu hình & Lượt 1 & Lượt 2 & Lượt 3 & Trung vị\\\midrule
+Một pod local &43,34 s&40,03 s&41,18 s&41,18 s\\
+Driver + executor &52,89 s&51,45 s&49,98 s&51,45 s\\
+\bottomrule
+\end{tabular}
+\caption{Thời gian DAG của ba lượt thành công mỗi cấu hình.}
+\end{table}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.17cm,y=1cm]
+\draw[->] (0,0)--(65,0) node[right]{\small giây};
+\foreach \x in {0,10,20,30,40,50,60}{\draw (\x,0)--(\x,-0.08) node[below,font=\small]{\x};}
+\fill[blue!60] (0,0.6) rectangle (41.1823,1.15);
+\fill[orange!70] (0,1.6) rectangle (51.4539,2.15);
+\node[anchor=west,font=\small] at (0,1.35){Một pod local};
+\node[anchor=west,font=\small] at (0,2.35){Driver + một executor};
+\node[anchor=west,font=\small] at (41.5,0.87){41,18};
+\node[anchor=west,font=\small] at (51.8,1.87){51,45};
+\end{tikzpicture}
+\caption{Trung vị latency toàn DAG, thấp hơn là nhanh hơn.}
+\end{figure}
+Speedup của cấu hình hai pod trên workload này là $41,182264/51,453928\approx0,80$. Thời gian tăng khoảng 24,9\%. Diễn giải phù hợp là overhead của triển khai phân tán lấn át lợi ích trên tập nhỏ. Đây chưa phải kết luận rằng Spark phân tán luôn chậm hơn, cũng không phải phép thử tăng số worker trên dữ liệu lớn.
+
+\subsection{Tính đúng đắn và giới hạn phép đo}
+Cả sáu lượt thành công, số Gold trước/sau đều 990, bốn dòng được cập nhật và tỷ số khớp baseline. Snapshot thay đổi sau từng commit. Tính idempotent ở đây nghĩa là không nhân bản identity và giữ cùng giá trị tài chính với cùng đầu vào; metadata thời gian/run/snapshot vẫn thay đổi.
+
+Pod memory được lấy bằng \code{kubectl top} khoảng năm giây/lần. Max tổng quan sát ở ba lượt hai pod là 1.064, 1.323 và 1.475 MiB. Các lượt local có 579 MiB, thiếu mẫu và 1.123 MiB. Metrics có độ trễ và thiếu mẫu nên các số này không phải true peak hoặc bộ nhớ WSL; không đủ để kết luận định lượng hai pod cần gấp bao nhiêu RAM.
+
+Cache không được xóa giữa các lượt, số mẫu chỉ ba mỗi mode và chưa phân tách cold/warm một cách kiểm soát. Mô hình so sánh topology không giữ tổng memory limit bằng nhau; mỗi cấu hình được mô tả đúng như đã chạy. Chưa có p95 đủ mẫu, đo spill/shuffle bytes có hệ thống hoặc stress test. Logical input nhỏ và chi phí scan/commit khiến không thể ngoại suy thời gian OCR 20 GB từ benchmark này. Điều chỉnh partition/cache phải theo đặc điểm workload~\cite{sparktuning}.
+
+Image triển khai sau kiểm chứng là \code{0.3.3}, bổ sung module taxonomy tách riêng và tên ứng dụng rõ hơn; không thay công thức của workload đã benchmark. Raw evidence, image ID, run ID, pod/node, event, snapshot và memory sample nằm trong \code{docs/benchmarks/transform_benchmark.json}.
+
+\section{Demo, EDA và cách vận hành}
+\subsection{Luồng demo trực tiếp}
+Buổi demo nên dành khoảng một phút cho kiến trúc, một phút Trigger và quan sát, sau đó trình bày chỉ số/EDA. Collector và DAG OCR được pause để tránh tạo thêm việc dài. DAG \code{financial_transform_demo} có ba task:
+\begin{center}
+\code{check_runtime} $\rightarrow$ \code{spark_silver_to_gold} $\rightarrow$ \code{show_pod_summary}.
+\end{center}
+Mặc định dùng mode local; cấu hình \code{distributed} tạo driver và một executor. Cần mô tả rõ số pod Spark, không tính Nessie/Airflow thành executor. Cùng đầu vào cho cùng tỷ số là hành vi đúng; log, run ID và snapshot mới chứng minh luồng đã thực thi.
+
+\begin{commands}
+k3d cluster start big-data-capstone
+docker compose up -d airflow
+docker compose exec airflow airflow pools set lakehouse_spark 1 "One active Spark application"
+docker compose exec airflow airflow dags unpause financial_transform_demo
+docker compose exec airflow airflow dags trigger financial_transform_demo
+kubectl --context k3d-big-data-capstone -n big-data-capstone get pods -l app=financial-transform-demo -w
+\end{commands}
+Trong Airflow tại \url{http://localhost:8081}, mở Logs của task Spark và tìm \code{TRANSFORM_DEMO}. Bốn nhóm nội dung cần xem là source/selected fact, accounting check, gold values và completed snapshot. Pod được giữ ở trạng thái Succeeded để kiểm tra image, node, resources và exit code; process Spark đã kết thúc.
+
+\subsection{EDA và sản phẩm phân tích}
+Notebook \code{eda/02_structured_gold_financial_health.ipynb} phân tích độ phủ năm/ticker, phân bố tỷ số, khác biệt nhóm ngành và các trường hợp cực trị. Không cộng tỷ số của nhiều công ty như cộng doanh thu, không cộng khoản mục cha/con của fact để lấy tổng tài sản. Các giá trị cực trị cần kiểm tra nguồn, đơn vị và mẫu số trước khi diễn giải.
+
+EDA/Power BI đọc export snapshot, không phải truy vấn live từ Nessie. Replay giữ cùng tỷ số nên chart có thể giữ nguyên; timestamp của CSV cũ không đại diện processed time vừa cập nhật trong bảng. Làm mới export là bước riêng sau khi các bảng commit thành công. EDA được tách khỏi DAG để không giữ slot Spark chỉ vì render chart.
+
+\section{Hạn chế}
+\begin{itemize}
+\item Crawl phụ thuộc nguồn web bên ngoài; việc website lỗi không được khắc phục bằng cách thay đổi dữ liệu tài chính.
+\item OCR bảng tài chính chưa đạt độ phủ và độ tin cậy mong muốn; dataset cấu trúc là nguồn đầu ra hiện tại và được giữ provenance rõ ràng.
+\item Header kế thừa có thể sai khi chuyển bảng/section; còn nhiều nhãn thuyết minh cần context path.
+\item Taxonomy v11 chưa được backfill toàn bộ dữ liệu lịch sử; audit coverage không chứng minh accounting accuracy.
+\item Ngân hàng/chứng khoán cần nhiều quy tắc ngành hơn; các chỉ số mới đòi hỏi chuẩn hóa đúng đầu vào và schema riêng.
+\item Job vẫn có nguy cơ OOM với một PDF lớn; chưa có điều tiết batch tự động theo RAM hoặc stress benchmark OCR dài hạn.
+\item Pool chỉ bảo vệ công việc đi qua các DAG có cấu hình, lease manifest chưa có heartbeat đầy đủ và không có transaction xuyên hai kho.
+\item Benchmark nhỏ trên một máy không chứng minh khả năng scale-out hoặc thời gian xử lý toàn nguồn.
+\end{itemize}
+
+\section{Hướng phát triển}
+Ưu tiên tiếp theo là backfill taxonomy theo phiên bản có kiểm soát: so sánh các metric trước/sau, giữ nguồn, kiểm tra xung đột và commit theo batch nhỏ. Với bảng lồng nhau, cần thêm section path để phân biệt các khoản mục con và khoản ngoài bảng. Loan/deposit, cost/income, lợi nhuận trước dự phòng và chỉ số rủi ro tín dụng chỉ nên được đưa vào Gold khi đầu vào đã kiểm tra.
+
+Ở vận hành, nên triển khai chunk trang có checkpoint, tải PDF về file thay vì giữ toàn bộ bytes, heartbeat manifest và admission theo tài nguyên. Benchmark tiếp theo cần workload lớn có grain thực tế, các mức executor/partition, cold/warm lặp đủ mẫu, thời gian khởi động riêng, RSS/peak, spill, shuffle và thời gian commit. Mục tiêu là xác định điểm hòa vốn của phân tán, không tối ưu số pod trên một ví dụ nhỏ.
+
+\section{Kết luận}
+Dự án triển khai được các tầng lakehouse, chuẩn hóa tài chính có lineage và một luồng Silver--Gold chạy thật, có đối soát, MERGE và snapshot để kiểm chứng. Giá trị chính của hệ thống nằm ở việc duy trì đúng grain, kỳ, đơn vị, nguồn và ý nghĩa của từng chỉ tiêu qua các bước transform.
+
+Taxonomy đã được mở rộng từ nhãn dữ liệu thực tế, đồng thời vẫn giữ các khoản chưa đủ ngữ cảnh ở ngoài nhóm chỉ số cốt lõi. Backpressure được hiện thực bằng giới hạn nhận việc, pool, ngân sách byte và commit theo tài liệu. Sáu lượt benchmark cho thấy một pod phù hợp hơn với demo nhỏ trên máy hiện tại; driver/executor tách riêng hữu ích để kiểm chứng topology, nhưng lợi ích tăng tốc cần được đo trên workload lớn hơn.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{sparkk8s} Apache Spark 3.5.7, Running Spark on Kubernetes.\\
+\url{https://spark.apache.org/docs/3.5.7/running-on-kubernetes.html}
+\bibitem{sparktuning} Apache Spark 3.5.7, SQL Performance Tuning.\\
+\url{https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html}
+\bibitem{iceberg} Apache Iceberg, Spark Writes and MERGE INTO.\\
+\url{https://iceberg.apache.org/docs/latest/spark-writes/}
+\bibitem{airflow} Apache Airflow 2.10.5, Pools.\\
+\url{https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/pools.html}
+\bibitem{local} Mã nguồn và bằng chứng của dự án: taxonomy v11; audit 41 workbook và export Gold; sáu lượt Airflow benchmark ngày 04/12/2026; \code{docs/benchmarks/taxonomy_coverage.json} và \code{docs/benchmarks/transform_benchmark.json}. Các số đo và giới hạn trong báo cáo dựa trên các artifact này.
+\end{thebibliography}
+\end{document}

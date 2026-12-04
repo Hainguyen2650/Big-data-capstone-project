@@ -490,7 +490,7 @@ def _iceberg_spark() -> SparkSession:
     jar_scheme = "file://" if os.getenv("SPARK_LOCAL_MODE", "false").lower() in {"1", "true", "yes"} else "local://"
     jar_uris = ",".join(f"{jar_scheme}{path}" for path in jars)
     return (
-        SparkSession.builder.appName("ssc-pdf-bronze-extraction")
+        SparkSession.builder.appName(os.getenv("SPARK_APP_NAME", "ssc-pdf-bronze-extraction"))
         .config("spark.jars", jar_uris)
         .config("spark.sql.catalog.nessie", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.sql.catalog.nessie.catalog-impl", "org.apache.iceberg.nessie.NessieCatalog")

@@ -32,4 +32,5 @@ data/ssc-checkpoint
 !eda/data/gold_validations.csv
 !eda/data/dim_company.csv
 /data/landing/
+/output/pdf/
 !eda/data/gold_source_audit.json

@@ -1,9 +1,7 @@
 """Conservatively normalize financial-statement table rows with lineage and review flags."""
 from __future__ import annotations
 
-import csv
 import re
-import unicodedata
 from urllib.parse import unquote
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -16,21 +14,29 @@ from pyspark.sql.types import (
     ArrayType, BooleanType, DateType, DecimalType, IntegerType, StringType, StructField, StructType,
 )
 
-TAXONOMY_VERSION = "vn-financial-labels-2026-12-v10"
+from financial_taxonomy import (
+    TAXONOMY_VERSION, _normalize, _clean_account_label, _canonical_metric, _canonical_label,
+    _RULES, _STATEMENTS_BY_ALIAS, _CODE_METRICS, _CANONICAL_LABEL_BY_METRIC,
+)
 AMOUNT_TYPE = DecimalType(38, 4)
 VALUE_KEYS = [
     "total_assets", "current_assets", "noncurrent_assets", "total_liabilities_and_equity",
     "net_revenue", "cost_of_sales", "gross_profit",
 ]
 
+def _normalize_fact_amounts(facts: DataFrame) -> DataFrame:
+    """EPS is already currency/share, even on a page headed 'million VND'."""
+    per_share = F.col("canonical_metric").isin("basic_earnings_per_share", "diluted_earnings_per_share")
+    return (facts
+        .withColumn("currency", F.when(per_share & F.lower("account_label").rlike(r"\bvnd\b"), F.lit("VND"))
+                    .otherwise(F.col("currency")))
+        .withColumn("unit", F.when(per_share & F.col("currency").isNotNull(),
+                    F.concat(F.col("currency"), F.lit("_per_share"))).otherwise(F.col("unit")))
+        .withColumn("unit_multiplier", F.when(per_share,
+                    F.when(F.col("currency").isNotNull(), F.lit(1).cast(AMOUNT_TYPE)))
+                    .otherwise(F.col("unit_multiplier")))
+        .withColumn("normalized_value", F.col("parsed_value") * F.col("unit_multiplier")))
 
-def _normalize(value: str | None) -> str:
-    if not value:
-        return ""
-    value = value.replace("đ", "d").replace("Đ", "D")
-    value = unicodedata.normalize("NFKD", value)
-    value = "".join(char for char in value if not unicodedata.combining(char)).lower()
-    return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
 
 def _is_non_account_row(label: str | None) -> bool:
@@ -66,58 +72,6 @@ def _is_non_account_row(label: str | None) -> bool:
         return True
     return text in {"tai san", "assets", "asset", "chi tieu", "items", "item",
                     "liabilities", "equity", "liabilities and equity", "nguon von"}
-
-
-def _taxonomy_rules() -> list[tuple[str, str, str, str]]:
-    path = Path(__file__).with_name("financial_account_taxonomy.csv")
-    rules: list[tuple[str, str, str, str]] = []
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
-            for alias in row["aliases"].split(";"):
-                normalized = _normalize(alias)
-                if normalized:
-                    rules.append((row["statement_type"], normalized,
-                                  row["canonical_metric"], row["canonical_label"]))
-    return sorted(rules, key=lambda item: len(item[1]), reverse=True)
-
-
-_RULES = _taxonomy_rules()
-_STATEMENTS_BY_ALIAS: dict[str, set[str]] = {}
-for _rule_statement, _rule_alias, _rule_metric, _rule_label in _RULES:
-    _STATEMENTS_BY_ALIAS.setdefault(_rule_alias, set()).add(_rule_statement)
-
-# Standard Vietnamese B01-DN / B02-DN / B03-DN statement codes. These are a
-# fallback only when the OCR label cannot be mapped; source labels still win.
-_CODE_METRICS = {
-    "balance_sheet": {
-        "100": "current_assets", "110": "cash_and_cash_equivalents", "120": "short_term_investments",
-        "130": "short_term_receivables", "131": "short_term_trade_receivables",
-        "132": "short_term_advance_to_suppliers", "136": "short_term_other_receivables",
-        "140": "inventory", "150": "other_current_assets", "151": "short_term_prepayments",
-        "152": "short_term_vat_receivable",
-        "200": "noncurrent_assets", "210": "long_term_receivables", "220": "fixed_assets",
-        "230": "investment_property", "240": "construction_in_progress", "250": "long_term_investments",
-        "252": "investment_in_associates", "261": "long_term_prepayments",
-        "253": "equity_investments_in_other_entities", "260": "other_noncurrent_assets",
-        "270": "total_assets", "280": "total_assets",
-        "300": "total_liabilities", "310": "current_liabilities", "330": "long_term_liabilities",
-        "400": "equity", "411": "owners_contributed_capital",
-        "430": "total_liabilities_and_equity", "440": "total_liabilities_and_equity",
-    },
-    "income_statement": {
-        "10": "net_revenue", "20": "gross_profit", "21": "financial_income", "22": "financial_expense",
-        "23": "selling_expense", "24": "administrative_expense", "30": "operating_profit",
-        "31": "other_income", "32": "other_expense", "50": "profit_before_tax", "60": "profit_after_tax",
-    },
-    "cash_flow": {
-        "01": "profit_before_tax", "02": "depreciation_and_amortization", "06": "interest_paid",
-        "09": "change_in_receivables", "10": "change_in_inventory", "11": "change_in_prepaid_expenses",
-        "12": "change_in_payables", "14": "interest_paid", "15": "corporate_income_tax_paid",
-        "20": "operating_cash_flow", "30": "investing_cash_flow", "40": "financing_cash_flow",
-        "50": "net_change_in_cash", "60": "beginning_cash", "70": "ending_cash",
-    },
-}
-_CANONICAL_LABEL_BY_METRIC = {metric: label for _statement, _alias, metric, label in _RULES}
 
 
 def _statement_type(value: str | None) -> str:
@@ -168,13 +122,6 @@ def _is_header(cells: list[str] | None) -> bool:
     )
 
 
-def _clean_account_label(label: str | None) -> tuple[str, str]:
-    normalized = _normalize(label)
-    cleaned = re.sub(r"\([^)]*\)", " ", normalized)
-    cleaned = re.sub(r"\b\d+\b", " ", cleaned)
-    cleaned = re.sub(r"^\s*(?:[a-d]|[ivxlcdm]{1,5})\s+", "", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    return normalized, cleaned
 
 
 def _statement_type_from_account(current: str | None, label: str | None) -> str | None:
@@ -240,16 +187,6 @@ def _table_column_map(cells: list[str] | None, statement: str | None,
     return label_idx, code_idx, value_indices, has_header
 
 
-def _canonical_metric(statement: str | None, label: str | None, code: str | None = None) -> str | None:
-    normalized, cleaned = _clean_account_label(label)
-    # Drop statement-section prefixes (A/B/C, I/II/III), printed codes, and
-    # arithmetic notes such as "(280 = 100 + 200)" before exact alias matching.
-    for rule_statement, alias, metric, _label in _RULES:
-        if rule_statement == statement and (normalized == alias or cleaned == alias):
-            return metric
-    if statement and code:
-        return _CODE_METRICS.get(statement, {}).get(str(code).strip())
-    return None
 
 
 def _account_semantics(statement: str | None, label: str | None,
@@ -264,9 +201,6 @@ def _account_semantics(statement: str | None, label: str | None,
             mapping_status)
 
 
-def _canonical_label(statement: str | None, label: str | None, code: str | None = None) -> str | None:
-    metric = _canonical_metric(statement, label, code)
-    return _CANONICAL_LABEL_BY_METRIC.get(metric) if metric else None
 
 
 def _period_role(statement: str | None, header: str | None) -> str:
@@ -704,7 +638,7 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("currency", F.coalesce(F.col("unit_info.currency"), F.col("doc_currency")))
         .withColumn("unit", F.coalesce(F.col("unit_info.unit"), F.col("doc_unit")))
         .withColumn("unit_multiplier", F.coalesce(F.col("unit_info.multiplier"), F.col("doc_unit_multiplier")))
-        .withColumn("normalized_value", F.col("parsed_value") * F.col("unit_multiplier"))
+        .transform(_normalize_fact_amounts)
         .withColumn("fiscal_year", F.coalesce(F.col("period_info.fiscal_year").cast("int"), F.col("doc_fiscal_year")))
         .withColumn("fiscal_quarter", F.coalesce(F.col("period_info.fiscal_quarter").cast("int"), F.col("doc_fiscal_quarter")))
         .withColumn("opening_balance_date", F.to_date(F.concat(F.col("fiscal_year").cast("string"), F.lit("-01-01"))))
@@ -719,7 +653,9 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("period_status", F.when(F.col("period_info.period_status") == "missing_reporting_period",
             F.when(F.col("doc_period_end").isNotNull(), "recognized_from_document")
              .otherwise("missing_reporting_period")).otherwise(F.col("period_info.period_status")))
-        .withColumn("unit_status", F.when(F.col("unit_info.recognized") | (F.coalesce(F.col("doc_unit_known"), F.lit(0)) == 1),
+        .withColumn("unit_status", F.when(F.col("canonical_metric").isin("basic_earnings_per_share", "diluted_earnings_per_share"),
+                F.when(F.col("unit_multiplier").isNotNull(), "recognized").otherwise("unknown_unit"))
+            .when(F.col("unit_info.recognized") | (F.coalesce(F.col("doc_unit_known"), F.lit(0)) == 1),
                                             "recognized").otherwise("unknown_unit"))
         .withColumn("parse_status", F.when(F.trim("raw_value").isin("-", "—", "–"), "inferred_zero_dash")
                     .when((F.instr("raw_value", "\n") > 0) & F.col("parsed_value").isNotNull(),
@@ -733,7 +669,7 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
             F.when(F.col("canonical_metric").isNull(), "unmapped_account_label"),
             F.when(F.col("_non_account_row"), "non_account_section_row"),
             F.when(F.col("parsed_value").isNull(), "amount_not_parsed"),
-            F.when(~(F.col("unit_info.recognized") | (F.coalesce(F.col("doc_unit_known"), F.lit(0)) == 1)), "unit_not_identified"),
+            F.when(F.col("unit_status") != "recognized", "unit_not_identified"),
             F.when(F.col("period_role") == "unknown", "period_column_not_identified"),
             F.when(F.col("reporting_period_end").isNull(), "reporting_period_not_identified"),
             F.when(F.col("structure_status") != "single_line", "table_row_has_multiple_lines"),

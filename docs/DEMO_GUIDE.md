@@ -13,6 +13,7 @@ Mở Docker Desktop, đợi engine sẵn sàng. Tại repo root:
 ```powershell
 k3d cluster start big-data-capstone
 docker compose up -d airflow
+docker compose exec airflow airflow pools set lakehouse_spark 1 "One active Spark application"
 kubectl --context k3d-big-data-capstone get nodes
 kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
 docker compose exec airflow airflow dags list-import-errors
@@ -25,12 +26,12 @@ Giữ `collect_financial_disclosures` và `financial_lakehouse_pipeline` ở tr�
 Nếu cần build lại code Spark, dùng Dockerfile duy nhất:
 
 ```powershell
-docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.0 spark
-k3d image import big-data-capstone/spark-bronze:0.3.0 --cluster big-data-capstone
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.3 spark
+k3d image import big-data-capstone/spark-bronze:0.3.3 --cluster big-data-capstone
 docker compose up -d --no-deps airflow
 ```
 
-Image nền .37 phải có local. Máy mới dùng `docker build -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.0 spark` để build cả dependencies; cần mạng và wheel Paddle tương thích. Lượt kiểm chứng này đã chạy đường build nhanh từ image nền, không build lại toàn bộ OCR dependencies từ đầu. Airflow và EDA giữ requirements riêng; Spark dùng `spark/requirements.txt` và `spark/pom.xml`.
+Image nền .37 phải có local. Máy mới dùng `docker build -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.3 spark` để build cả dependencies; cần mạng và wheel Paddle tương thích. Lượt kiểm chứng này đã chạy đường build nhanh từ image nền, không build lại toàn bộ OCR dependencies từ đầu. Airflow và EDA giữ requirements riêng; Spark dùng `spark/requirements.txt` và `spark/pom.xml`.
 
 Thiết kế một Dockerfile nhiều stage dựa trên [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/). Stage runtime dùng lại phần copy code cho cả build đầy đủ và build nhanh.
 
@@ -55,6 +56,8 @@ Trong Airflow, chọn DAG `financial_transform_demo` → Trigger DAG. Có thể 
 ```json
 {"tickers":"FPT,HPG,VNM,ACB","year":2025}
 ```
+
+Để trình diễn driver và một executor riêng, nhập `{"tickers":"FPT,HPG,VNM,ACB","year":2025,"mode":"distributed"}`. Mặc định `mode=local` dùng một pod. Hai DAG Spark dùng pool chung một slot nên không nhận hai ứng dụng đồng thời qua Airflow. Cấu hình hai pod vẫn chỉ có một executor/slot tính toán; benchmark nhỏ hiện cho trung vị 51,45 giây, so với 41,18 giây của local.
 
 CLI tương đương (mỗi lần cần run-id mới):
 
@@ -100,7 +103,7 @@ kubectl --context k3d-big-data-capstone -n big-data-capstone top pod $demoPod
 
 `top` chỉ có số đo khi pod còn Running và metrics đã thu thập; sau khi Completed có thể không còn metrics. `describe` vẫn hiển thị image, node, requests/limits, thời gian và exit code. Demo giới hạn 2 CPU / 4 GiB; mức RAM quan sát ở lượt kiểm chứng khoảng 1,3 GiB, không phải cam kết peak của mọi lần chạy.
 
-Spark demo chạy `local[1]` bên trong một pod Kubernetes để tiết kiệm tài nguyên. Luồng PDF gốc dùng driver/executor riêng; không mô tả lượt demo local này là chạy phân tán nhiều executor.
+Spark demo mặc định chạy `local[1]` bên trong một pod Kubernetes để tiết kiệm tài nguyên. `mode=distributed` chạy driver của task cộng một executor pod. Xem raw số đo ở `docs/benchmarks/transform_benchmark.json`; không mô tả lượt demo local là chạy phân tán nhiều executor.
 
 ## 5. Chứng minh kết quả khi đầu vào không đổi
 

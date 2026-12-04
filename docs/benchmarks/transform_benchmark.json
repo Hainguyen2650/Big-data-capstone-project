@@ -1,0 +1,1285 @@
+{
+  "measured_at_utc": "2026-12-04T14:55:26.139732+00:00",
+  "workload": {
+    "tickers": [
+      "FPT",
+      "HPG",
+      "VNM",
+      "ACB"
+    ],
+    "year": 2025,
+    "ocr": false
+  },
+  "method": "Sequential alternating modes, first pair startup/warmup included; no cache flush; no dataset replication.",
+  "memory_method": "kubectl top every ~5 s; maximum observed concurrent sum, not true peak or WSL RAM.",
+  "trials": [
+    {
+      "mode": "local",
+      "repeat": 1,
+      "run_id": "benchmark-local-1796396126145413800",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-local-1796396126145413800",
+        "state": "success",
+        "execution_date": "2026-12-04T14:55:29+00:00",
+        "start_date": "2026-12-04T14:55:30.128501+00:00",
+        "end_date": "2026-12-04T14:56:13.468490+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "local[1]",
+          "application_id": "local-1796396142684",
+          "startup_seconds": 2.176
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t145529",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 6872887961615527938,
+            "committed_at": "2026-12-04 14:38:41.553000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 5346389375941438590,
+            "committed_at": "2026-12-04 14:56:02.620000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 21.361
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-vvpa31lz",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-04T14:56:00.257198+00:00",
+          "pod_mib": {
+            "silver-gold-demo-vvpa31lz": 579.0
+          },
+          "total_mib": 579.0
+        }
+      ],
+      "max_observed_total_mib": 579.0,
+      "dag_seconds": 43.339989
+    },
+    {
+      "mode": "distributed",
+      "repeat": 1,
+      "run_id": "benchmark-distributed-1796396176988309800",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-1796396176988309800",
+        "state": "success",
+        "execution_date": "2026-12-04T14:56:19+00:00",
+        "start_date": "2026-12-04T14:56:20.597353+00:00",
+        "end_date": "2026-12-04T14:57:13.485905+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-2ce3c715da68433db77daddc49f9a5b0",
+          "startup_seconds": 7.242
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t145619",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 5346389375941438590,
+            "committed_at": "2026-12-04 14:56:02.620000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 5757972785634196676,
+            "committed_at": "2026-12-04 14:57:02.235000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 31.97
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-h66qdly3",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        },
+        {
+          "name": "ssc-pdf-bronze-extraction-2c9311a2418e92a9-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-04T14:56:41.697913+00:00",
+          "pod_mib": {
+            "silver-gold-demo-h66qdly3": 402.0
+          },
+          "total_mib": 402.0
+        },
+        {
+          "at_utc": "2026-12-04T14:56:50.872605+00:00",
+          "pod_mib": {
+            "silver-gold-demo-h66qdly3": 402.0
+          },
+          "total_mib": 402.0
+        },
+        {
+          "at_utc": "2026-12-04T14:57:00.743953+00:00",
+          "pod_mib": {
+            "silver-gold-demo-h66qdly3": 582.0,
+            "ssc-pdf-bronze-extraction-2c9311a2418e92a9-exec-1": 482.0
+          },
+          "total_mib": 1064.0
+        }
+      ],
+      "max_observed_total_mib": 1064.0,
+      "dag_seconds": 52.888552
+    },
+    {
+      "mode": "distributed",
+      "repeat": 2,
+      "run_id": "benchmark-distributed-1796396238153608500",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-1796396238153608500",
+        "state": "success",
+        "execution_date": "2026-12-04T14:57:20+00:00",
+        "start_date": "2026-12-04T14:57:21.975928+00:00",
+        "end_date": "2026-12-04T14:58:13.429856+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-68da8cab63824b759c98a3c9d84cfd75",
+          "startup_seconds": 4.549
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t145720",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 5757972785634196676,
+            "committed_at": "2026-12-04 14:57:02.235000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 2771817367179446695,
+            "committed_at": "2026-12-04 14:58:01.970000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 29.77
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-wmc9nfnp",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        },
+        {
+          "name": "ssc-pdf-bronze-extraction-b2e536a2418f81f0-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-04T14:58:02.789619+00:00",
+          "pod_mib": {
+            "silver-gold-demo-wmc9nfnp": 548.0,
+            "ssc-pdf-bronze-extraction-b2e536a2418f81f0-exec-1": 775.0
+          },
+          "total_mib": 1323.0
+        }
+      ],
+      "max_observed_total_mib": 1323.0,
+      "dag_seconds": 51.453928
+    },
+    {
+      "mode": "local",
+      "repeat": 2,
+      "run_id": "benchmark-local-1796396299827426800",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-local-1796396299827426800",
+        "state": "success",
+        "execution_date": "2026-12-04T14:58:22+00:00",
+        "start_date": "2026-12-04T14:58:22.915166+00:00",
+        "end_date": "2026-12-04T14:59:02.945229+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "local[1]",
+          "application_id": "local-1796396314059",
+          "startup_seconds": 1.441
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t145822",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 2771817367179446695,
+            "committed_at": "2026-12-04 14:58:01.970000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 5788933647251889896,
+            "committed_at": "2026-12-04 14:58:51.920000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 19.318
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-udhwyxy1",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [],
+      "max_observed_total_mib": null,
+      "dag_seconds": 40.030063
+    },
+    {
+      "mode": "local",
+      "repeat": 3,
+      "run_id": "benchmark-local-1796396350796029500",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-local-1796396350796029500",
+        "state": "success",
+        "execution_date": "2026-12-04T14:59:13+00:00",
+        "start_date": "2026-12-04T14:59:14.471201+00:00",
+        "end_date": "2026-12-04T14:59:55.653465+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "local[1]",
+          "application_id": "local-1796396366740",
+          "startup_seconds": 1.521
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t145913",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 5788933647251889896,
+            "committed_at": "2026-12-04 14:58:51.920000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 8078869213700455940,
+            "committed_at": "2026-12-04 14:59:45.216000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 19.779
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-rtixv587",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-04T14:59:44.776713+00:00",
+          "pod_mib": {
+            "silver-gold-demo-rtixv587": 1123.0
+          },
+          "total_mib": 1123.0
+        }
+      ],
+      "max_observed_total_mib": 1123.0,
+      "dag_seconds": 41.182264
+    },
+    {
+      "mode": "distributed",
+      "repeat": 3,
+      "run_id": "benchmark-distributed-1796396401569111800",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-1796396401569111800",
+        "state": "success",
+        "execution_date": "2026-12-04T15:00:04+00:00",
+        "start_date": "2026-12-04T15:00:05.242646+00:00",
+        "end_date": "2026-12-04T15:00:55.227132+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-d2e59330d43c436eb256c4558fc7edd1",
+          "startup_seconds": 4.742
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 100,
+          "selected_rows": 90,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ],
+          "years": [
+            2024,
+            2025
+          ]
+        },
+        {
+          "event": "accounting_checks",
+          "rows": [
+            {
+              "ticker": "VNM",
+              "total_assets": "53312370717301.0040",
+              "total_liabilities": "18829355431194.0020",
+              "equity": "34483015286107.0000",
+              "difference": "0.0020",
+              "passed": true
+            },
+            {
+              "ticker": "ACB",
+              "total_assets": "1025850127000000.1000",
+              "total_liabilities": "931330408000000.0000",
+              "equity": "94519719000000.0000",
+              "difference": "0.1000",
+              "passed": true
+            },
+            {
+              "ticker": "HPG",
+              "total_assets": "257899200817547.0000",
+              "total_liabilities": "126679189940972.0000",
+              "equity": "131220010876575.0200",
+              "difference": "-0.0200",
+              "passed": true
+            },
+            {
+              "ticker": "FPT",
+              "total_assets": "88141991634625.0100",
+              "total_liabilities": "44393950887086.0000",
+              "equity": "43748040747539.0000",
+              "difference": "0.0100",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261204t150004",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 8078869213700455940,
+            "committed_at": "2026-12-04 14:59:45.216000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 4877598139507221673,
+            "committed_at": "2026-12-04 15:00:44.453000"
+          },
+          "duplicate_rows_added": 0,
+          "process_seconds": 29.784
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-wh95zxiy",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        },
+        {
+          "name": "ssc-pdf-bronze-extraction-612a8ea24191fd02-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          },
+          "image": "big-data-capstone/spark-bronze:0.3.1",
+          "image_id": "sha256:faadee4e2d7247031a980c55617b1ca30ea64f7d680aa21dd2d4dbaaffccb069"
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-04T15:00:25.734974+00:00",
+          "pod_mib": {
+            "silver-gold-demo-wh95zxiy": 584.0
+          },
+          "total_mib": 584.0
+        },
+        {
+          "at_utc": "2026-12-04T15:00:34.576755+00:00",
+          "pod_mib": {
+            "silver-gold-demo-wh95zxiy": 584.0
+          },
+          "total_mib": 584.0
+        },
+        {
+          "at_utc": "2026-12-04T15:00:46.236050+00:00",
+          "pod_mib": {
+            "silver-gold-demo-wh95zxiy": 729.0,
+            "ssc-pdf-bronze-extraction-612a8ea24191fd02-exec-1": 746.0
+          },
+          "total_mib": 1475.0
+        }
+      ],
+      "max_observed_total_mib": 1475.0,
+      "dag_seconds": 49.984486
+    }
+  ],
+  "summary": {
+    "local": {
+      "n": 3,
+      "median_dag_seconds": 41.182264,
+      "min_dag_seconds": 40.030063,
+      "max_dag_seconds": 43.339989
+    },
+    "distributed": {
+      "n": 3,
+      "median_dag_seconds": 51.453928,
+      "min_dag_seconds": 49.984486,
+      "max_dag_seconds": 52.888552
+    }
+  },
+  "environment": {
+    "host": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel Core i5-12500H",
+    "host_ram_gib": 15.8,
+    "wsl_config_file": {
+      "memory": "12GB",
+      "processors": 6,
+      "swap": "8GB"
+    },
+    "kubernetes_context": "k3d-big-data-capstone",
+    "spark_version": "3.5.7",
+    "image": "big-data-capstone/spark-bronze:0.3.1"
+  }
+}

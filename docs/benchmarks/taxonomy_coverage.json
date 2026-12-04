@@ -1,0 +1,262 @@
+{
+  "taxonomy_version": "vn-financial-labels-2026-12-v11",
+  "baseline_ref": "ada4998",
+  "canonical_metrics": 191,
+  "method": "Exact statement-aware alias matching, no code fallback; static audit, not a Silver/Gold rewrite.",
+  "workbooks": {
+    "files": 41,
+    "core_unique_labels": 624,
+    "numeric_cells": {
+      "total": 145115,
+      "mapped_before": 6741,
+      "mapped_after": 85794,
+      "coverage_before_pct": 4.645,
+      "coverage_after_pct": 59.121
+    }
+  },
+  "gold_export_all_statements": {
+    "total": 357779,
+    "mapped_before": 6417,
+    "mapped_after": 80997,
+    "coverage_before_pct": 1.794,
+    "coverage_after_pct": 22.639
+  },
+  "gold_export_core_statements": {
+    "total": 140318,
+    "mapped_before": 6417,
+    "mapped_after": 80997,
+    "coverage_before_pct": 4.573,
+    "coverage_after_pct": 57.724
+  },
+  "stored_gold_baseline": {
+    "rows": 357779,
+    "mapped": 34584
+  },
+  "new_mapping_examples": [
+    {
+      "statement_type": "income_statement",
+      "label": "KQKD. Lợi nhuận sau thuế thu nhập doanh nghiệp",
+      "numeric_cells": 990,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BS9",
+      "new_metric": "profit_after_tax"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Tiền và tương đương tiền",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "O9",
+      "new_metric": "cash_and_cash_equivalents"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Xây dựng cơ bản dở dang (trước 2015)",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "Z9",
+      "new_metric": "construction_in_progress"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Lợi thế thương mại (trước 2015)",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AD9",
+      "new_metric": "goodwill"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. TỔNG CỘNG TÀI SẢN",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AG9",
+      "new_metric": "total_assets"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. VỐN CHỦ SỞ HỮU",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AS9",
+      "new_metric": "equity"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Lợi ích cổ đông không kiểm soát",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BA9",
+      "new_metric": "noncontrolling_interests"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. LỢI ÍCH CỦA CỔ ĐÔNG KHÔNG KIỂM SOÁT (trước 2015)",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BC9",
+      "new_metric": "noncontrolling_interests"
+    },
+    {
+      "statement_type": "income_statement",
+      "label": "KQKD. Tổng lợi nhuận kế toán trước thuế",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BQ9",
+      "new_metric": "profit_before_tax"
+    },
+    {
+      "statement_type": "income_statement",
+      "label": "KQKD. Lợi ích của cổ đông thiểu số",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BT9",
+      "new_metric": "profit_attributable_to_noncontrolling_interests"
+    },
+    {
+      "statement_type": "income_statement",
+      "label": "KQKD. Cổ đông của Công ty mẹ",
+      "numeric_cells": 989,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BU9",
+      "new_metric": "profit_attributable_to_parent"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Tài sản cố định",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "V9",
+      "new_metric": "fixed_assets"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. GTCL TSCĐ hữu hình",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "W9",
+      "new_metric": "tangible_fixed_assets"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. GTCL Tài sản thuê tài chính",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "X9",
+      "new_metric": "finance_lease_fixed_assets"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. GTCL tài sản cố định vô hình",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "Y9",
+      "new_metric": "intangible_fixed_assets"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Giá trị ròng tài sản đầu tư",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AA9",
+      "new_metric": "investment_property"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Đầu tư dài hạn",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AC9",
+      "new_metric": "long_term_investments"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. NỢ PHẢI TRẢ",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AH9",
+      "new_metric": "total_liabilities"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Thặng dư vốn cổ phần",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AV9",
+      "new_metric": "share_premium"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT.Vốn khác",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AW9",
+      "new_metric": "other_equity"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. Lãi chưa phân phối",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "AX9",
+      "new_metric": "retained_earnings"
+    },
+    {
+      "statement_type": "balance_sheet",
+      "label": "CĐKT. TỔNG CỘNG NGUỒN VỐN",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BD9",
+      "new_metric": "total_liabilities_and_equity"
+    },
+    {
+      "statement_type": "income_statement",
+      "label": "KQKD. Chi phí thuế thu nhập doanh nghiệp",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BR9",
+      "new_metric": "income_tax_expense"
+    },
+    {
+      "statement_type": "cash_flow",
+      "label": "LCTT. Lưu chuyển tiền tệ ròng từ các hoạt động sản xuất kinh doanh (TT)",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "BZ9",
+      "new_metric": "operating_cash_flow"
+    },
+    {
+      "statement_type": "cash_flow",
+      "label": "LCTT. Tiền chi để mua sắm, xây dựng TSCĐ và các tài sản dài hạn khác (TT)",
+      "numeric_cells": 988,
+      "file": "bctc\\FiinProX_DE_Doanh_nghiep_20261006 (1).xlsx",
+      "sheet": "Sheet1",
+      "cell": "CA9",
+      "new_metric": "capital_expenditures"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ from kubernetes.client.rest import ApiException
 
 
 NAMESPACE = os.getenv("SPARK_K8S_NAMESPACE", "big-data-capstone")
-SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.3.0")
+SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.3.3")
 LAKEHOUSE_BUCKET = os.getenv("LAKEHOUSE_BUCKET", "big-data-capstone-lakehouse")
 KUBECONFIG_FILE = os.getenv("KUBECONFIG_FILE", "/opt/airflow/.kube/config")
 BRONZE_LIMIT = int(os.getenv("SPARK_BRONZE_BATCH_SIZE", "4"))
@@ -35,6 +35,7 @@ def _spark_arguments(application: str, entrypoint: str, extra_args: list[str]) -
     args = [
         "--master", "k8s://https://kubernetes.default.svc:443",
         "--deploy-mode", "cluster",
+        "--conf", "spark.kubernetes.submission.waitAppCompletion=true",
         "--name", application,
         "--jars", JARS,
         "--conf", f"spark.kubernetes.namespace={NAMESPACE}",
@@ -150,6 +151,8 @@ def _release_failed_bronze_reservations(context) -> None:
 
 
 COMMON = {
+    "pool": "lakehouse_spark",
+    "pool_slots": 1,
     "namespace": NAMESPACE,
     "image": SPARK_IMAGE,
     "image_pull_policy": "Never",

@@ -66,7 +66,7 @@ income_statement,net_revenue,Doanh thu thuần,doanh thu thuan;net revenue;net s
 income_statement,cost_of_sales,Giá vốn hàng bán,gia von hang ban;cost of goods sold;cost of sales
 income_statement,gross_profit,Lợi nhuận gộp,loi nhuan gop;gross profit
 income_statement,financial_income,Doanh thu hoạt động tài chính,doanh thu hoat dong tai chinh
-income_statement,financial_expense,Chi phí tài chính,chi phi tai chinh;interest expense;interest expenses
+income_statement,financial_expense,Chi phí tài chính,chi phi tai chinh;financial expenses;finance costs
 income_statement,selling_expense,Chi phí bán hàng,chi phi ban hang
 income_statement,administrative_expense,Chi phí quản lý doanh nghiệp,chi phi quan ly doanh nghiep
 income_statement,operating_profit,Lợi nhuận thuần từ hoạt động kinh doanh,loi nhuan thuan tu hoat dong kinh doanh;operating profit;operating income
@@ -105,3 +105,115 @@ cash_flow,proceeds_from_term_deposits,Tiền thu từ tiền gửi ngân hàng c
 cash_flow,provisions,Chi phí dự phòng,provisions;cac khoan du phong
 cash_flow,fx_remeasurement_gains_losses,Lãi lỗ đánh giá lại chênh lệch tỷ giá,lai lo chenh lech ty gia hoi doai do danh gia lai cac khoan muc tien te co goc ngoai te
 cash_flow,foreign_exchange_investing_gains_losses,Lãi lỗ từ hoạt động đầu tư,lai lo tu hoat dong dau tu;gain loss from investing activities
+balance_sheet,fixed_asset_historical_cost,Nguyên giá tài sản cố định,nguyen gia tscd
+balance_sheet,accumulated_depreciation,Giá trị hao mòn lũy kế,hao mon tscd
+balance_sheet,investment_property_cost,Nguyên giá bất động sản đầu tư,nguyen gia bat dong san dau tu
+balance_sheet,investment_property_accumulated_depreciation,Hao mòn bất động sản đầu tư,hao mon bat dong san dau tu
+balance_sheet,finance_lease_fixed_assets,Tài sản cố định thuê tài chính,tai san co dinh thue tai chinh
+balance_sheet,other_long_term_investments,Đầu tư dài hạn khác,dau tu dai han khac
+balance_sheet,long_term_investment_allowance,Dự phòng giảm giá đầu tư dài hạn,du phong giam gia dau tu dai han
+balance_sheet,share_premium,Thặng dư vốn cổ phần,thang du von co phan
+balance_sheet,preferred_shares,Cổ phiếu ưu đãi,co phieu uu dai
+balance_sheet,treasury_shares,Cổ phiếu quỹ,co phieu quy
+balance_sheet,retained_earnings,Lợi nhuận chưa phân phối,loi nhuan chua phan phoi;loi nhuan sau thue chua phan phoi
+balance_sheet,charter_capital,Vốn điều lệ,von dieu le
+balance_sheet,noncontrolling_interests,Lợi ích cổ đông không kiểm soát,loi ich cua co dong thieu so;loi ich cua co dong thieu so truoc 2015;loi ich co dong khong kiem soat
+balance_sheet,fx_translation_reserve,Chênh lệch tỷ giá hối đoái,chenh lech ty gia hoi doai
+balance_sheet,asset_revaluation_reserve,Chênh lệch đánh giá lại tài sản,chenh lech danh gia lai tai san
+balance_sheet,deferred_tax_assets,Tài sản thuế thu nhập hoãn lại,tai san thue tndn hoan lai;tai san thue thu nhap hoan lai
+balance_sheet,deferred_tax_liabilities,Thuế thu nhập hoãn lại phải trả,thue tndn hoan lai phai tra;thue thu nhap hoan lai phai tra
+balance_sheet,goodwill,Lợi thế thương mại,trong do loi the thuong mai;loi the thuong mai
+balance_sheet,total_liabilities,Tổng nợ phải trả,tong no phai tra
+balance_sheet,total_liabilities_and_equity,Tổng nợ và vốn chủ sở hữu,no phai tra va von chu so huu
+balance_sheet,bank_cash_gold_precious_metals,Tiền mặt vàng bạc đá quý,tien mat vang bac da quy
+balance_sheet,bank_central_bank_deposits,Tiền gửi tại Ngân hàng Nhà nước,tien gui tai ngan hang nha nuoc viet nam
+balance_sheet,bank_interbank_assets,Tiền gửi và cho vay tổ chức tín dụng khác,tien gui tai cac tctd khac va cho vay cac tctd khac
+balance_sheet,bank_interbank_deposits,Tiền gửi tại tổ chức tín dụng khác,tien gui tai cac tctd khac
+balance_sheet,bank_interbank_loans,Cho vay tổ chức tín dụng khác,cho vay cac tctd khac
+balance_sheet,trading_securities,Chứng khoán kinh doanh,chung khoan kinh doanh
+balance_sheet,trading_securities_allowance,Dự phòng giảm giá chứng khoán kinh doanh,du phong giam gia chung khoan kinh doanh
+balance_sheet,bank_derivative_assets,Công cụ phái sinh và tài sản tài chính khác,cac cong cu tai chinh phai sinh va cac tai san tai chinh khac
+balance_sheet,bank_customer_loans,Cho vay khách hàng,cho vay khach hang
+balance_sheet,bank_customer_loan_allowance,Dự phòng rủi ro cho vay khách hàng,du phong rui ro cho vay khach hang
+balance_sheet,bank_debt_purchase_assets,Hoạt động mua nợ,hoat dong mua no
+balance_sheet,bank_purchased_debt,Mua nợ,mua no
+balance_sheet,bank_debt_purchase_allowance,Dự phòng rủi ro hoạt động mua nợ,du phong rui ro hoat dong mua no
+balance_sheet,bank_investment_securities,Chứng khoán đầu tư,chung khoan dau tu
+balance_sheet,bank_available_for_sale_securities,Chứng khoán đầu tư sẵn sàng để bán,chung khoan dau tu san sang de ban
+balance_sheet,bank_held_to_maturity_securities,Chứng khoán đầu tư giữ đến ngày đáo hạn,chung khoan dau tu giu den ngay dao han
+balance_sheet,bank_investment_securities_allowance,Dự phòng giảm giá chứng khoán đầu tư,du phong giam gia chung khoan dau tu
+balance_sheet,bank_long_term_equity_investments,Góp vốn đầu tư dài hạn,gop von dau tu dai han
+balance_sheet,investment_in_joint_ventures,Đầu tư vào công ty liên doanh,dau tu vao cong ty lien doanh;von gop lien doanh
+balance_sheet,investment_in_associates,Đầu tư vào công ty liên kết,dau tu vao cong ty lien ket
+balance_sheet,bank_other_assets,Tài sản Có khác,tai san co khac
+balance_sheet,bank_interest_fee_receivables,Các khoản lãi và phí phải thu,cac khoan lai va phi phai thu
+balance_sheet,bank_other_assets_allowance,Dự phòng tài sản Có nội bảng khác,cac khoan du phong rui ro cho cac tai san co noi bang khac
+balance_sheet,bank_government_central_bank_liabilities,Nợ Chính phủ và Ngân hàng Nhà nước,cac khoan no chinh phu va nhnn viet nam
+balance_sheet,bank_interbank_funding,Tiền gửi và vay tổ chức tín dụng khác,tien gui va vay cac to chuc tin dung khac
+balance_sheet,bank_interbank_deposit_liabilities,Tiền gửi của tổ chức tín dụng khác,tien gui cua cac to chuc tin dung khac
+balance_sheet,bank_interbank_borrowings,Vay các tổ chức tín dụng khác,vay cac to chuc tin dung khac
+balance_sheet,bank_customer_deposits,Tiền gửi của khách hàng,tien gui cua khach hang
+balance_sheet,bank_derivative_liabilities,Công cụ phái sinh và nợ tài chính khác,cac cong cu tai chinh phai sinh va cac khoan no tai chinh khac
+balance_sheet,bank_entrusted_funding,Vốn tài trợ và ủy thác đầu tư,von tai tro uy thac dau tu cua chinh phu va cac to chuc tin dung khac
+balance_sheet,bank_debt_securities_issued,Phát hành giấy tờ có giá,phat hanh giay to co gia
+balance_sheet,bank_other_liabilities,Các khoản nợ khác,cac khoan no khac
+balance_sheet,bank_interest_fee_payables,Các khoản lãi phí phải trả,cac khoan lai phi phai tra
+balance_sheet,bank_other_payables,Các khoản phải trả và công nợ khác,cac khoan phai tra va cong no khac
+balance_sheet,bank_other_risk_provisions,Dự phòng rủi ro khác,du phong rui ro khac
+balance_sheet,bank_institution_capital,Vốn của tổ chức tín dụng,von cua to chuc tin dung
+balance_sheet,bank_institution_reserves,Quỹ của tổ chức tín dụng,quy cua to chuc tin dung
+income_statement,interest_expense,Chi phí lãi vay,chi phi lai vay;interest expense;interest expenses;trong do chi phi lai vay
+income_statement,basic_earnings_per_share,Lãi cơ bản trên cổ phiếu,lai co ban tren co phieu vnd;eps co ban
+income_statement,diluted_earnings_per_share,Lãi trên cổ phiếu pha loãng,lai tren co phieu pha loang vnd
+income_statement,profit_before_tax,Tổng lợi nhuận trước thuế,tong loi nhuan truoc thue
+income_statement,profit_after_tax,Lợi nhuận sau thuế,loi nhuan sau thue
+income_statement,profit_attributable_to_parent,Lợi nhuận thuộc cổ đông công ty mẹ,co dong cua cong ty me;loi nhuan sau thue cua co dong cong ty me
+income_statement,profit_attributable_to_noncontrolling_interests,Lợi nhuận thuộc cổ đông không kiểm soát,loi ich cua co dong thieu so
+income_statement,current_income_tax_expense,Chi phí thuế TNDN hiện hành,chi phi thue tndn hien hanh
+income_statement,deferred_income_tax_expense,Chi phí thuế TNDN hoãn lại,chi phi thue tndn hoan lai
+income_statement,bank_net_interest_income,Thu nhập lãi thuần,thu nhap lai thuan
+income_statement,bank_interest_income,Thu nhập lãi và tương tự,thu nhap lai va cac khoan thu nhap tuong tu
+income_statement,bank_interest_expense,Chi phí lãi và tương tự,chi phi lai va cac chi phi tuong tu
+income_statement,bank_net_fee_income,Lãi lỗ thuần hoạt động dịch vụ,lai lo thuan tu hoat dong dich vu
+income_statement,bank_fee_income,Thu nhập hoạt động dịch vụ,thu nhap tu hoat dong dich vu
+income_statement,bank_fee_expense,Chi phí hoạt động dịch vụ,chi phi hoat dong dich vu
+income_statement,bank_net_fx_income,Lãi lỗ thuần kinh doanh ngoại hối và vàng,lai lo thuan tu hoat dong kinh doanh ngoai hoi va vang
+income_statement,bank_net_trading_securities_income,Lãi lỗ thuần chứng khoán kinh doanh,lai lo thuan tu mua ban chung khoan kinh doanh
+income_statement,bank_net_investment_securities_income,Lãi lỗ thuần chứng khoán đầu tư,lai lo thuan tu mua ban chung khoan dau tu
+income_statement,bank_net_other_operating_income,Lãi lỗ thuần hoạt động khác,lai lo thuan tu hoat dong khac
+income_statement,bank_other_operating_income,Thu nhập hoạt động khác,thu nhap tu hoat dong khac
+income_statement,bank_other_operating_expense,Chi phí hoạt động khác,chi phi hoat dong khac
+income_statement,bank_equity_investment_income,Thu nhập góp vốn mua cổ phần,thu nhap tu gop von mua co phan
+income_statement,bank_total_operating_income,Tổng thu nhập hoạt động,tong thu nhap hoat dong
+income_statement,bank_operating_expense,Chi phí hoạt động,chi phi hoat dong
+income_statement,bank_pre_provision_profit,Lợi nhuận trước dự phòng tín dụng,ln thuan tu hoat dong kinh doanh truoc cf du phong rui ro tin dung
+income_statement,bank_credit_loss_expense,Chi phí dự phòng rủi ro tín dụng,chi phi du phong rui ro tin dung
+cash_flow,fx_effect_on_cash,Ảnh hưởng tỷ giá quy đổi ngoại tệ,anh huong cua thay doi ty gia hoi doai quy doi ngoai te
+cash_flow,bank_cash_interest_received,Thu nhập lãi nhận được,thu nhap lai va cac khoan thu nhap tuong tu nhan duoc
+cash_flow,bank_cash_interest_paid,Chi phí lãi đã trả,chi phi lai va cac chi phi tuong tu da tra
+cash_flow,bank_cash_fees_received,Thu nhập dịch vụ nhận được,thu nhap tu hoat dong dich vu nhan duoc
+cash_flow,bank_cash_operating_expenses_paid,Tiền chi hoạt động,chi phi hoat dong da tra
+cash_flow,bank_cash_taxes_paid,Tiền thuế TNDN thực nộp,tien thue tndn thuc nop
+balance_sheet,cash_and_cash_equivalents,Tiền và tương đương tiền,tien va tuong duong tien
+balance_sheet,inventory,Hàng tồn kho ròng,hang ton kho rong
+balance_sheet,long_term_receivables,Phải thu dài hạn,phai thu dai han
+balance_sheet,tangible_fixed_assets,Giá trị còn lại tài sản cố định hữu hình,gtcl tscd huu hinh
+balance_sheet,intangible_fixed_assets,Giá trị còn lại tài sản cố định vô hình,gtcl tai san co dinh vo hinh
+balance_sheet,finance_lease_fixed_assets,Giá trị còn lại tài sản thuê tài chính,gtcl tai san thue tai chinh
+balance_sheet,investment_property,Bất động sản đầu tư ròng,gia tri rong tai san dau tu
+balance_sheet,long_term_investments,Đầu tư dài hạn,dau tu dai han
+balance_sheet,construction_in_progress,Xây dựng cơ bản dở dang,xay dung co ban do dang
+balance_sheet,long_term_trade_payables,Phải trả nhà cung cấp dài hạn,phai tra nha cung cap dai han
+balance_sheet,long_term_customer_advances,Người mua trả tiền trước dài hạn,nguoi mua tra tien truoc dai han
+balance_sheet,long_term_unearned_revenue,Doanh thu chưa thực hiện dài hạn,doanh thu chua thuc hien dai han;doanh thu chua thuc hien dai han
+balance_sheet,retained_earnings,Lãi chưa phân phối,lai chua phan phoi
+balance_sheet,retained_earnings_prior_years,LNST chưa phân phối đến cuối kỳ trước,lnst chua phan phoi luy ke den cuoi ky truoc
+balance_sheet,retained_earnings_current_year,LNST chưa phân phối kỳ này,lnst chua phan phoi ky nay
+balance_sheet,noncontrolling_interests,Lợi ích cổ đông không kiểm soát,loi ich cua co dong khong kiem soat
+balance_sheet,capital_and_reserves,Vốn và các quỹ,von va cac quy
+balance_sheet,other_equity,Nguồn vốn khác,von khac
+income_statement,gross_profit,Lợi nhuận gộp bán hàng cung cấp dịch vụ,loi nhuan gop ve ban hang va cung cap dich vu
+income_statement,gross_revenue,Doanh thu bán hàng cung cấp dịch vụ,doanh thu ban hang va cung cap dich vu
+cash_flow,operating_cash_flow,Lưu chuyển tiền ròng hoạt động kinh doanh,luu chuyen tien te rong tu cac hoat dong san xuat kinh doanh tt;luu chuyen tien te rong tu cac hoat dong san xuat kinh doanh
+cash_flow,investing_cash_flow,Lưu chuyển tiền ròng hoạt động đầu tư,luu chuyen tien te rong tu hoat dong dau tu tt;luu chuyen tien te rong tu hoat dong dau tu
+cash_flow,financing_cash_flow,Lưu chuyển tiền ròng hoạt động tài chính,luu chuyen tien te tu hoat dong tai chinh tt;luu chuyen tien te tu hoat dong tai chinh

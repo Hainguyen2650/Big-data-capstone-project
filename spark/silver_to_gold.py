@@ -1,6 +1,7 @@
 """Recompute a bounded set of annual health features from existing Silver facts."""
 import argparse
 import json
+import time
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from bronze_extract import _iceberg_spark
@@ -17,6 +18,7 @@ def snapshot(spark):
     return spark.sql(f'SELECT snapshot_id, committed_at FROM {GOLD}.snapshots ORDER BY committed_at DESC LIMIT 1').first().asDict()
 
 def main():
+    started = time.perf_counter()
     parser=argparse.ArgumentParser()
     parser.add_argument('--tickers',default='FPT,HPG,VNM,ACB')
     parser.add_argument('--year',type=int,default=2025)
@@ -26,6 +28,8 @@ def main():
     if not tickers or len(tickers)>10 or any(not t.isalnum() for t in tickers):
         raise ValueError('Use 1–10 alphanumeric tickers')
     spark=_iceberg_spark(); spark.sparkContext.setLogLevel('WARN')
+    emit('runtime', master=spark.sparkContext.master, application_id=spark.sparkContext.applicationId,
+         startup_seconds=round(time.perf_counter()-started,3))
     selected=None
     try:
         before=snapshot(spark); total_before=spark.table(GOLD).count()
@@ -111,7 +115,8 @@ def main():
         if total_after!=total_before or committed!=len(tickers) or after['snapshot_id']==before['snapshot_id']:
             raise ValueError('Gold commit verification failed')
         emit('completed',run_id=args.run_id,updated_rows=committed,total_gold_rows_before=total_before,
-            total_gold_rows_after=total_after,before_snapshot=before,after_snapshot=after,duplicate_rows_added=0)
+            total_gold_rows_after=total_after,before_snapshot=before,after_snapshot=after,duplicate_rows_added=0,
+            process_seconds=round(time.perf_counter()-started,3))
         updated.unpersist();existing.unpersist()
     finally:
         if selected is not None: selected.unpersist()
