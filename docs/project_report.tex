@@ -1,432 +1,783 @@
-% Compile: xelatex project_report.tex (twice), or tectonic project_report.tex.
-% Standalone source: diagrams and tables are embedded, no external figure files.
+% Compile with XeLaTeX twice, or use Tectonic.
+% Keep figure/title-page-image.png alongside this source.
 \documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
-\usepackage{graphicx,amsmath,amssymb,geometry,float,booktabs,array,longtable,enumitem,cite,xcolor}
+\usepackage{graphicx,amsmath,amssymb}
+\usepackage{geometry,float,booktabs,array,longtable,enumitem,cite,xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage{fvextra}
 \usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
 \usepackage{xurl}
 \geometry{margin=1in}
+\graphicspath{{figure/}{docs/figure/}}
 \setlength{\emergencystretch}{3em}
-\setlength{\parskip}{0.35em}
+\setlength{\parskip}{0.3em}
 \setlist{nosep,topsep=4pt}
-\renewcommand{\contentsname}{Mục lục}
-\renewcommand{\abstractname}{Tóm tắt}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
 \newcommand{\code}[1]{\nolinkurl{#1}}
-\newcommand{\NA}{\textit{không áp dụng}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\DefineVerbatimEnvironment{commands}{Verbatim}{fontsize=\small,breaklines=true,frame=single,framesep=6pt}
-\tikzset{box/.style={draw=blue!45!black,rounded corners,fill=blue!4,align=center,font=\small,minimum height=1cm,text width=3.8cm},arr/.style={-{Latex},thick,blue!55!black}}
-\title{Thiết kế và triển khai Data Lakehouse phân tích sức khỏe tài chính doanh nghiệp niêm yết}
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small,breaklines=true,frame=single,framesep=6pt}
+\tikzset{box/.style={draw=blue!45!black,rounded corners,fill=blue!4,align=center,font=\small,minimum height=1cm,text width=3.7cm},arr/.style={-{Latex},thick,blue!55!black}}
+\title{Design and Implementation of a Financial Data Lakehouse Analytics System}
 \author{Le Hoang Nam \\ Hanoi University of Science and Technology}
-\date{Ngày 04 tháng 12 năm 2026}
+\date{December 2026}
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-\centering
-\vspace*{0.6cm}
-{\Large\bfseries HANOI UNIVERSITY OF}\\[0.2cm]
-{\Large\bfseries SCIENCE AND TECHNOLOGY}
-\vspace{1.7cm}
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\node[box,fill=orange!15,text width=2.5cm] (b) {BRONZE\\Dữ liệu nguồn};
-\node[box,fill=gray!15,text width=2.5cm,right=0.5cm of b] (s) {SILVER\\Fact chuẩn hóa};
-\node[box,fill=yellow!20,text width=2.5cm,right=0.5cm of s] (g) {GOLD\\Chỉ số tài chính};
-\draw[arr] (b)--(s);\draw[arr] (s)--(g);
-\end{tikzpicture}
-\end{figure}
-\vspace{1.4cm}
-{\Large\bfseries PROJECT 2}\\[0.6cm]
-{\Large\bfseries THIẾT KẾ VÀ TRIỂN KHAI}\\[0.25cm]
-{\Large\bfseries DATA LAKEHOUSE PHÂN TÍCH}\\[0.25cm]
-{\Large\bfseries SỨC KHỎE TÀI CHÍNH}\\[0.25cm]
-{\Large\bfseries DOANH NGHIỆP NIÊM YẾT}
-\par
-\vspace{1.3cm}
-\begin{tabular}{ll}
-\textbf{Student Name:}&Le Hoang Nam\\[0.2cm]
-\textbf{Student ID:}&20235536\\[0.4cm]
-\textbf{Instructor:}&Prof. Dinh Viet Sang
-\end{tabular}
-\vfill
-{Hà Nội, tháng 12 năm 2026}
+    \centering
+    \vspace*{0.6cm}
+    {\Large \textbf{HANOI UNIVERSITY OF}}\\[0.2cm]
+    {\Large \textbf{SCIENCE AND TECHNOLOGY}}
+
+    \vspace{2.2cm}
+    \includegraphics[width=0.68\textwidth,height=7.2cm,keepaspectratio]{title-page-image.png}
+
+    \vspace{2.0cm}
+    {\Large \textbf{PROJECT 2}}\\[0.5cm]
+    {\large \textbf{DESIGN AND IMPLEMENTATION OF A}}\\[0.2cm]
+    {\large \textbf{FINANCIAL DATA LAKEHOUSE}}\\[0.2cm]
+    {\large \textbf{ANALYTICS SYSTEM}}
+
+    \vspace{1.1cm}
+    {\normalsize
+    \textbf{Student Name:} Le Hoang Nam\\[0.2cm]
+    \textbf{Student ID:} 20235536\\[0.5cm]
+    \textbf{Instructor:} Prof. Dinh Viet Sang
+    }
+    \vfill
 \end{titlepage}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
 \clearpage
 \begin{abstract}
-Báo cáo trình bày thiết kế, triển khai và đánh giá một data lakehouse phục vụ phân tích sức khỏe tài chính doanh nghiệp niêm yết. Hệ thống sử dụng Airflow để điều phối, MinIO để lưu object, Apache Iceberg và Nessie để quản lý bảng có phiên bản, Apache Spark để làm sạch, chuẩn hóa và tính toán. Trọng tâm là chuyển dữ liệu báo cáo tài chính thành các fact có định danh, kỳ, đơn vị và nguồn rõ ràng, sau đó xây dựng chỉ số thanh khoản, nợ, sinh lời và dòng tiền.
+This report presents the design, implementation, and evaluation of a financial data lakehouse for analysing listed companies. Apache Airflow coordinates ingestion and processing, MinIO stores source documents and analytical files, Apache Iceberg provides versioned tables, Nessie maintains the catalog, and Apache Spark performs structural and financial transformations.
 
-Pipeline PDF/OCR được triển khai nhưng gặp hạn chế về thời gian, tài nguyên và khả năng nhận diện cấu trúc bảng. Dataset phân tích hiện có vì vậy sử dụng thêm dữ liệu cấu trúc từ workbook, giữ nguồn thực tế trong metadata. Demo trực tiếp chạy lại Silver đến Gold, không phụ thuộc SSC hoặc OCR. Sáu lượt benchmark trên cùng một workload nhỏ cho trung vị 41,18 giây với một pod Spark local và 51,45 giây với một driver cộng một executor. Kết quả cho thấy overhead có thể lấn át lợi ích phân tán trên dữ liệu nhỏ. Báo cáo đồng thời phân tích taxonomy, đối soát kế toán, commit theo tài liệu, backpressure dạng giới hạn nhận việc và phạm vi của những kết quả đã đo.
+The central engineering problem is to turn document-level observations into comparable financial facts. The transformation pipeline reconstructs table context across pages, identifies reporting periods and consolidation scope, parses monetary values, applies a versioned financial taxonomy, preserves source lineage, and constructs company-period features. Accounting checks and explicit missing-data rules prevent incomplete or ambiguous observations from silently becoming valid financial indicators.
+
+The evaluation examines the available Silver and Gold snapshots, label-mapping coverage, accounting consistency, repeatable writes, and execution cost. Six controlled Silver-to-Gold runs compare a single Spark pod with a driver and one executor pod. Median end-to-end execution time is 41.18 seconds and 51.45 seconds, respectively. These results show the cost of process separation on a small workload rather than the scaling limit of distributed Spark. The report emphasises transformation semantics, storage commits, recovery boundaries, admission control, and the distinction between data availability and financial correctness.
 \end{abstract}
 \clearpage
 \setcounter{tocdepth}{2}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
 \tableofcontents
+\endgroup
 \clearpage
 \pagenumbering{arabic}
 
-\section{Giới thiệu}
-Phân tích sức khỏe tài chính đòi hỏi dữ liệu so sánh được giữa doanh nghiệp và giữa các kỳ. Một con số nhận được từ OCR chưa đủ để dùng phân tích: cần biết công ty, loại báo cáo, hợp nhất hay riêng lẻ, thời kỳ hay thời điểm, tiền tệ, hệ số đơn vị và vị trí trong nguồn. Ghép sai một trong các thuộc tính này có thể tạo ra một tỷ số có vẻ hợp lý nhưng sai về nghiệp vụ.
+\section{Introduction}
+Financial statements describe several aspects of a company's condition: the resources it controls, the obligations it must meet, the profit earned during a period, and the cash generated by its operations. Analysing these aspects together requires more than extracting numbers. A value must retain its reporting entity, period, consolidation scope, currency, unit, and accounting meaning. Without these attributes, a numerical join can produce a plausible but invalid financial ratio.
 
-Dự án tập trung vào Data Engineering: xây dựng luồng dữ liệu có thể chạy lại, giữ lineage, biểu diễn chất lượng và cung cấp đầu ra Gold có grain nhất quán. EDA là lớp sử dụng kết quả, không thay thế bước kiểm soát chất lượng. Đầu ra phục vụ học tập và so sánh tài chính, chưa phải hệ thống xếp hạng tín dụng đã được hiệu chỉnh.
+This project develops a data engineering system for that task. Documents and their extraction results are organised into Bronze, Silver, and Gold layers. Bronze preserves the extraction context. Silver converts observations into typed, traceable facts. Gold provides selected financial measures and company-period indicators for analysis. The design separates document processing from financial interpretation so that improvements to a parser or taxonomy can be evaluated against retained observations.
 
-Các mục tiêu chính gồm:
+The project focuses on the following goals:
 \begin{itemize}
-\item lưu dữ liệu nguồn và metadata để có thể truy ngược từng fact;
-\item chuẩn hóa cấu trúc bảng, số, đơn vị, kỳ và taxonomy;
-\item chọn fact giữa nhiều nguồn mà không cộng trùng;
-\item đối soát đẳng thức kế toán trước khi diễn giải chỉ số;
-\item chạy tăng dần, giảm lượng việc giữ trong bộ nhớ và hỗ trợ retry;
-\item đo thực tế chi phí triển khai Spark trong một và hai pod Kubernetes.
+\item preserve source identity and location throughout the pipeline;
+\item reconstruct financial-table context when headers are not repeated;
+\item normalise labels, numbers, units, periods, and reporting scope;
+\item distinguish duplicate observations from independent financial measures;
+\item calculate indicators without hiding missing or ambiguous inputs;
+\item support incremental writes and recoverable processing under limited resources;
+\item evaluate execution behaviour using recorded runs and storage snapshots.
 \end{itemize}
 
-\section{Bài toán và yêu cầu hệ thống}
-\paragraph*{Phát biểu bài toán.}
-Với các báo cáo tài chính của doanh nghiệp niêm yết, hệ thống cần tạo bảng fact chuẩn hóa và bảng chỉ số công ty/năm. Người dùng có thể so sánh khả năng thanh toán, cơ cấu nguồn vốn, khả năng sinh lời và chất lượng dòng tiền, đồng thời truy được con số về nguồn. Không suy luận tình trạng doanh nghiệp chỉ từ việc phép cân đối kế toán đã pass.
+The contribution is principally a transformation and data-management pipeline. Its analytical output supports investigation of liquidity, liabilities, profitability, and cash generation. A complete credit rating would additionally require validated thresholds, industry-specific models, and an independent assessment of source accuracy.
 
-\subsection{Yêu cầu chức năng}
-\begin{enumerate}
-\item Thu thập thông tin công bố, PDF và manifest; giữ URI và định danh ổn định.
-\item Trích xuất text native khi có; dùng OCR khi cần; giữ bảng, block và tọa độ.
-\item Xây dựng Bronze, Silver và Gold với schema và grain rõ ràng.
-\item Khôi phục ngữ cảnh header cho các trang bảng nối tiếp.
-\item Chuẩn hóa nhãn tài khoản theo taxonomy có phiên bản.
-\item Tính các nhóm tỷ số từ fact có kỳ, scope và đơn vị phù hợp.
-\item Xuất dữ liệu cho notebook EDA và Power BI, độc lập với ingest.
-\item Cung cấp demo replay và bằng chứng log, pod, snapshot sau commit.
+\section{Problem Statement and System Requirements}
+\paragraph*{Problem Statement.}
+The objective is to construct a company-period analytical dataset from financial disclosures while maintaining enough context to explain every reported measure. The difficulty is both structural and semantic. A table may continue onto another page without repeating its column headings. The same label may appear in different statements. A number expressed in millions must not be joined with an unscaled balance, and a consolidated report must not be combined with a separate-company report.
+
+The system must therefore answer three questions for each value: what does it measure, which reporting context does it belong to, and is the evidence sufficient for downstream use? Processing a document successfully does not by itself answer those questions.
+
+\subsection{System Requirements}
+\begin{enumerate}[label=\arabic*.]
+\item Discover financial disclosures and register document metadata.
+\item Retain source objects and stable identifiers independently of the source website.
+\item Extract native text and tables where possible, with OCR available for scanned pages.
+\item Transform nested page, block, and table structures into analytical records.
+\item Resolve financial concepts through statement-aware, versioned mapping rules.
+\item Normalise numeric values and reporting contexts before aggregation.
+\item Produce financial facts, accounting validations, and health indicators.
+\item Make the outputs available to a separate exploratory-analysis layer.
 \end{enumerate}
 
-\subsection{Yêu cầu vận hành và giả định}
-Hệ thống phải giữ dữ liệu sau khi container khởi động lại, giới hạn số job chạy đồng thời, ghi nhận trạng thái xử lý tài liệu và tránh sinh bản ghi trùng khi retry. Triển khai hiện tại là cluster k3d trên một máy Windows/WSL; nhiều node logic không tương đương nhiều máy vật lý. MinIO, catalog, kubeconfig và secrets phải sẵn sàng trước khi chạy.
+\subsection{Operational Requirements}
+\begin{itemize}
+\item \textbf{Durability:} retained objects and committed tables survive application restarts.
+\item \textbf{Recoverability:} completed document work remains usable after a later failure.
+\item \textbf{Idempotency:} repeating logical work does not multiply record identities.
+\item \textbf{Resource control:} admission, concurrency, and memory settings are explicit.
+\item \textbf{Observability:} run identifiers, status records, logs, pods, and snapshots expose progress.
+\item \textbf{Reproducibility:} the same rules and input cohort produce the same financial values.
+\end{itemize}
 
-SSC không được dùng làm điều kiện thành công của buổi demo. Dataset Gold đang lưu kết hợp nguồn cấu trúc; metadata \code{data_origin}, \code{source_uri}, sheet/cell và các snapshot cũ vẫn được giữ. Bộ mã hiện tại không chứa lại toàn bộ công cụ nạp dataset cấu trúc trước đó, nên chỉ clone Git không thể tái tạo toàn bộ dữ liệu hiện có.
+\paragraph*{Assumptions.}
+The implementation runs on a local, containerised environment. Source objects, the manifest database, catalog state, and analytical tables are persistent runtime assets. The evaluated Silver and Gold snapshots are fixed analytical cohorts. The performance experiment starts at Silver and does not measure live discovery, PDF rendering, or OCR. Consolidated and separate reports are different populations, and annual indicators require consistent period semantics.
 
-\section{Kiến trúc tổng thể}
+\section{Architectural Overview}
+The architecture separates orchestration, object storage, table management, computation, and analysis. Airflow decides when a unit of work may run. PostgreSQL records document metadata and extraction status. MinIO retains objects. Iceberg describes table schemas and snapshots, while Nessie supplies the catalog reference used by Spark. Spark reads those tables, executes transformations, and commits updated outputs.
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=0.7cm]
-\node[box] (src) {SSC / PDF đã lưu};
-\node[box,below=of src] (ing) {Collector + manifest\\PostgreSQL\\MinIO: PDF gốc};
-\node[box,below=of ing] (bronze) {Bronze: trang và bảng\\Text / block\\Native / OCR};
-\node[box,below=of bronze] (silver) {Silver: metadata + fact\\Kỳ / đơn vị / taxonomy\\Cờ chất lượng};
-\node[box,below=of silver] (gold) {Gold: fact + chỉ số\\Đối soát kế toán\\Grain công ty/năm};
-\node[box,left=0.8cm of silver,text width=2.8cm] (manual) {Nguồn cấu trúc\\đã chuẩn bị\\Giữ provenance};
-\node[box,right=1cm of gold,text width=3cm] (eda) {Export snapshot\\EDA / Power BI};
-\draw[arr] (src)--(ing);\draw[arr] (ing)--(bronze);\draw[arr] (bronze)--(silver);\draw[arr] (silver)--(gold);\draw[arr] (gold)--(eda);
-\draw[arr,dashed] (manual)--(silver);
-\node[draw,dashed,fit=(bronze)(silver)(gold),inner sep=0.25cm,label=below:{\small Iceberg + Nessie / MinIO warehouse}] {};
+\begin{tikzpicture}[node distance=0.55cm]
+\node[box] (src) {Financial disclosures\\Source documents};
+\node[box,below=of src] (collect) {Collector and manifest\\PostgreSQL / MinIO};
+\node[box,below=of collect] (bronze) {Bronze\\Pages, text, blocks, tables};
+\node[box,below=of bronze] (silver) {Silver\\Typed financial observations};
+\node[box,below=of silver] (gold) {Gold\\Facts, checks, health features};
+\node[box,right=0.75cm of silver,text width=3cm] (control) {Airflow\\Scheduling and admission};
+\node[box,right=0.75cm of gold,text width=3cm] (eda) {Snapshot exports\\EDA and visual analysis};
+\draw[arr] (src)--(collect);\draw[arr] (collect)--(bronze);
+\draw[arr] (bronze)--(silver);\draw[arr] (silver)--(gold);\draw[arr] (gold)--(eda);
+\draw[arr,dashed] (control)--(silver);
+\node[draw,dashed,fit=(bronze)(silver)(gold),inner sep=0.22cm,label=left:{\rotatebox{90}{\small Iceberg / Nessie on MinIO}}] {};
 \end{tikzpicture}
-\caption{Các tầng dữ liệu và đầu ra phân tích. Dataset cấu trúc đã lưu được nhận biết bằng metadata nguồn; không suy diễn rằng toàn bộ fact Gold được nhận diện thành công từ PDF.}
+\caption{Overall system architecture. The storage catalog and computation engine have separate responsibilities.}
+\label{fig:overall-system-architecture}
 \end{figure}
 
+\paragraph*{Logical Processing Stages.}
+\begin{enumerate}[label=\arabic*.]
+\item Register a source disclosure and retain its documents.
+\item Admit a bounded set of eligible documents.
+\item Extract page-level content and commit Bronze records.
+\item Clean structural records and reconstruct table context.
+\item Create typed, mapped financial facts.
+\item Select compatible facts and calculate accounting checks and features.
+\item Commit Gold outputs and expose a separate analytical snapshot.
+\end{enumerate}
+Each stage has a different unit of work. A disclosure may contain multiple objects. A document contains pages, a page may contain several tables, and each numeric table cell may become a fact. A company-period feature is an aggregation across compatible facts rather than a direct copy of one page.
+
+\subsection{MinIO--Iceberg--Spark Integration}
+The interface between object storage and Spark is mediated by table metadata. MinIO provides object access, but a bucket prefix alone does not define the current contents of an analytical table. Iceberg identifies the files belonging to a snapshot. Nessie resolves the catalog reference, and Spark plans computation against the table state it reads. The table metadata transition is the relevant analytical commit boundary~\cite{iceberg-reliability}.
+
+\paragraph*{Role Separation.}
+Table~\ref{tab:responsibilities} assigns a distinct responsibility to each runtime component.
 \begin{table}[H]
 \centering\small
-\caption{Phân chia trách nhiệm trong runtime.}
-\begin{tabular}{L{3.0cm}L{11.0cm}}
-\toprule Thành phần & Trách nhiệm \\\midrule
-Airflow & Lập lịch, giới hạn run, giữ log và điều phối pod Spark.\\
-PostgreSQL & Manifest công bố, trạng thái xử lý và giữ chỗ ngân sách byte của PDF.\\
-MinIO & Lưu object PDF, Parquet và metadata trong warehouse.\\
-Iceberg / Nessie & Schema, snapshot và catalog tham chiếu các file dữ liệu đã commit.\\
-Spark & Chuẩn hóa cấu trúc, suy luận ngữ cảnh, chọn fact, tính chỉ số và MERGE.\\
-EDA / Power BI & Đọc export Gold để so sánh doanh nghiệp, kỳ và nhóm ngành.\\
+\begin{tabular}{L{3.1cm}L{10.8cm}}
+\toprule Component & Responsibility\\\midrule
+Collector & Discovers disclosures, downloads documents, and registers metadata.\\
+PostgreSQL & Stores the manifest, extraction ledger, attempts, and byte reservations.\\
+MinIO & Stores source objects, Parquet data, and table metadata objects.\\
+Iceberg and Nessie & Define table state and resolve versioned catalog references.\\
+Spark & Converts retained observations into normalised facts and derived indicators.\\
+Airflow & Coordinates dependencies and constrains admitted processing work.\\
+Analysis layer & Reads exported Gold snapshots independently of ingestion commits.\\
 \bottomrule
 \end{tabular}
+\caption{Runtime responsibility decomposition.}
+\label{tab:responsibilities}
 \end{table}
 
-\section{Triển khai và topology runtime}
-Airflow chạy bằng Docker Compose. Spark và Nessie chạy trong namespace \code{big-data-capstone} của cluster \code{k3d-big-data-capstone}. Cluster có một server và hai agent. Bucket lakehouse dùng một gốc warehouse; PDF gốc được lưu trong bucket disclosures riêng. Không cần nhân bản dữ liệu sang một staging warehouse chỉ để demo.
+\paragraph*{Rationale for Layered Architecture.}
+Preserving extraction results separately from financial facts makes reprocessing targeted. An improved header rule can be applied to retained table rows. An expanded taxonomy can be evaluated against retained labels. A new ratio can be derived from compatible facts without running OCR again. The layers also prevent document quality from being confused with financial quality: a readable page can still have an incorrectly assigned period or concept.
 
-Airflow sử dụng kubeconfig mount read-only; các pod lấy endpoint và credential từ Secret \code{bronze-runtime}. Git không lưu giá trị secret. Dockerfile Spark duy nhất có stage dependencies và runtime, cho phép build đầy đủ hoặc tái sử dụng image nền để cập nhật code nhanh. Python requirements và Maven POM phục vụ hai hệ dependency khác nhau; requirements Airflow/EDA vẫn tách riêng.
+\section{Deployment and Runtime Topology}
+Airflow is deployed through Docker Compose. Spark applications and Nessie run in the namespace \code{big-data-capstone}. The local k3d cluster contains one server and two agents. These nodes share one physical host and the WSL resource boundary; they do not create additional physical CPU or RAM.
 
-Máy kiểm chứng có CPU Intel Core i5-12500H, RAM vật lý khoảng 15,8 GiB. File cấu hình WSL ghi memory 12 GB, processors 6 và swap 8 GB. Đây là cấu hình được quan sát, không phải phép đo peak RAM của VM. Các pod, k3d, MinIO, filesystem cache và tiến trình khác vẫn chia sẻ tài nguyên trên cùng máy.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.65cm]
+\node[box,text width=4.6cm] (air) {Docker Compose\\Airflow scheduler and task runtime};
+\node[box,below=of air,text width=4.6cm] (driver) {Kubernetes application\\Spark driver pod};
+\node[box,right=0.8cm of driver,text width=3.5cm] (exec) {Executor pod\\Task and partition execution};
+\node[box,below=of driver,text width=4.6cm] (store) {Persistent services\\MinIO / Nessie / manifest database};
+\draw[arr] (air)--node[left,font=\small]{submit} (driver);
+\draw[arr] (driver)--node[above,font=\scriptsize]{tasks} (exec);
+\draw[arr] (driver)--(store);\draw[arr] (exec.south)--(store.east);
+\node[draw,dashed,fit=(driver)(exec),inner sep=0.25cm,label=right:{\rotatebox{90}{\small Spark application pods}}] {};
+\end{tikzpicture}
+\caption{Deployment topology for a driver with a separate executor. Local mode combines driver-side execution and tasks in one pod.}
+\label{fig:deployment-runtime-topology}
+\end{figure}
 
-\section{Thiết kế nguồn và mô hình dữ liệu}
-\subsection{Nguồn và ranh giới tin cậy}
-PDF được định danh bằng URI, hash và metadata công bố. Đường native extraction hoặc OCR tạo ra nội dung Bronze nhưng không xác nhận tự động rằng mọi bảng tài chính đã được hiểu đúng. Workbook cấu trúc cung cấp dữ liệu đã có hàng/cột rõ hơn; nó cũng có hạn chế như nhiều cách đặt tên, đơn vị khác nhau, số âm và sai số biểu diễn floating point ở nguồn.
+The driver creates the application context, plans work, and coordinates execution. An executor performs tasks over partitions. Kubernetes manages placement and container resources. A pod is a deployment unit, not a guarantee of analytical parallelism: one driver and one single-core executor still provide only one executor task slot in the evaluated configuration.
 
-Dataset tài chính được công bố trong báo cáo này gồm 365.847 ô Silver từ nguồn cấu trúc, 357.779 fact Gold, 100 ticker và 990 bản ghi feature công ty/năm trong giai đoạn 2016--2025. Số Silver này không phải tổng mọi hàng của toàn bộ bảng Silver OCR cộng với dữ liệu cấu trúc. Snapshot export có 69.358 fact balance sheet, 26.967 income statement, 43.993 cash flow, 214.725 notes và 2.736 plan.
+\paragraph*{Operational Paths.}
+\begin{itemize}
+\item Source objects are retained in the disclosures bucket.
+\item Analytical tables share \code{s3://big-data-capstone-lakehouse/warehouse/}.
+\item Spark resolves tables through the \code{nessie} catalog and its \code{main} reference.
+\item Airflow uses a mounted kubeconfig to create and inspect application pods.
+\item Endpoints and credentials are supplied through runtime configuration and Secret references.
+\item Exploratory analysis consumes exported Gold snapshots after processing commits.
+\end{itemize}
 
-\subsection{Schema và grain}
-\begin{longtable}{L{4.0cm}L{4.0cm}L{5.8cm}}
-\toprule Bảng & Grain & Trường cần giữ \\\midrule
-\endfirsthead
-\toprule Bảng & Grain & Trường cần giữ \\\midrule
-\endhead
-\code{bronze.pdf_pages} & Một trang PDF & Document/page ID, URI, method, text, blocks, tables.\\
-\code{silver.table_rows} & Một hàng bảng nguồn & Trang/bảng/hàng, cells, row ID.\\
-\code{silver.financial_statement_facts} & Một ô số nguồn & Nhãn, raw/normalized value, metric, kỳ, đơn vị, status và provenance.\\
-\code{gold.financial_metrics} & Fact được chọn theo công ty/kỳ/chỉ tiêu & Định danh fact, metric, scope, nguồn và số chuẩn hóa.\\
-\code{gold.financial_health_features} & Công ty/năm/scope/tiền tệ & Tỷ số, đầu vào tiền tệ, YoY, coverage và trạng thái đối soát.\\
-\code{gold.financial_validations} & Một phép đối soát kỳ báo cáo & Actual, expected, difference, tolerance, status.\\
-\bottomrule
-\end{longtable}
-Khóa phân tích tối thiểu là ticker, scope, năm, tiền tệ, statement, metric và period role. Định danh nguồn thêm URI, hàng, cột hoặc trang. Không ghép hợp nhất với riêng lẻ hoặc tiền VND với USD chỉ vì trùng ticker/năm.
+\paragraph*{Runtime Configuration.}
+The Spark image uses a single multi-stage Dockerfile. Dependency installation and application-code updates are separated so that transformation changes do not reinstall OCR and Java libraries on every build. Python requirements and Maven dependencies serve different runtimes and remain distinct.
 
-\section{Transform Bronze đến Silver}
-\subsection{Làm sạch cấu trúc và metadata}
-Spark chuẩn hóa khoảng trắng, ticker và ngày; giá trị metadata không hợp lệ được đặt null kèm cờ. Confidence chỉ hợp lệ trong $[0,1]$. Text được phân loại rỗng, ngắn cần xem xét hoặc có nội dung. Block được explode, kiểm tra bbox nằm trong kích thước trang và gắn block ID ổn định. Bảng được explode thành hàng, làm sạch từng ô và giữ row index.
+The original incremental DAG admits four PDFs by default and applies a cumulative raw-byte ceiling of \(10\times1024^3\) bytes. A shared Airflow pool limits admitted Spark applications to one slot. Driver submission waits for application completion so that the slot covers execution rather than only submission. CPU requests, CPU limits, JVM heap, and container memory limits address different resource boundaries.
 
-Các quy tắc trên tách lỗi cấu trúc khỏi lỗi nghiệp vụ. Ví dụ, bbox hợp lệ không đảm bảo OCR đọc đúng dấu âm; text dài không đảm bảo trang chứa bảng cân đối. Vì vậy pipeline không dùng một điểm chất lượng OCR duy nhất thay cho trạng thái fact tài chính.
 
-\subsection{Khôi phục header và ngữ cảnh trang nối tiếp}
-Một BCTC có thể in kỳ, đơn vị và tên cột chỉ ở trang đầu. Pipeline tạo timeline theo \code{source_uri}, sắp thứ tự trang và truyền loại báo cáo gần nhất bằng Window. Header được nhận diện và kế thừa theo ngữ cảnh tài liệu/loại bảng; vị trí cột nhãn, mã và giá trị được suy từ header thay vì gán mọi bảng một offset cố định.
+\section{Financial Disclosure Collector Design}
+The collector translates an external disclosure source into retained objects and manifest records. Its purpose is to make downstream processing independent of the original website once the source documents have been stored.
 
-Giả sử trang 12 nêu bảng cân đối với cột cuối năm 2025, đầu năm 2025 và đơn vị triệu VND. Trang 13 tiếp tục phần nợ nhưng không lặp header. Hàng trang 13 vẫn cần metadata kỳ và hệ số $10^6$ từ ngữ cảnh, trong khi vị trí trang/hàng gốc không thay đổi. Nếu tài liệu chuyển sang báo cáo kết quả kinh doanh, không được mang closing balance sang cột lũy kế của flow. Bảng thuyết minh nhiều cấp còn cần section path; không thể giải quyết mọi trường hợp chỉ bằng forward fill.
+\paragraph*{Document Registration Strategy.}
+Each disclosure is associated with its source, company ticker when known, publication time, title, and retained object URIs. File identity and source identity serve different purposes: one disclosure can contain several documents, and the same content can be encountered through different attempts. Extraction therefore retains both disclosure-level and document-level identifiers.
 
-\subsection{Số, đơn vị và kỳ}
-Giá trị raw được giữ cùng parsed value, normalized value và trạng thái parser. Ô trống khác số 0. Số âm trong ngoặc và dấu phân cách phải được xử lý trước khi tính tỷ số. Giá trị tiền chuẩn hóa theo:
+Registration is not analytical acceptance. A downloaded PDF is eligible for extraction, but its contents still require structural interpretation, numeric parsing, unit recognition, and validation.
+
+\paragraph*{Throughput-Oriented Collection and Admission.}
+Collection and processing are decoupled by persistent storage. The extractor reads eligible retained objects rather than holding an unbounded source queue in application memory. Before extraction, it inspects object sizes and reserves budget for selected work. The ledger distinguishes running, partial, succeeded, and failed document states.
+
+Selection is bounded by document count and cumulative raw bytes. A transaction-level advisory lock prevents concurrent selection transactions from reserving the same budget. Successful bytes and recent running reservations contribute to admission. A selected batch is not a request to load all selected PDFs into one Python worker at once.
+
+\paragraph*{Observed Behaviour.}
+External collection can be interrupted by website or connection failures. Retained documents and committed analytical snapshots remain usable in that situation. The evaluated transformation runs use existing Silver input and isolate transformation behaviour from source availability. Ingestion throughput and OCR accuracy are not inferred from those runs.
+
+\section{Lakehouse Storage Design and Internal Mechanics}
+
+\subsection{Objects, Tables, and Snapshot Model}
+Object storage, table format, and catalog are separate abstractions. An object URI identifies bytes. An Iceberg table identifies a schema and a sequence of snapshots. The catalog resolves the table metadata referenced by a named catalog state.
+
+Bronze stores extraction observations. Silver stores cleaned structures and normalised facts. Gold stores selected measures, validations, and features. These layers share a warehouse while retaining different schemas and grains.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.48cm]
+\node[box,text width=5.2cm] (catalog) {Catalog reference\\Resolve current table metadata};
+\node[box,below=of catalog,text width=5.2cm] (meta) {Iceberg table metadata\\Schema and snapshot history};
+\node[box,below=of meta,text width=5.2cm] (manifest) {Snapshot manifests\\Referenced data-file set};
+\node[box,below=of manifest,text width=5.2cm] (files) {Parquet data files\\Rows read by Spark};
+\draw[arr] (catalog)--(meta);\draw[arr] (meta)--(manifest);\draw[arr] (manifest)--(files);
+\end{tikzpicture}
+\caption{Relationship between the catalog, snapshot metadata, and analytical files. An object listing is not a table query.}
+\end{figure}
+
+\paragraph*{Ordering Semantics.}
+There is no global source-event order comparable to a single append-only stream. Financial order is represented by reporting dates, period roles, and page numbers. Page order supports document reconstruction. Fiscal-year order supports growth and average-balance calculations. Sorting by ingestion time cannot replace either interpretation.
+
+\paragraph*{Processing Progress and Record Identity.}
+The ledger records document processing progress, while analytical identifiers prevent repeated writes from multiplying records. Page, row, fact, and feature identities represent different grains. A run identifier describes an execution attempt; it must not replace the stable identity used to match an existing observation.
+
+A fact retains its page, table, row, and value-column position. A later run can update that fact's interpretation without creating a new source-cell identity. A feature identity similarly distinguishes a company-period result from the execution that recalculated it.
+
+\paragraph*{Retention and Durability.}
+An application restart does not invalidate source objects or snapshots when persistent stores are preserved. Historical snapshots retain references to prior table states. Storage can therefore grow even when the current row count remains unchanged. Maintenance must use table-aware retention rather than deleting arbitrary objects visible in a bucket listing.
+
+\paragraph*{Catalog and Object Inspection.}
+Object inspection determines whether a file exists and how large it is. Snapshot inspection determines which files define committed table state. Spark queries determine which rows and values that state exposes. These observations are complementary and answer different validation questions.
+
+The application records before/after snapshots around bounded Gold writes. This connects an execution to a committed change without treating object count as a proxy for row count.
+
+\paragraph*{Failure and Recovery Behaviour.}
+Spark can create data files before the table commit completes. Readers use the previous committed state until the metadata transition succeeds. An uploaded file alone is not evidence of a successful analytical write~\cite{iceberg-writes}.
+
+The document ledger and Iceberg commit are separate systems. If a process stops after the table commit but before the ledger update, a retry must tolerate committed records. Stable identifiers and \code{MERGE} make this recoverable, but do not create an atomic transaction across PostgreSQL and the catalog.
+
+\paragraph*{Observation Schema and Feature Contract.}
+The Bronze schema contains document identity, URI, page number, extraction method, raw text, blocks, tables, confidence, run, and processing time. Silver financial facts add statement, account label, canonical metric, parsed and normalised values, currency, unit, period role, dates, taxonomy version, and quality states. Gold consumers depend on these meanings, not simply on numeric columns being present.
+
+\section{Spark Batch Processing Design}
+
+\subsection{Bronze-to-Silver Ingestion}
+The structural transformation reads Bronze records for a processing run and produces page, block, and table-row relations. Nested arrays are expanded using Spark expressions, and stable identifiers preserve their source-page relationship.
+
+Native extraction is preferred when a page contains a usable text layer. The implemented threshold is 50 native text characters. Pages below it can use Vietnamese OCR for text and a structure model for layout and tables. Models are created lazily inside the Python worker, and the container extraction path uses CPU. This reduces unnecessary OCR work but does not guarantee that every page above the threshold has a reliable layout.
+
+Bronze extraction processes one document in a Spark job and commits its pages before moving to the next document. The worker still reads that PDF's bytes and renders pages, so a document is a failure boundary rather than a strict memory bound.
+
+\paragraph*{Source-Processor Coordination.}
+The manifest determines which objects may be admitted. Spark performs extraction or transformation, and a successful table write is followed by the document status update. An extraction error stops the batch conservatively, leaving unattempted work retryable. Earlier document commits need not be discarded because a later document failed.
+
+\subsection{Batch Execution}
+Spark transformations construct a lazy computation plan. Actions such as counting, collection, and writing trigger execution. Partitions are scheduled as tasks; joins, ordered windows, and grouping can require data exchange. Adding a pod does not automatically split a serial extraction function into parallel document processing~\cite{spark-rdd,spark-sql}.
+
+Most structural cleaning uses DataFrame expressions: trimming, regular expressions, arrays, joins, conditional columns, and aggregates. Python UDFs implement document-specific semantic parsing. The application combines distributed relational operations with procedural financial rules rather than collecting the full dataset into Python.
+
+\paragraph*{Parsing and Schema Enforcement.}
+Financial fact amounts use \code{DECIMAL(38,4)}; derived ratios use \code{DECIMAL(24,8)}. Raw text, parsed values, normalised values, and interpretation states remain separate fields. A parsing failure is explicit rather than being converted into an ordinary zero.
+
+The structural tables are also typed. Pages retain extraction quality, blocks retain geometry, and rows retain ordered cells and original row indices. A disputed value can be revisited without losing its source structure.
+
+\subsection{Validation and Cleaning}
+Transformation proceeds through operations that add context, normalise representation, and determine suitability for financial calculation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm]
+\node[box,text width=7cm] (a) {Page and row cleaning\\Metadata, text, confidence, geometry};
+\node[box,below=of a,text width=7cm] (b) {Context reconstruction\\Statement, header, period, scope, unit};
+\node[box,below=of b,text width=7cm] (c) {Cell-to-fact transformation\\Label mapping, amount parsing, quality states};
+\node[box,below=of c,text width=7cm] (d) {Financial assembly\\Compatible keys, duplicate handling, checks};
+\node[box,below=of d,text width=7cm] (e) {Gold indicators\\Guarded ratios and stable-key writes};
+\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);\draw[arr] (d)--(e);
+\end{tikzpicture}
+\caption{Financial cleaning and normalisation pipeline. Passing one stage does not establish every later semantic condition.}
+\label{fig:cleaning-pipeline}
+\end{figure}
+
+\paragraph*{Batch-Level Cleaning Rules.}
+The page relation normalises whitespace and ticker format, checks publication-date plausibility, and constrains confidence to \([0,1]\). Empty or short text receives a quality classification. Block expansion keeps non-empty text, separates bounding-box coordinates, and checks that they lie within the page. Table expansion removes absent row positions, cleans cell strings, and retains array order.
+
+These are structural checks. A valid bounding box does not establish that a minus sign was recognised correctly. A long text field does not establish that a page is an income statement. Financial readiness is assessed separately.
+
+\paragraph*{Statement and Header Reconstruction.}
+The classifier first uses page context. A window partitions pages by \code{source_uri}, orders them by page number, and carries forward the most recent recognised statement. Table labels provide another signal when a continuation page omits its title.
+
+Header selection has three levels:
+\begin{enumerate}[label=\arabic*.]
+\item a recognised header on the same page and table;
+\item a document template for the same statement and table index;
+\item a statement-level template within that document.
+\end{enumerate}
+Candidates are searched near the beginning of extracted tables. The table template prefers the earliest recognised page. A fallback never crosses document identity. Equal row width is not required because OCR can omit blank note columns.
+
+The column mapper identifies label, account-code, and value positions from the resolved header. If the expected label cell is empty, it examines non-numeric cells and the position of a plausible account code. This addresses a frequent layout shift caused by an empty first column without assuming that every affected row has been correctly recovered.
+
+\paragraph*{Continuation-Page Example.}
+Suppose a balance sheet first declares closing and opening columns in millions of VND. A later page lists liabilities without repeating those declarations. Each later value needs the earlier role and multiplier, but retains its own page and row coordinates. The resolved header converts a number next to a label into a balance for the correct reporting context.
+
+A transition to the income statement must stop the balance interpretation. Carrying a closing-balance role into a year-to-date income column would combine a stock with a flow. The timeline and statement-specific templates reduce this risk; ambiguous section transitions remain review cases.
+
+\paragraph*{Cell Expansion and Fact Identity.}
+After resolving positions, \code{posexplode_outer} expands value cells. Only selected value positions with non-empty raw content are retained. The label and optional code come from mapped row positions, and the column header supplies period role. A hash over page extraction identity, table index, row index, and value-column index identifies the fact.
+
+This grain preserves two cells from one row as separate observations. Opening and closing amounts are not collapsed merely because their account labels match.
+
+\paragraph*{Numeric Parsing and Missing Values.}
+The parser removes non-breaking spaces and recognises signs and parentheses. It interprets common thousands and decimal separators using numeric-group lengths and separator positions. A dash can represent an inferred zero, but its parse state differs from an explicitly reported zero. For a multiline cell, the first parseable amount can be retained with an inference flag.
+
+Blank and unparseable values remain unavailable. Missing amounts are not filled merely to make an accounting identity hold. Separator interpretation remains heuristic when a source convention falls outside recognised patterns.
+
+\paragraph*{Unit Normalisation and EPS Protection.}
+A normalised monetary amount is
 \begin{equation}
-V_{\mathrm{VND}}=V_{\mathrm{parsed}}\times m,\qquad m\in\{1,10^6,10^9\}.
+v_{\mathrm{normalised}}=v_{\mathrm{parsed}}m,
+\qquad m\in\{1,10^3,10^6,10^9\}.
 \end{equation}
-Không áp multiplier tiền cho EPS hoặc phần trăm. Kiểu Decimal được dùng ở phần số tài chính để hạn chế sai số tính toán; nó không thể xóa sai số floating point vốn đã nằm trong workbook nguồn.
+Supported currency and scale expressions are recognised in page context, with document context as fallback. A correctly parsed number with an unknown unit is not silently accepted.
 
-Quy tắc EPS đã có kiểm thử Spark: trên cùng một trang triệu VND, tổng tài sản có parsed value 100 thành 100.000.000 VND; EPS 3.500 giữ 3.500 VND/cổ phiếu. EPS chưa xác định tiền tệ không nhận multiplier triệu VND từ trang để tạo một số sai có vẻ hợp lệ.
+Earnings per share requires a different rule. EPS already expressed in VND per share must not inherit a million-VND multiplier from its page. The implemented override sets the multiplier to one when currency is known and records a per-share unit. Unknown EPS currency leaves the amount unavailable. A Spark regression fixture verifies that monetary input 100 becomes 100,000,000 VND on a million-VND page, while EPS 3,500 remains 3,500 VND per share.
 
-Balance là số dư tại thời điểm; income/cash flow là dòng trong kỳ. Pipeline phân biệt opening balance, closing balance, current period và year-to-date. Kỳ năm và quý không được cộng chồng. Ngày 31/12 trong export năm là quy ước cần thay bằng lịch tài chính riêng khi phân tích doanh nghiệp có niên độ khác.
+\paragraph*{Reporting Period and Scope.}
+The period resolver distinguishes a balance at a date from income and cash flow over an interval. It identifies opening, closing, current, comparative, and year-to-date roles where supported by the text. Scope is inferred from source naming and document context, keeping separate-company and consolidated reports apart.
 
-\section{Taxonomy và chuẩn hóa ngữ nghĩa}
-\subsection{Thiết kế taxonomy v11}
-Taxonomy lưu statement type, canonical metric, nhãn chuẩn và alias. Module \code{financial_taxonomy.py} độc lập với Spark/OCR để kiểm tra từ điển bằng Python. Phiên bản v11 có 191 metric, 218 dòng quy tắc và 392 alias khai báo; nhiều dòng có thể bổ sung alias cho cùng một metric.
+The annual analytical export uses a 31 December convention. That is not independent confirmation that every issuer follows a calendar financial year. A general implementation requires issuer-specific fiscal calendars.
 
-Quy trình matching chuẩn hóa Unicode và khoảng trắng, tạo bản nhãn cleaned, bỏ tiền tố báo cáo được nhận diện và chú thích trong ngoặc, sau đó exact match trong đúng statement. Nhãn gốc không bị ghi đè. Tiền tố \code{CĐKT.}, \code{KQKD.}, \code{LCTT.} được xử lý; tiền tố thuyết minh và kế hoạch không bị xóa để biến chúng thành số liệu actual. Mã biểu mẫu là fallback cần ngữ cảnh phù hợp, không phải cách đoán mọi layout ngân hàng.
+\paragraph*{Quality States and Financial Admission.}
+Facts retain mapping, parsing, unit, period, and structural states. Missing headers and non-account sections can exclude rows from financial use. A record with a concept, numeric value, recognised unit, role, report end, and header becomes a normalised candidate. Dash and multiline interpretations remain distinguishable. Incomplete observations remain \code{needs_review}.
 
-\begin{longtable}{L{4.2cm}L{5.0cm}L{4.6cm}}
-\toprule Nhãn quan sát & Mã chuẩn & Ranh giới nghiệp vụ \\\midrule
-Hàng tồn kho, ròng & \code{inventory} & Thành phần tài sản ngắn hạn, dùng cho quick ratio.\\
-Cho vay khách hàng & \code{bank_customer_loans} & Tài sản tín dụng ngân hàng, không phải tiền mặt.\\
-Tiền gửi của khách hàng & \code{bank_customer_deposits} & Nguồn vốn huy động, không phải tiền gửi tài sản của ngân hàng.\\
-Thu nhập lãi thuần & \code{bank_net_interest_income} & Không thay bằng net revenue của doanh nghiệp sản xuất.\\
-Chi phí dự phòng rủi ro tín dụng & \code{bank_credit_loss_expense} & Chi phí trong kỳ, khác số dư dự phòng trên bảng cân đối.\\
-Chi phí lãi vay & \code{interest_expense} & Không đồng nhất với tổng financial expense.\\
-Lãi cơ bản trên cổ phiếu & \code{basic_earnings_per_share} & Đơn vị VND/cổ phiếu, không nhân như tổng tài sản.\\
-\bottomrule
-\end{longtable}
+A quality state describes available evidence. It does not certify agreement with an independently audited statement. Accounting checks likewise test relationships between amounts rather than proving every individual amount correct.
 
-Các nhãn như ``Trong đó: có kỳ hạn'' không đủ để gán một metric độc lập nếu thiếu khoản mục cha. Các cam kết ngoài bảng không được cộng vào tài sản/nợ đã ghi nhận. Cùng nhãn ``Lợi ích của cổ đông thiểu số'' được tách thành thành phần vốn ở balance sheet và lợi nhuận phân bổ ở income statement. Các test kiểm tra chính những ranh giới này, cùng alias trùng và fallback mã B02 23/24/25.
+\subsection{Checkpointing and Recovery}
+The application uses document status, stable keys, and snapshots rather than Structured Streaming offset checkpoints. Its completed unit is a document-level Bronze commit or an analytical table write. A retry reuses those identities instead of appending indistinguishable observations.
 
-\subsection{Đo độ phủ từ điển}
-Audit đọc 41 workbook trong hai thư mục nguồn và export Gold. Nó áp cùng cơ chế exact alias lên nhãn gốc với baseline v10 tại commit \code{ada4998}, so với cleaner và registry v11. Mẫu số được giữ cố định trong từng phạm vi.
+\paragraph*{Batch-to-Feature Bridge.}
+The bounded evaluation selects a company/year cohort from retained Silver facts. It filters compatible contexts, chooses observations deterministically, assembles monetary inputs, calculates ratios, and writes matched feature identities. This is a relational transformation, not an OCR invocation.
+
+\paragraph*{Cluster Perspective.}
+Local mode uses \code{local[1]} inside one Kubernetes pod. Distributed mode creates one single-core executor from a client driver. The executor performs partition tasks; the driver plans work and manages the commit. Connectivity and executor registration add requirements even when the available task-slot count is unchanged~\cite{spark-k8s}.
+
+
+\section{Experimental Setup}
+\paragraph*{Execution Environment.}
+The recorded experiments run on an Intel Core i5-12500H host with approximately 15.8 GiB of physical RAM. The observed WSL configuration specifies 12 GB memory, six processors, and 8 GB swap. All k3d nodes share this host. Spark 3.5.7 and Java 17 are used.
+
+The six timing trials use image 0.3.1. The subsequently deployed version 0.3.3 adds the separated taxonomy module, EPS unit protection, and clearer application naming. The ratio formula set used for the timing comparison is unchanged.
+
+\paragraph*{Transformation Configuration.}
+The cohort consists of FPT, HPG, VNM, and ACB for 2025, with 2024 inputs for average-balance calculations. Both topologies use the same formulas and baseline guard. The workload contains 100 eligible Silver facts, 90 selected observations, and four company-period outputs. These are logical counts after filtering rather than physical scan measurements.
+
+\paragraph*{Batch and Admission Configuration.}
+The job uses four shuffle partitions and one task slot in either topology. The local pod has a two-CPU limit, 4 GiB memory limit, and 2 GiB driver heap. Distributed execution keeps that driver and adds one executor with one core, 1 GiB heap, and 512 MiB overhead. This compares deployed topologies rather than holding total configured memory constant.
+
+The extraction path separately uses document-count admission, cumulative byte reservation, one active run per DAG, and a shared one-slot pool. OCR is not executed in the timing trials.
+
+\paragraph*{Evaluation Setup.}
+Three repetitions are run per topology. Executions are sequential, with the starting topology alternated between rounds. Each successful run updates the same four Gold identities. No replication makes the workload artificially larger.
+
+Airflow timestamps provide total duration. Structured events provide counts, accounting results, values, and snapshots. Kubernetes records identify pods, nodes, resources, and images. Memory is sampled, not continuously traced. Caches are not deliberately cleared.
+
+\section{Financial Taxonomy and Rule-Based Semantics}
+\subsection{Canonical Financial Concepts}
+A taxonomy defines which concepts the application recognises and how labels correspond to them. It is a semantic contract between extraction and analysis. Spelling alone is insufficient: customer deposits are a bank liability, whereas deposits held by the bank can be an asset. Shared words do not make these interchangeable.
+
+Version 11 contains 191 canonical metrics, 218 rule rows, and 392 declared aliases. Multiple rows can add aliases to one metric. The registry covers corporate accounts, equity and financing, bank assets and funding, income, provisions, and cash-flow concepts.
+
+\paragraph*{Distinction Between Lexical Cleaning and Semantic Mapping.}
+Lexical cleaning removes presentation variation: accents where appropriate for matching, punctuation, repeated spaces, recognised statement prefixes, and parenthetical notes in the cleaned representation. Semantic mapping requires statement context and a recognised alias. The original label remains available.
+
+Removing a notes or planning prefix indiscriminately could make a supplementary or target amount look like a primary-statement actual. The cleaner therefore treats primary-statement prefixes separately from other contexts.
+
+\subsection{Statement-Aware Mapping}
+
+
+\paragraph*{Theory of Rule-Based Resolution.}
+Let \(s\) be statement type, \(l\) a label, and \(D_v\) the versioned dictionary:
+\begin{equation}
+M_v(s,l)=
+\begin{cases}
+c, & (s,N(l))\mapsto c\text{ or }(s,C(l))\mapsto c\text{ in }D_v,\\
+F(s,k), & \text{a supported statement-code fallback applies},\\
+\varnothing, & \text{otherwise}.
+\end{cases}
+\end{equation}
+Here \(N\) is normalisation, \(C\) is label cleaning, and \(k\) is an account code. Context constrains the search, and code fallback is secondary to a recognised label. An unresolved label is a meaningful outcome, not a reason to invent an amount.
+
+\paragraph*{Suitability for the Financial Pipeline.}
+Rule-based mapping is inspectable and versionable. A reviewer can identify the alias responsible for a match, compare versions, and rerun interpretation over retained labels. This is useful when concepts are relatively stable but presentation varies.
+
+The approach trades recall for controlled interpretation. A short label such as \emph{of which: term deposits} requires parent context. An unconditional metric could improve apparent coverage while introducing double counting.
+
+\paragraph*{Resolution Mechanism.}
+The resolver checks normalised and cleaned labels within the inferred statement. A unique exact alias from another statement can help correct a misclassified continuation row, subject to context safeguards. Generic cash labels in a cash-flow context are not automatically reassigned to the balance sheet. Supported standard account codes provide a fallback.
+
 \begin{table}[H]
 \centering\small
-\begin{tabular}{lrrr}
-\toprule Phạm vi & Tổng ô/fact & v10 & v11\\\midrule
-Workbook, ba báo cáo chính &145.115&4,645\%&59,121\%\\
-Gold export, ba báo cáo chính &140.318&4,573\%&57,724\%\\
-Gold export, mọi statement &357.779&1,794\%&22,639\%\\
+\begin{tabular}{L{3.6cm}L{4.5cm}L{5.6cm}}
+\toprule Financial concept & Canonical metric & Important distinction\\\midrule
+Customer loans & \code{bank_customer_loans} & Credit asset, not cash and equivalents.\\
+Customer deposits & \code{bank_customer_deposits} & Funding liability, not the bank's deposit asset.\\
+Net interest income & \code{bank_net_interest_income} & Bank income, not ordinary corporate sales.\\
+Credit-loss expense & \code{bank_credit_loss_expense} & Period expense, not a closing allowance balance.\\
+Interest expense & \code{interest_expense} & Finance-cost component, not every finance expense.\\
+Basic EPS & \code{basic_earnings_per_share} & Currency per share, not a monetary total.\\
 \bottomrule
 \end{tabular}
-\caption{Độ phủ exact alias trong audit offline, không phải độ chính xác OCR.}
+\caption{Semantic boundaries in the expanded taxonomy.}
 \end{table}
-Trong workbook, số ô matched tăng từ 6.741 lên 85.794. Trên ba statement chính của export, số fact matched tăng từ 6.417 lên 80.997. Mức thấp trên toàn export một phần đến từ 214.725 notes và 2.736 plan; các nhóm này không nên bị ép thành metric báo cáo chính chỉ để tăng phần trăm.
 
-Dataset đã lưu có 34.584 fact mapped bằng luồng chuẩn hóa trước đó, gồm quy tắc ngoài exact alias. Con số này có cơ chế khác với audit, nên không dùng làm baseline của bảng trên. Audit chưa backfill bảng Silver/Gold hoặc thay taxonomy version của fact lịch sử. Thêm alias mới cũng chưa tự tạo thêm cột feature ngân hàng trong Gold. Kết quả và ví dụ sheet/cell được lưu trong \code{taxonomy_coverage.json}.
+\paragraph*{Configuration in This Project.}
+The dictionary is loaded into a lightweight module shared by Spark semantics and the label audit. Separation from OCR and session initialisation permits tests without a cluster. Facts retain the version used for interpretation.
 
-\section{Transform Silver đến Gold và feature engineering}
-\subsection{Lọc và lựa chọn nguồn}
-Demo đọc fact Silver của FPT, HPG, VNM, ACB trong hai năm 2024--2025, scope hợp nhất và tiền tệ VND. Chỉ dùng canonical metric cần thiết, normalized value không null và trạng thái phù hợp. Balance lấy closing balance; flow lấy annual/year-to-date của kỳ năm.
+The registry distinguishes non-controlling interests on the balance sheet from profit attributable to those interests in the income statement. It separates borrowing interest from total finance expense. Tests enforce these boundaries and reject aliases assigning one statement-label key to different metrics.
 
-Window \code{row_number} chọn theo source priority giảm dần rồi vị trí hàng, cột và URI. Các nguồn khác nhau của cùng một khoản mục không được cộng lại như doanh thu của nhiều đơn vị. Sau lựa chọn, groupBy và conditional aggregation dựng đầu vào công ty/năm; Window lag lấy tài sản/vốn năm trước. Toàn lượt demo có 100 fact phù hợp, 90 fact sau chọn nguồn và 4 dòng feature đầu ra. Các số này là logical rows sau filter, không phải số row group/file vật lý mà engine đã đọc.
+\paragraph*{Mapping Procedure.}
+\begin{enumerate}[label=\arabic*.]
+\item Obtain the row's statement context and source label.
+\item Create normalised and cleaned matching representations.
+\item Check statement-specific aliases.
+\item Apply supported code fallback if unresolved.
+\item Return the canonical concept and mapping provenance.
+\item Retain unsupported or ambiguous concepts for review.
+\end{enumerate}
 
-\subsection{Đối soát kế toán}
-Với $A$ là tài sản, $L$ là tổng nợ phải trả, $E$ là vốn chủ sở hữu, kiểm tra:
+\paragraph*{Properties of the Persisted Interpretation.}
+Versioning makes changes attributable. An alias changes the interpretation available to a new run; it does not silently rewrite historical facts. An audit can estimate the effect before a controlled backfill. Audit coverage must therefore be distinguished from the current contents of persisted tables.
+
+\section{Data Design and Feature Engineering}
+\paragraph*{Dataset Structure.}
+The evaluated reporting dataset contains 365,847 normalised source-cell records, 357,779 Gold facts, 100 tickers, and 990 company-period feature rows across 2016--2025. The source-cell count describes this analytical cohort rather than every record in every Silver structural table.
+
+Gold facts are divided into balance sheet, income statement, cash flow, notes, and plan categories. The first three contain 140,318 facts, forming the core mapping-audit population. Notes and plans retain their own roles; they are not added to primary-statement actuals to improve apparent completeness.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lr}
+\toprule Statement category & Gold fact rows\\\midrule
+Balance sheet & 69,358\\
+Income statement & 26,967\\
+Cash flow & 43,993\\
+Notes & 214,725\\
+Plan & 2,736\\
+\midrule Total & 357,779\\
+\bottomrule
+\end{tabular}
+\caption{Composition of the evaluated Gold snapshot.}
+\end{table}
+
+\paragraph*{Feature Groups.}
+Features describe liquidity, liability structure, profitability, capital efficiency, and cash generation. Their grain is company, period, scope, and currency. Coverage and quality accompany values so that absence is not confused with a healthy financial state.
+
+Using \(CA\) for current assets, \(CL\) for current liabilities, \(I\) for inventory, \(C\) for cash and equivalents, \(A\) for assets, \(L\) for liabilities, and \(E\) for equity:
+\begin{align}
+\mathrm{CurrentRatio}&=\frac{CA}{CL},&
+\mathrm{QuickRatio}&=\frac{CA-I}{CL},&
+\mathrm{CashRatio}&=\frac{C}{CL},\\
+\mathrm{LiabilitiesToAssets}&=\frac{L}{A},&
+\mathrm{LiabilitiesToEquity}&=\frac{L}{E}.&&
+\end{align}
+These leverage measures use total liabilities, not only interest-bearing borrowings.
+
+Profitability includes gross profit/revenue, operating profit/revenue, and profit after tax/revenue. Capital efficiency uses average balances:
+\begin{align}
+\mathrm{ROA}_t&=\frac{PAT_t}{(A_t+A_{t-1})/2},\\
+\mathrm{ROE}_t&=\frac{PAT_t}{(E_t+E_{t-1})/2}.
+\end{align}
+Cash-generation measures include \(CFO/PAT\) and \(CFO/CL\). Existing annual growth fields use
 \begin{equation}
-\Delta=A-L-E,\qquad |\Delta|\leq\max(1\ \mathrm{VND},10^{-4}|A|).
+g_t=\frac{X_t-X_{t-1}}{|X_{t-1}|},
 \end{equation}
-Dataset còn lưu đối soát tài sản với tổng nguồn vốn và tổng tài sản ngắn/dài hạn. Snapshot hiện có 2.774 phép passed và 196 not evaluable trên tổng 2.970 phép. Not evaluable thường phản ánh thiếu đầu vào hoặc không phù hợp mẫu báo cáo; không được đổi thành passed bằng cách sinh thêm số.
+when the preceding value exists and is non-zero. The bounded evaluation recalculates core ratios, not every stored growth field.
 
-Replay chạy đẳng thức $A=L+E$ cho bốn doanh nghiệp và dừng trước khi ghi nếu thiếu hoặc sai vượt dung sai. Chênh lệch rất nhỏ có thể xuất phát từ biểu diễn nguồn; ví dụ FPT có chênh 0,01 VND và vẫn trong dung sai. Pass phép cộng không chứng minh mọi khoản mục hoặc năm đều chính xác.
+\paragraph*{Importance of the Expanded Feature Set.}
+A balance-sheet ratio alone cannot describe earnings quality. A company can report positive profit with weak operating cash flow. Current assets may contain substantial inventory, making quick and current ratios materially different. The feature groups expose these differences instead of compressing them into an unvalidated score.
 
-\subsection{Nhóm chỉ số}
-Ký hiệu $CA$: tài sản ngắn hạn, $CL$: nợ ngắn hạn, $I$: tồn kho, $C$: tiền và tương đương tiền, $R$: doanh thu thuần, $PAT$: LNST, $CFO$: dòng tiền kinh doanh.
-\begin{align}
-\mathrm{Current}&=CA/CL,&\mathrm{Quick}&=(CA-I)/CL,&\mathrm{Cash}&=C/CL,\\
-\mathrm{LiabilitiesAssets}&=L/A,&\mathrm{LiabilitiesEquity}&=L/E.&&
-\end{align}
-Các chỉ số sinh lời gồm gross profit/$R$, operating profit/$R$ và $PAT/R$. Đây là tổng nợ phải trả trong tỷ số $L/A$, không chỉ các khoản vay chịu lãi. ROA/ROE dùng tài sản/vốn bình quân hai năm liền trước:
-\begin{align}
-\mathrm{ROA}_t&=PAT_t/[(A_t+A_{t-1})/2],\\
-\mathrm{ROE}_t&=PAT_t/[(E_t+E_{t-1})/2],\\
-\mathrm{CashQuality}_t&=CFO_t/PAT_t,\qquad
-\mathrm{CashCoverage}_t=CFO_t/CL_t.
-\end{align}
-Không có năm liền trước hoặc mẫu số thiếu/0 thì tỷ số là null. Doanh nghiệp lỗ vẫn có thể có các tỷ số âm có ý nghĩa; không thay số âm bằng 0 chỉ để biểu đồ đẹp hơn. Các trường tăng trưởng YoY đang có trong Gold dùng $(X_t-X_{t-1})/|X_{t-1}|$; replay benchmark không tính lại các trường YoY.
+\paragraph*{What Was Expanded Exactly.}
+The semantic expansion adds bank loans, deposits, securities, income, provisions, and equity concepts. It improves recognition of prefixed primary-statement labels and separates related expense and ownership concepts. This increases the inputs that subsequent transformations can interpret.
 
-Ngân hàng hiện áp dụng năm tỷ số: $L/A$, $L/E$, ROA, ROE và $CFO/PAT$. Nhóm current/quick/cash và margin theo doanh thu doanh nghiệp thông thường được để null. Taxonomy mới cung cấp khoản vay, tiền gửi, thu nhập và chi phí ngân hàng, tạo cơ sở cho loan/deposit, cost/income hoặc phân tích tín dụng về sau; các feature đó chưa được coi là đã triển khai trong schema Gold hiện tại.
+The feature schema still contains the implemented ratio set. Bank loan-to-deposit, cost-to-income, and credit-quality indicators are natural extensions, but dictionary availability does not establish that these derived features are implemented or validated.
 
-\subsection{Ví dụ đầu ra năm 2025}
+\subsection{Missing Data and Sector Applicability}
+A zero numerator with a non-zero denominator is a valid zero ratio. A missing numerator, missing denominator, or zero denominator is different. Ratio expressions preserve null for unavailable or undefined results. Average-balance ROA and ROE require consecutive reporting years in the annual evaluation job.
+
+Banks currently use five applicable ratios: liabilities/assets, liabilities/equity, ROA, ROE, and operating cash flow/profit after tax. Conventional corporate liquidity and revenue-margin ratios are not imposed on bank records. Coverage is interpreted against the applicable set rather than an unconditional twelve-value requirement.
+
+\paragraph*{Comparable Evaluation Cohorts.}
+Comparisons require compatible populations. Scope, currency, sector, and period role are explicit selection conditions. A bank's liabilities ratio cannot be ranked directly against a manufacturer's without considering its funding model. A quarterly flow must not be divided by an unrelated annual amount merely because both share a year field.
+
+
+\section{Transformation Pipeline and Recovery Design}
+
+\subsection{Transformation and Persistence Flow}
+The processing path combines structural cleaning with financial assembly:
+\[
+\text{PDF}\rightarrow\text{Bronze}\rightarrow\text{Silver structures}
+\rightarrow\text{Financial facts}\rightarrow\text{Gold}.
+\]
+The original incremental DAG has the following dependency sequence:
+\begin{enumerate}[label=\arabic*.]
+\item Submit the Bronze extraction application.
+\item Verify successful completion of its driver.
+\item Clean up the completed extraction driver.
+\item Submit the Silver/Gold transformation application.
+\item Verify successful completion of the transformation driver.
+\item Clean up the completed transformation driver.
+\end{enumerate}
+The processing-run context links admitted documents to the transformation of their retained extraction results. Exploratory analysis is not part of this commit chain.
+
+\paragraph*{Financial Fact Selection.}
+The bounded Silver-to-Gold evaluation filters selected companies, target and prior years, consolidated scope, VND, recognised metrics, available normalised values, and eligible quality states. Balance inputs use closing balances. Flow inputs use annual or year-to-date roles in the evaluated annual cohort.
+
+A window partitions by company, scope, currency, fiscal year, statement, metric, and period role. Source priority is descending, followed by row position, value-column position, and URI. The final ordering is a repeatable tie-break, not independent proof that the selected amount is correct.
+
+\begin{codeblock}
+ROW_NUMBER() OVER (
+  PARTITION BY ticker, reporting_scope, currency, fiscal_year,
+               statement_type, canonical_metric, period_role
+  ORDER BY source_priority DESC NULLS LAST,
+           row_index, value_column_index, source_uri
+) AS selection_rank
+\end{codeblock}
+
+Only the first-ranked observation is used for that key. Conditional aggregation assembles the required metrics into company-year inputs. The maximum used in pivoting is not a policy to prefer larger financial amounts across conflicting reports: the admitted cohort must already be coherent.
+
+The document-derived semantic path separately removes exact repeated source-level account/value observations before ratio assembly. It counts contributing inputs and only exposes particular financial inputs when the counts support an unambiguous calculation. This prevents repeated bilingual tables from being counted twice.
+
+\paragraph*{Accounting Validation.}
+The evaluated validation snapshot contains three checks: assets equal liabilities plus equity, assets equal total funding, and current plus non-current assets equal total assets. The transformation code also defines income-consistency rules for compatible inputs. The bounded annual evaluation checks
+\begin{equation}
+\Delta=A-L-E,\qquad
+|\Delta|\leq\max(1\ \mathrm{VND},10^{-4}|A|).
+\end{equation}
+A missing required amount cannot pass. The analytical validation snapshot contains 2,774 passed and 196 not-evaluable outcomes out of 2,970 checks. These describe tested relationships, not a certification of every fact.
+
+The distinction between failure and non-evaluability matters. Failure means sufficient inputs were present but the relationship exceeded tolerance. Non-evaluability means the required context or inputs did not permit a justified calculation. Converting both cases to zero difference would conceal the actual state of the data.
+
+\paragraph*{Feature Assembly and Guarded Calculation.}
+A year-ordered window supplies prior-year assets and equity. A consecutive-year condition determines whether average balances are usable. Inputs are cast to fixed-precision decimal operands before division, and results are cast to the target ratio type.
+
+The evaluation job compares recalculated ratios with an existing Gold baseline using tolerance \(10^{-8}\) before writing. This guard supports an unchanged-input repeatability experiment. Acceptance of genuinely revised statements requires a separate change-recognition and validation policy.
+
+\paragraph*{Stable-Key Commit.}
+The recalculated frame preserves feature identity and lineage, updates selected derived fields, and records the run and processing time. Its bounded write is matched-only:
+\begin{codeblock}
+MERGE INTO nessie.gold.financial_health_features AS target
+USING recalculated_features AS source
+ON target.feature_id = source.feature_id
+WHEN MATCHED THEN UPDATE SET *
+\end{codeblock}
+General ingestion paths also insert previously unseen identities. The bounded evaluation intentionally updates an existing cohort. A successful run verifies updated-row count, unchanged total feature rows, and a new snapshot.
+
+\subsection{Recovery Mechanisms}
+\begin{itemize}
+\item Retained objects make extraction independent of a fresh download.
+\item Document status and attempts identify retryable work.
+\item Stable record identities support repeated table writes.
+\item Snapshots preserve the last committed analytical state.
+\item Run identifiers and logs connect attempts to recorded changes.
+\end{itemize}
+
+A document commit is smaller than the entire admitted corpus. Earlier documents remain committed if a later extraction fails. However, the current implementation does not divide each document into independently committed page chunks. A large PDF can still exceed its worker's practical memory budget.
+
+\paragraph*{Replay and Backpressure.}
+Backpressure is implemented as bounded admission and concurrency control. One active run per DAG, a shared Spark pool, document-count limits, byte reservations, and per-document commits constrain work in flight. This architecture does not use Kafka retention or a Spark Streaming backpressure switch. Airflow pool slots limit the tasks admitted to the shared resource~\cite{airflow}.
+
+If admitted work arrives at rate \(\lambda\) and processing capacity is \(\mu\), backlog approximately follows
+\begin{equation}
+B(t+T)\approx\max\{0,B(t)+(\lambda-\mu)T\}.
+\end{equation}
+A small batch constrains concurrent work but cannot eliminate persistent backlog when \(\lambda>\mu\). Admission must be reduced, capacity improved, or extraction made cheaper.
+
+The byte ceiling represents successfully processed and reserved raw PDF bytes, not a memory limit or completion-time guarantee. Running reservations use a six-hour freshness interval. Long extractions require a stronger heartbeat/lease design to avoid stale-state ambiguity.
+
+\paragraph*{Post-Failure Recovery Procedure.}
+\begin{itemize}
+\item \textbf{Collection failure:} retry discovery while reusing retained objects and identities.
+\item \textbf{Extraction failure:} inspect document status and worker failure, then retry eligible work.
+\item \textbf{Transformation failure before commit:} retain prior table state and rerun the affected scope.
+\item \textbf{Failure after commit but before status update:} reconcile status and tolerate repeated writes through stable keys.
+\item \textbf{Pod termination:} inspect the exit reason and heap, overhead, and container boundary before increasing concurrency.
+\end{itemize}
+
+The pool governs only tasks configured to use it. Direct external submissions are outside its control. A container memory limit is an enforcement boundary, not an adaptive controller that resizes batches.
+
+\section{Evaluation Methodology}
+
+\subsection{Evaluation Metrics}
+Data interpretation and system execution are assessed separately:
+\begin{itemize}
+\item \textbf{Label coverage:} the fraction of a defined population mapped by tested dictionary and cleaning rules.
+\item \textbf{Feature availability:} non-null indicators relative to sector applicability.
+\item \textbf{Accounting consistency:} passed, failed, and non-evaluable relationships under stated tolerances.
+\item \textbf{Repeatability:} agreement of recalculated indicators on the same input.
+\item \textbf{Identity preservation:} unchanged logical row count after repeated matched writes.
+\item \textbf{Execution time:} whole-DAG duration and separately recorded application duration.
+\item \textbf{Resource observations:} pod placement, configured limits, and sampled memory.
+\end{itemize}
+
+Coverage requires a named denominator. More mapped labels do not prove more accurate financial values. A sector-inapplicable null ratio is also different from a processing error. These distinctions prevent evaluation by a single misleading success percentage.
+
+\subsection{Evaluation Artifacts}
+Retained evidence includes application events, Airflow timestamps, pod/image information, snapshot transitions, and label-audit aggregates. Events identify runtime, input counts, accounting checks, values, and completed commits. Raw evidence supports verification of the reported summaries.
+
+The exploratory-analysis notebook examines company/year coverage, distributions, sector differences, and extreme values. A rendered chart does not validate a new commit, and an exported analysis input does not automatically track the newest catalog state.
+
+\paragraph*{Evaluation Cohorts.}
+Three populations answer different questions. The full Gold fact snapshot describes analytical content. Its 140,318 primary-statement facts support core taxonomy evaluation. A four-company, two-year Silver cohort supports repeatable timing of financial transformation.
+
+A successful run for four companies cannot establish full-corpus extraction accuracy. Passing accounting relationships cannot establish the accuracy of unrelated note labels. Evaluation keeps those scopes explicit.
+
+\paragraph*{Evaluation Results.}
+Reapplying the version-10 exact-alias mechanism maps 6,417 of 140,318 primary-statement facts, or 4.573\%. The version-11 dictionary and cleaner map 80,997, or 57.724\%, on the same population. Across all 357,779 Gold labels, coverage is 1.794\% and 22.639\%, reflecting the large notes and plan population.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{6.6cm}rrr}
+\toprule Fixed label population & Rows & Version 10 & Version 11\\\midrule
+Primary statements & 140,318 & 4.573\% & 57.724\%\\
+All statement categories & 357,779 & 1.794\% & 22.639\%\\
+\bottomrule
+\end{tabular}
+\caption{Offline exact-alias coverage on retained Gold labels, not OCR accuracy.}
+\end{table}
+
+The persisted dataset contains 34,584 mapped facts from earlier normalisation rules. That count is not the version-10 exact-alias numerator because earlier processing used additional rules. The audit estimates dictionary reach; it does not imply that historical facts have all been backfilled with version 11.
+
+All six controlled runs succeed. Each reads 100 eligible facts, selects 90, updates four identities, and preserves 990 total feature rows. Ratios match the baseline, and each successful write changes the snapshot.
+
 \begin{table}[H]
 \centering\small
 \begin{tabular}{lrrrrr}
-\toprule Ticker&Current&Quick&Nợ/Tài sản&ROA&ROE\\\midrule
-FPT&1,4001&1,3472&50,3664\%&14,0280\%&28,2661\%\\
-HPG&1,1006&0,5397&49,1197\%&6,4325\%&12,6206\%\\
-VNM&1,9579&1,5886&35,3189\%&17,3744\%&26,6457\%\\
-ACB&\NA&\NA&90,7862\%&1,6535\%&17,5577\%\\
+\toprule Company & Current & Quick & Liabilities/assets & ROA & ROE\\\midrule
+FPT & 1.4001 & 1.3472 & 50.3664\% & 14.0280\% & 28.2661\%\\
+HPG & 1.1006 & 0.5397 & 49.1197\% & 6.4325\% & 12.6206\%\\
+VNM & 1.9579 & 1.5886 & 35.3189\% & 17.3744\% & 26.6457\%\\
+ACB & N/A & N/A & 90.7862\% & 1.6535\% & 17.5577\%\\
 \bottomrule
 \end{tabular}
-\caption{Tỷ số tính lại trong log Spark, làm tròn để trình bày.}
-\end{table}
-HPG có quick ratio thấp đáng kể so với current ratio vì tồn kho chiếm một phần tài sản ngắn hạn. ACB thuộc ngân hàng nên cấu trúc nợ khác doanh nghiệp sản xuất; không kết luận ACB yếu hơn chỉ vì $L/A$ cao hơn. Đây là ví dụ cách đọc dữ liệu và ranh giới so sánh ngành, không phải khuyến nghị đầu tư.
-
-\section{Commit, idempotency và phục hồi}
-\subsection{Dữ liệu nằm ở đâu trong một lượt write?}
-Một write Iceberg không chờ toàn bộ 10 GiB PDF nằm trong RAM rồi mới upload. Spark tạo data file trong quá trình chạy task; metadata snapshot chỉ được commit sau khi write thành công. Object đã có trên MinIO chưa chắc đã thuộc snapshot hiện hành. Iceberg quản lý tập file đang được tham chiếu, vì vậy số file Parquet nhìn thấy trên console không phải số dòng hiện tại. Cơ chế write/MERGE được mô tả trong tài liệu Iceberg~\cite{iceberg}.
-
-Ở Bronze, driver chọn một PDF, worker trích xuất các trang và MERGE tài liệu đó trước khi chuyển sang PDF tiếp theo. Đây là commit theo tài liệu, chưa phải theo trang hoặc chunk trang có giới hạn cứng. Worker vẫn đọc bytes của PDF vào RAM; model OCR và ảnh render là các thành phần tốn bộ nhớ riêng. PDF lớn vẫn có thể OOM dù batch chỉ có một file.
-
-\subsection{Khóa ổn định và retry}
-Bronze dùng page extraction ID; các tầng sau có row/fact/feature ID để MERGE khi chạy lại. Trạng thái PostgreSQL chỉ được cập nhật sau thao tác Iceberg của tài liệu. Nếu process chết ở khoảng giữa hai bước, dữ liệu có thể đã commit nhưng ledger chưa ghi thành công; retry cần dựa vào khóa ổn định để tránh insert trùng. Không có giao dịch nguyên tử xuyên PostgreSQL và catalog trong thiết kế hiện tại.
-
-Replay Gold giữ feature ID, source URI và data origin, chỉ cập nhật các trường tính lại, run ID và processed time cho bốn dòng. Trước khi ghi, tỷ số được so với baseline trong dung sai $10^{-8}$. Sau ghi, job kiểm tra số dòng vẫn 990, bốn dòng có run ID mới và snapshot thay đổi. Đây là guard dành cho replay; nguồn thay đổi thật cần cơ chế tái tính và kiểm duyệt chất lượng khác.
-
-\section{Backpressure và kiểm soát bộ nhớ}
-\subsection{Cơ chế đã triển khai}
-Luồng hiện tại là batch với admission control, không phải Kafka hoặc Spark Structured Streaming. Vì vậy cấu hình backpressure của Spark Streaming không điều khiển được nó. Pipeline hạn chế công việc được nhận vào các tầng bằng các cơ chế sau:
-\begin{enumerate}
-\item Mỗi DAG có \code{max_active_runs=1}; hai DAG Spark dùng chung pool \code{lakehouse_spark} một slot.
-\item Task submit của DAG gốc đặt \code{waitAppCompletion=true} để giữ slot đến khi Spark kết thúc; không nhả slot ngay sau khi tạo driver.
-\item Manifest dùng advisory transaction lock, trạng thái running và giữ chỗ byte để giảm chọn trùng.
-\item Mặc định chọn tối đa bốn PDF mỗi batch, trong trần tích lũy $10\times1024^3$ byte raw thành công/đặt chỗ.
-\item Mỗi PDF được commit trước tài liệu tiếp theo; gặp file lỗi thì dừng batch và để phần còn lại retry.
-\item Kubernetes giới hạn CPU/RAM pod, Spark giới hạn core, heap và executor overhead.
-\end{enumerate}
-Airflow pool giới hạn số task được nhận tài nguyên, các task còn lại chờ slot~\cite{airflow}. Pool chỉ có hiệu lực với DAG/task gắn pool, không chặn người dùng submit Spark trực tiếp bằng CLI. Các DAG phải có pool được tạo trong metadata Airflow trước khi chạy.
-
-\subsection{Backlog và tính ổn định}
-Nếu tốc độ nguồn đến là $\lambda$ tài liệu/giây và khả năng xử lý là $\mu$, backlog gần đúng sau thời gian $T$ là:
-\begin{equation}
-B(T)\approx\max(0,B(0)+(\lambda-\mu)T).
-\end{equation}
-Giảm số tài liệu đang xử lý có thể giảm RAM nhưng không làm backlog biến mất. Khi $\lambda>\mu$ kéo dài, cần giảm admission, tăng năng lực xử lý hoặc thay đổi cơ chế trích xuất. Ngân sách 10 GiB là raw byte tích lũy, không phải giới hạn RAM, thời lượng một run hay bảo đảm hệ thống xử lý hết 20 GB trong một khoảng cố định.
-
-RAM cần xét gồm heap JVM, Python/native OCR, ảnh render, shuffle/buffer và cache ở VM. Giới hạn một pod không phải trần cho toàn bộ WSL. Model OCR hiện được tạo lazy trong worker khi trang không có đủ native text; code container dùng CPU. Tăng executor có thể nhân bản model và native memory, nên không thể chỉ tăng số pod để chữa OOM.
-
-\subsection{Hạn chế và hướng cải thiện}
-Lease manifest hiện dựa trên mốc sáu giờ, chưa có heartbeat cho mọi trường hợp job kéo dài. Chưa có controller đọc RSS rồi tự điều chỉnh batch, chưa có stress test OCR/backlog dài hạn, và chưa commit theo chunk trang có trần bộ nhớ. Hướng tiếp theo là tải PDF về file cục bộ thay vì giữ cả bytes, tách trang theo chunk, ghi checkpoint chunk, đóng model/worker theo chính sách và đo RSS trước khi tăng concurrency.
-
-\section{Benchmark và đánh giá topology một/hai pod}
-\subsection{Thiết kế thí nghiệm}
-Benchmark chạy ngày 04/12/2026, dùng Spark 3.5.7 và image \code{0.3.1}. Sáu lượt chạy tuần tự, ba lượt mỗi mode, đổi thứ tự mode ở vòng kế tiếp. Không nhân bản dữ liệu, không chạy OCR và không phụ thuộc SSC. Cả hai mode dùng cùng 100 fact Silver hợp lệ về điều kiện, chọn 90 fact rồi cập nhật cùng bốn dòng Gold. Mỗi run đều thực hiện MERGE thật.
-
-\begin{table}[H]
-\centering\small
-\begin{tabular}{L{3.3cm}L{4.8cm}L{5.2cm}}
-\toprule Thuộc tính & Một pod local & Driver + một executor\\\midrule
-Master & \code{local[1]} & Kubernetes client mode\\
-Task slot & Một slot trong tiến trình local & Một executor, một core\\
-Driver & Heap 2 GiB; pod limit 4 GiB/2 CPU & Cùng cấu hình driver\\
-Executor riêng & Không & Heap 1 GiB + overhead 512 MiB; CPU limit 2\\
-Shuffle partitions & 4 & 4\\
-Node thực thi & Một agent k3d & Driver và executor quan sát trên hai agent\\
-\bottomrule
-\end{tabular}
-\caption{Cấu hình benchmark; hai agent vẫn nằm trên một máy vật lý.}
+\caption{Selected 2025 indicators recalculated by Spark, rounded for presentation.}
 \end{table}
 
-Hai pod ở đây không phải hai executor cùng tính. Driver lập kế hoạch và điều phối; một executor chạy task. Chế độ tách tiến trình cần networking, quyền service account và thời gian đăng ký executor. Vai trò driver/executor và yêu cầu client networking được mô tả trong tài liệu Spark Kubernetes~\cite{sparkk8s}. Với một task slot ở cả hai mode, không có cơ sở kỳ vọng gấp đôi tốc độ.
+HPG's quick ratio is substantially below its current ratio because inventory is excluded from the quick numerator. ACB's bank funding model makes its liabilities ratio unsuitable for direct threshold comparison with manufacturers. Sector applicability is therefore part of the feature contract.
 
-\subsection{Chỉ tiêu đo và kết quả}
-Thời gian toàn DAG được lấy từ start/end trong Airflow, bao gồm điều phối, khởi động pod/JVM, đọc, transform, write và xác minh. \code{process_seconds} trong event completed đo ranh giới Python đến sau kiểm tra commit, chưa bao gồm mọi thao tác dừng Spark và task cuối DAG. Hai số này không được dùng thay cho nhau.
+Regression tests cover statement-specific alias boundaries, conflicting aliases, account-code fallback, EPS unit protection, unknown EPS currency, and taxonomy availability in a Spark Python worker. Six tests pass. They complement recorded application runs rather than replacing a full source audit.
+
+\section{Latency and Throughput Discussion}
+Latency is measured from Airflow run start to run completion. It includes scheduling within the run, pod/JVM startup, reads, transformation actions, writes, and verification. Application processing time has a narrower boundary and is recorded separately. Waiting before run start is not included.
 
 \begin{table}[H]
 \centering
 \begin{tabular}{lrrrr}
-\toprule Cấu hình & Lượt 1 & Lượt 2 & Lượt 3 & Trung vị\\\midrule
-Một pod local &43,34 s&40,03 s&41,18 s&41,18 s\\
-Driver + executor &52,89 s&51,45 s&49,98 s&51,45 s\\
+\toprule Configuration & Trial 1 & Trial 2 & Trial 3 & Median\\\midrule
+One local pod & 43.34 s & 40.03 s & 41.18 s & 41.18 s\\
+Driver + one executor & 52.89 s & 51.45 s & 49.98 s & 51.45 s\\
 \bottomrule
 \end{tabular}
-\caption{Thời gian DAG của ba lượt thành công mỗi cấu hình.}
+\caption{Whole-DAG durations of three successful runs per configuration.}
 \end{table}
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=0.17cm,y=1cm]
-\draw[->] (0,0)--(65,0) node[right]{\small giây};
+\draw[->] (0,0)--(65,0) node[right]{\small seconds};
 \foreach \x in {0,10,20,30,40,50,60}{\draw (\x,0)--(\x,-0.08) node[below,font=\small]{\x};}
 \fill[blue!60] (0,0.6) rectangle (41.1823,1.15);
 \fill[orange!70] (0,1.6) rectangle (51.4539,2.15);
-\node[anchor=west,font=\small] at (0,1.35){Một pod local};
-\node[anchor=west,font=\small] at (0,2.35){Driver + một executor};
-\node[anchor=west,font=\small] at (41.5,0.87){41,18};
-\node[anchor=west,font=\small] at (51.8,1.87){51,45};
+\node[anchor=west,font=\small] at (0,1.35){One local pod};
+\node[anchor=west,font=\small] at (0,2.35){Driver + one executor};
+\node[anchor=west,font=\small] at (41.5,0.87){41.18};
+\node[anchor=west,font=\small] at (51.8,1.87){51.45};
 \end{tikzpicture}
-\caption{Trung vị latency toàn DAG, thấp hơn là nhanh hơn.}
+\caption{Median whole-DAG latency; lower values indicate faster completion.}
 \end{figure}
-Speedup của cấu hình hai pod trên workload này là $41,182264/51,453928\approx0,80$. Thời gian tăng khoảng 24,9\%. Diễn giải phù hợp là overhead của triển khai phân tán lấn át lợi ích trên tập nhỏ. Đây chưa phải kết luận rằng Spark phân tán luôn chậm hơn, cũng không phải phép thử tăng số worker trên dữ liệu lớn.
 
-\subsection{Tính đúng đắn và giới hạn phép đo}
-Cả sáu lượt thành công, số Gold trước/sau đều 990, bốn dòng được cập nhật và tỷ số khớp baseline. Snapshot thay đổi sau từng commit. Tính idempotent ở đây nghĩa là không nhân bản identity và giữ cùng giá trị tài chính với cùng đầu vào; metadata thời gian/run/snapshot vẫn thay đổi.
+The two-pod speedup is
+\[
+S=\frac{41.182264}{51.453928}\approx0.80.
+\]
+Separate-executor execution therefore takes approximately 24.9\% longer for this workload. It adds a JVM, registration, task exchange, and communication without increasing the single task slot. Little logical input is available to amortise these costs.
 
-Pod memory được lấy bằng \code{kubectl top} khoảng năm giây/lần. Max tổng quan sát ở ba lượt hai pod là 1.064, 1.323 và 1.475 MiB. Các lượt local có 579 MiB, thiếu mẫu và 1.123 MiB. Metrics có độ trễ và thiếu mẫu nên các số này không phải true peak hoặc bộ nhớ WSL; không đủ để kết luận định lượng hai pod cần gấp bao nhiêu RAM.
+This does not show that distributed Spark is generally slower. More useful partitions and executor capacity can change the balance. Conversely, two pods on one WSL host cannot add physical resources. The experiment establishes the behaviour of the evaluated topology, not a universal scaling law.
 
-Cache không được xóa giữa các lượt, số mẫu chỉ ba mỗi mode và chưa phân tách cold/warm một cách kiểm soát. Mô hình so sánh topology không giữ tổng memory limit bằng nhau; mỗi cấu hình được mô tả đúng như đã chạy. Chưa có p95 đủ mẫu, đo spill/shuffle bytes có hệ thống hoặc stress test. Logical input nhỏ và chi phí scan/commit khiến không thể ngoại suy thời gian OCR 20 GB từ benchmark này. Điều chỉnh partition/cache phải theo đặc điểm workload~\cite{sparktuning}.
+A useful latency decomposition is
+\begin{equation}
+T_{\mathrm{run}}=
+T_{\mathrm{orchestration}}+T_{\mathrm{startup}}+
+T_{\mathrm{read/transform}}+T_{\mathrm{write/commit}}+
+T_{\mathrm{verification}}.
+\end{equation}
+Fixed startup and commit costs matter for a small company cohort. Partition counts, cache, and joins should be tuned against actual work rather than pod count alone~\cite{spark-tuning}.
 
-Image triển khai sau kiểm chứng là \code{0.3.3}, bổ sung module taxonomy tách riêng và tên ứng dụng rõ hơn; không thay công thức của workload đã benchmark. Raw evidence, image ID, run ID, pod/node, event, snapshot và memory sample nằm trong \code{docs/benchmarks/transform_benchmark.json}.
+Memory is sampled approximately every five seconds. Maximum observed sums in the three separate-executor runs are 1,064, 1,323, and 1,475 MiB. Local runs have 579 MiB, no sample, and 1,123 MiB. Metrics delay and missing observations mean these are not true peaks or WSL measurements; no precise memory multiplier is supported.
 
-\section{Demo, EDA và cách vận hành}
-\subsection{Luồng demo trực tiếp}
-Buổi demo nên dành khoảng một phút cho kiến trúc, một phút Trigger và quan sát, sau đó trình bày chỉ số/EDA. Collector và DAG OCR được pause để tránh tạo thêm việc dài. DAG \code{financial_transform_demo} có ba task:
-\begin{center}
-\code{check_runtime} $\rightarrow$ \code{spark_silver_to_gold} $\rightarrow$ \code{show_pod_summary}.
-\end{center}
-Mặc định dùng mode local; cấu hình \code{distributed} tạo driver và một executor. Cần mô tả rõ số pod Spark, không tính Nessie/Airflow thành executor. Cùng đầu vào cho cùng tỷ số là hành vi đúng; log, run ID và snapshot mới chứng minh luồng đã thực thi.
+Only three observations exist per mode. Caches are not cleared, cold/warm behaviour is not controlled, and no tail-percentile claim is made. This 100-fact workload cannot estimate extraction time for a 20 GB PDF corpus. That requires a separate study of pages, methods, object sizes, native memory, and recovery.
 
-\begin{commands}
-k3d cluster start big-data-capstone
-docker compose up -d airflow
-docker compose exec airflow airflow pools set lakehouse_spark 1 "One active Spark application"
-docker compose exec airflow airflow dags unpause financial_transform_demo
-docker compose exec airflow airflow dags trigger financial_transform_demo
-kubectl --context k3d-big-data-capstone -n big-data-capstone get pods -l app=financial-transform-demo -w
-\end{commands}
-Trong Airflow tại \url{http://localhost:8081}, mở Logs của task Spark và tìm \code{TRANSFORM_DEMO}. Bốn nhóm nội dung cần xem là source/selected fact, accounting check, gold values và completed snapshot. Pod được giữ ở trạng thái Succeeded để kiểm tra image, node, resources và exit code; process Spark đã kết thúc.
-
-\subsection{EDA và sản phẩm phân tích}
-Notebook \code{eda/02_structured_gold_financial_health.ipynb} phân tích độ phủ năm/ticker, phân bố tỷ số, khác biệt nhóm ngành và các trường hợp cực trị. Không cộng tỷ số của nhiều công ty như cộng doanh thu, không cộng khoản mục cha/con của fact để lấy tổng tài sản. Các giá trị cực trị cần kiểm tra nguồn, đơn vị và mẫu số trước khi diễn giải.
-
-EDA/Power BI đọc export snapshot, không phải truy vấn live từ Nessie. Replay giữ cùng tỷ số nên chart có thể giữ nguyên; timestamp của CSV cũ không đại diện processed time vừa cập nhật trong bảng. Làm mới export là bước riêng sau khi các bảng commit thành công. EDA được tách khỏi DAG để không giữ slot Spark chỉ vì render chart.
-
-\section{Hạn chế}
+\section{Limitations}
 \begin{itemize}
-\item Crawl phụ thuộc nguồn web bên ngoài; việc website lỗi không được khắc phục bằng cách thay đổi dữ liệu tài chính.
-\item OCR bảng tài chính chưa đạt độ phủ và độ tin cậy mong muốn; dataset cấu trúc là nguồn đầu ra hiện tại và được giữ provenance rõ ràng.
-\item Header kế thừa có thể sai khi chuyển bảng/section; còn nhiều nhãn thuyết minh cần context path.
-\item Taxonomy v11 chưa được backfill toàn bộ dữ liệu lịch sử; audit coverage không chứng minh accounting accuracy.
-\item Ngân hàng/chứng khoán cần nhiều quy tắc ngành hơn; các chỉ số mới đòi hỏi chuẩn hóa đúng đầu vào và schema riêng.
-\item Job vẫn có nguy cơ OOM với một PDF lớn; chưa có điều tiết batch tự động theo RAM hoặc stress benchmark OCR dài hạn.
-\item Pool chỉ bảo vệ công việc đi qua các DAG có cấu hình, lease manifest chưa có heartbeat đầy đủ và không có transaction xuyên hai kho.
-\item Benchmark nhỏ trên một máy không chứng minh khả năng scale-out hoặc thời gian xử lý toàn nguồn.
+\item Source availability is external; retention reduces dependence on a fresh download but cannot guarantee continued discovery.
+\item OCR and layout recovery are sensitive to source quality, merged cells, omitted columns, and statement transitions.
+\item Document-wide period or header fallback can be ambiguous across sections and reporting bases.
+\item Alias coverage remains incomplete, and broader mapping does not independently establish financial accuracy.
+\item Historical backfill and acceptance of revised amounts require policies beyond the unchanged-input evaluation guard.
+\item Banks and securities companies need additional validated sector-specific indicators.
+\item Per-document commits do not impose a hard page-chunk memory bound.
+\item Manifest leases, pool slots, and storage commits are not one distributed transaction or an adaptive RAM controller.
+\item Performance evidence concerns a small cohort on one host, with few repetitions and incomplete memory samples.
 \end{itemize}
 
-\section{Hướng phát triển}
-Ưu tiên tiếp theo là backfill taxonomy theo phiên bản có kiểm soát: so sánh các metric trước/sau, giữ nguồn, kiểm tra xung đột và commit theo batch nhỏ. Với bảng lồng nhau, cần thêm section path để phân biệt các khoản mục con và khoản ngoài bảng. Loan/deposit, cost/income, lợi nhuận trước dự phòng và chỉ số rủi ro tín dụng chỉ nên được đưa vào Gold khi đầu vào đã kiểm tra.
+\section{Future Work}
+The next semantic priority is hierarchical context. A section path would distinguish repeated child labels, subtotals, and off-balance-sheet commitments. Taxonomy changes should be applied through controlled backfills that compare affected facts, preserve lineage, and inspect conflicts before publishing indicators.
 
-Ở vận hành, nên triển khai chunk trang có checkpoint, tải PDF về file thay vì giữ toàn bộ bytes, heartbeat manifest và admission theo tài nguyên. Benchmark tiếp theo cần workload lớn có grain thực tế, các mức executor/partition, cold/warm lặp đủ mẫu, thời gian khởi động riêng, RSS/peak, spill, shuffle và thời gian commit. Mục tiêu là xác định điểm hòa vốn của phân tán, không tối ưu số pod trên một ví dụ nhỏ.
+Bank loan-to-deposit, cost-to-income, and credit-quality measures should follow validation of their required concepts and periods. An issuer-specific fiscal-calendar model is also needed where calendar-year assumptions do not hold.
 
-\section{Kết luận}
-Dự án triển khai được các tầng lakehouse, chuẩn hóa tài chính có lineage và một luồng Silver--Gold chạy thật, có đối soát, MERGE và snapshot để kiểm chứng. Giá trị chính của hệ thống nằm ở việc duy trì đúng grain, kỳ, đơn vị, nguồn và ý nghĩa của từng chỉ tiêu qua các bước transform.
+Page-chunk checkpoints, file-backed PDF access, and manifest heartbeats would reduce large-document retry cost. Admission could use measured working-set memory rather than object count alone, provided JVM, Python, native-model, and rendering memory are observed together.
 
-Taxonomy đã được mở rộng từ nhãn dữ liệu thực tế, đồng thời vẫn giữ các khoản chưa đủ ngữ cảnh ở ngoài nhóm chỉ số cốt lõi. Backpressure được hiện thực bằng giới hạn nhận việc, pool, ngân sách byte và commit theo tài liệu. Sáu lượt benchmark cho thấy một pod phù hợp hơn với demo nhỏ trên máy hiện tại; driver/executor tách riêng hữu ích để kiểm chứng topology, nhưng lợi ích tăng tốc cần được đo trên workload lớn hơn.
+A broader benchmark should vary real cohort size, partitions, executors, and physical capacity. It should record controlled cold/warm runs, startup, transformation, commit, shuffle/spill, peak memory, and recovery. The objective is to identify when distribution becomes beneficial and where resources become binding.
+
+\section{Conclusion}
+The project implements a financial lakehouse that separates retained document observations, normalised facts, and analytical company-period indicators. Its main engineering work reconstructs missing context, preserves grain and lineage, normalises representations, and applies explicit rules before aggregation. Stable-key writes, document commits, and recorded snapshots make repeated processing inspectable.
+
+Evaluated outputs provide a broad company-period dataset, while controlled runs show repeatable ratio calculation and unchanged identity under successive commits. Taxonomy expansion improves exact-label reach, but remains distinct from independent accuracy and historical backfill. The topology comparison also shows a measurable distribution cost when useful parallel work is small. These findings connect transformation semantics to operational behaviour rather than treating execution success as the only quality measure.
 
 \clearpage
 \begin{thebibliography}{9}
-\bibitem{sparkk8s} Apache Spark 3.5.7, Running Spark on Kubernetes.\\
+\bibitem{spark-rdd}
+Apache Spark 3.5.7, RDD Programming Guide.\\
+\url{https://spark.apache.org/docs/3.5.7/rdd-programming-guide.html}
+\bibitem{spark-sql}
+Apache Spark 3.5.7, Spark SQL Getting Started.\\
+\url{https://spark.apache.org/docs/3.5.7/sql-getting-started.html}
+\bibitem{spark-k8s}
+Apache Spark 3.5.7, Running Spark on Kubernetes.\\
 \url{https://spark.apache.org/docs/3.5.7/running-on-kubernetes.html}
-\bibitem{sparktuning} Apache Spark 3.5.7, SQL Performance Tuning.\\
+\bibitem{spark-tuning}
+Apache Spark 3.5.7, SQL Performance Tuning.\\
 \url{https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html}
-\bibitem{iceberg} Apache Iceberg, Spark Writes and MERGE INTO.\\
+\bibitem{iceberg-reliability}
+Apache Iceberg, Reliability and Commit Model.\\
+\url{https://iceberg.apache.org/docs/1.11.0/reliability/}
+\bibitem{iceberg-writes}
+Apache Iceberg, Spark Writes and MERGE INTO.\\
 \url{https://iceberg.apache.org/docs/latest/spark-writes/}
-\bibitem{airflow} Apache Airflow 2.10.5, Pools.\\
+\bibitem{airflow}
+Apache Airflow 2.10.5, Pools and Task Admission.\\
 \url{https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/pools.html}
-\bibitem{local} Mã nguồn và bằng chứng của dự án: taxonomy v11; audit 41 workbook và export Gold; sáu lượt Airflow benchmark ngày 04/12/2026; \code{docs/benchmarks/taxonomy_coverage.json} và \code{docs/benchmarks/transform_benchmark.json}. Các số đo và giới hạn trong báo cáo dựa trên các artifact này.
+\bibitem{implementation}
+Project implementation and retained evaluation evidence: financial transformation and taxonomy modules, validation summaries, and six recorded trials dated 4 December 2026. Performance evidence is retained in \code{docs/benchmarks/transform_benchmark.json}; label-coverage aggregates are retained in \code{docs/benchmarks/taxonomy_coverage.json}.
 \end{thebibliography}
 \end{document}
