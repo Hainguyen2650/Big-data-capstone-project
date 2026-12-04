@@ -15,16 +15,14 @@
   ],
   "facts": {
     "rows": 357779,
-    "blank_amounts": 0,
-    "mapped_core_rows": 34584,
     "by_statement": {
-      "notes": 214725,
       "balance_sheet": 69358,
-      "cash_flow": 43993,
       "income_statement": 26967,
-      "plan": 2736
+      "cash_flow": 43993,
+      "plan": 2736,
+      "notes": 214725
     },
-    "tickers": 100
+    "mapped_core_rows": 34584
   },
   "ratio_non_null": {
     "current_ratio": 798,

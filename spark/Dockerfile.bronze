@@ -24,8 +24,6 @@ ENV PATH=/opt/java/openjdk/bin:$PATH
 
 COPY bronze_extract.py /opt/spark/work-dir/bronze_extract.py
 COPY transform_lakehouse.py /opt/spark/work-dir/transform_lakehouse.py
-COPY export_eda_snapshot.py /opt/spark/work-dir/export_eda_snapshot.py
-COPY download_eda_snapshot.py /opt/spark/work-dir/download_eda_snapshot.py
 COPY financial_semantics.py /opt/spark/work-dir/financial_semantics.py
 COPY financial_account_taxonomy.csv /opt/spark/work-dir/financial_account_taxonomy.csv
 

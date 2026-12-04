@@ -10,7 +10,6 @@ Chạy lượt ETL thành công, tải snapshot và chạy `python eda/structure
 | `gold_validations.csv` | Validations | phép kiểm tra / kỳ / nguồn |
 | `dim_company.csv` | Company | ticker, tên, ngành |
 | `gold_facts.csv.gz` | Facts | fact khoản mục / năm / statement |
-| `gold_coverage_by_year.csv` | Coverage | năm |
 
 CSV health và validations có thể mở trực tiếp. Fact export lớn được tải từ MinIO bằng `spark/download_structured_results.py`; không có sẵn trong clone Git. Không mở file Parquet lẻ trong warehouse để ghép thủ công: Iceberg có snapshot và delete files cần được Spark/catalog giải nghĩa.
 

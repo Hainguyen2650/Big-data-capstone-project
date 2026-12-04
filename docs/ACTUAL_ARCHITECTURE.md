@@ -9,7 +9,7 @@ Repo giữ collector SSC, Spark PDF/OCR, transform tài chính và EDA. Các cô
 - Airflow collector ghi metadata vào PostgreSQL và PDF vào bucket `big-data-capstone-disclosures`.
 - DAG `financial_lakehouse_pipeline` chạy Spark trên cluster `k3d-big-data-capstone` để xử lý PDF qua Bronze, Silver và Gold.
 - Nessie quản lý catalog và snapshot; Parquet và metadata Iceberg nằm tại `big-data-capstone-lakehouse/warehouse/`.
-- EDA và Power BI đọc các export của bảng Gold hiện có. Chất lượng OCR được phân tích riêng với độ phủ tài chính.
+- EDA và Power BI đọc các export của bảng Gold hiện có. Các bảng chất lượng OCR vẫn tồn tại riêng với dữ liệu tài chính; bộ chart hiện tại tập trung vào Gold tài chính.
 
 ## Grain và truy nguồn
 
