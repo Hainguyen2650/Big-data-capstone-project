@@ -17,7 +17,7 @@ flowchart LR
     Gold --> BI[CSV / Power BI]
 ```
 
-Một warehouse chung: `s3://big-data-capstone-lakehouse/warehouse/`. PDF gốc nằm ở bucket `big-data-capstone-disclosures`. Mọi fact có URI nguồn, vị trí ô, ticker, kỳ, đơn vị và phiên bản taxonomy. Xem [kiến trúc triển khai thực tế](docs/ACTUAL_ARCHITECTURE.md) để biết chi tiết nguồn, chế độ nạp và giới hạn vận hành.
+Một warehouse chung: `s3://big-data-capstone-lakehouse/warehouse/`. PDF gốc nằm ở bucket `big-data-capstone-disclosures`. Mọi fact có URI nguồn, vị trí ô, ticker, kỳ, đơn vị và phiên bản taxonomy. Các bước biến đổi, điều kiện sử dụng số liệu và giới hạn vận hành được trình bày dưới đây.
 
 ## Các tầng và grain
 
@@ -26,40 +26,43 @@ Một warehouse chung: `s3://big-data-capstone-lakehouse/warehouse/`. PDF gốc 
 | `bronze.pdf_pages` | Trang PDF | Text/native/OCR, blocks, bảng, tọa độ, metadata |
 | `silver.pdf_pages`, `text_blocks`, `table_rows` | Trang/block/hàng | Chuẩn hóa và cờ chất lượng OCR |
 | `silver.financial_statement_facts` | Ô số nguồn | Tên gốc, giá trị, đơn vị, kỳ, nguồn và trạng thái mapping |
-| `gold.financial_metrics` | Fact được chọn theo ticker/scope/năm/statement/metric | Giá trị tiền chuẩn hóa, vị trí nguồn, ngành và liên kết tài liệu |
-| `gold.financial_health_features` | Công ty/năm/scope/tiền tệ | Đầu vào tài chính, tỷ số, tăng trưởng, độ phủ, trạng thái đối soát |
+| `gold.financial_metrics` | Ô số có ý nghĩa tài chính và trạng thái đối soát | Giá trị tiền chuẩn hóa, vị trí nguồn, ngành và liên kết tài liệu |
+| `gold.financial_health_features` | Công ty/scope/tiền tệ/khoảng thời gian chính xác | Đầu vào tài chính, tỷ số, tăng trưởng, độ phủ, trạng thái đối soát |
 | `gold.financial_validations` | Phép kiểm tra cho kỳ báo cáo | Actual, expected, difference, tolerance, trạng thái |
 | `gold.document_quality`, `extraction_profile_by_period` | Tài liệu / nhóm kỳ công bố | Chất lượng PDF, được theo dõi riêng với chất lượng tài chính |
 
 ## Transform: trọng tâm của dự án
 
-Ba phần mã nguồn chịu trách nhiệm chính: [transform_lakehouse.py](spark/transform_lakehouse.py) làm sạch cấu trúc trang/block/hàng; [financial_semantics.py](spark/financial_semantics.py) suy luận ngữ cảnh, tạo fact và chỉ số; [financial_taxonomy.py](spark/financial_taxonomy.py) cung cấp từ điển độc lập với Spark/OCR. [silver_to_gold.py](spark/silver_to_gold.py) thực hiện replay có giới hạn cho demo và benchmark.
+### 1. Bronze → Silver: từ kết quả trích xuất thành các fact có ngữ cảnh
 
-### 1. Bronze → Silver: làm sạch và khôi phục ngữ cảnh
+**Bronze nhận gì?** Mỗi dòng là một trang PDF: text native hoặc OCR, danh sách block, các hàng bảng, tọa độ và metadata tài liệu. Bronze giữ quan sát ban đầu; số `500` tại đây chưa đủ nghĩa để dùng tính tỷ số.
 
-| Bước | Đầu vào và phép biến đổi | Quy tắc / đầu ra |
+| Thứ tự | Phép biến đổi | Rules và kết quả |
 |---|---|---|
-| Làm sạch metadata | Trim/collapse whitespace, chuẩn hóa ticker và thời gian | Ticker không đúng định dạng hoặc ngày bất hợp lý thành null; giữ cờ chất lượng |
-| Chuẩn hóa trang | Text native/OCR, số block, số bảng, confidence | Confidence ngoài `[0,1]` thành null; phân biệt empty/short/text_present |
-| Chuẩn hóa block | Explode block, chuẩn hóa text, tách tọa độ | Bbox phải nằm trong kích thước trang; block_id dựa trên trang và sequence |
-| Chuẩn hóa bảng | Explode bảng/hàng và làm sạch từng ô | row_id ổn định theo trang/bảng/hàng; giữ row_index và ô gốc |
-| Khôi phục header | Window theo `source_uri`, sắp trang; truyền loại báo cáo và header giữa các trang | Chỉ kế thừa trong tài liệu/ngữ cảnh phù hợp; lấy vị trí cột từ header, không giả định mọi PDF có cùng layout |
-| Tách ô số | Nhãn + mã tài khoản + cột kỳ → một fact mỗi ô | Giữ raw_value, column_header, vị trí trang/hàng/cột và lý do cần review |
+| 1 | Làm sạch text và metadata | Loại ký tự điều khiển, trim khoảng trắng; ticker viết hoa; ngày công bố và confidence bất hợp lệ có cờ chất lượng. Không sửa số tiền bằng thao tác làm sạch text. |
+| 2 | Tách cấu trúc lồng nhau | Explode trang → block/bảng/hàng. Giữ thứ tự hàng/cột, vị trí nguồn và tọa độ; không mất liên kết với PDF. |
+| 3 | Xác định loại báo cáo | Phân biệt bảng cân đối, kết quả kinh doanh, lưu chuyển tiền, thuyết minh và kế hoạch. Một nhãn giống “doanh thu” trong kế hoạch không trở thành doanh thu thực tế. |
+| 4 | Khôi phục ngữ cảnh bảng nhiều trang | Sắp trang và hàng theo thứ tự; kế thừa header từ phía trước trong **cùng PDF, cùng đoạn báo cáo, cùng số cột**. Đổi loại báo cáo thì ngừng kế thừa. Thiếu cột/không khớp layout thì review, không tự dịch vị trí số. Header 3 cột cũng được nhận diện. |
+| 5 | Tách từng ô số | Unpivot các cột kỳ thành một dòng cho mỗi ô. Cột thuyết minh/mã số không được coi là giá trị tiền. Giữ nhãn, raw value và header nguồn. |
+| 6 | Gắn khái niệm tài chính | Chuẩn hóa nhãn để đối chiếu taxonomy trong đúng loại báo cáo. Nhãn nguồn vẫn được giữ. Không dùng mã biểu mẫu làm phỏng đoán khi chưa biết đúng mẫu doanh nghiệp/ngân hàng. |
+| 7 | Chuẩn hóa giá trị và đơn vị | Chuyển số sang Decimal; ngoặc là số âm; phân biệt dấu phân cách. `Triệu VND` nhân `10^6`, `Tỷ VND` nhân `10^9`, kể cả ngoại tệ có scale. EPS giữ đơn vị tiền/cổ phiếu. Ưu tiên khai báo đơn vị, không lấy một chữ USD trong đoạn thuyết minh làm tiền tệ báo cáo. |
+| 8 | Chuẩn hóa kỳ và phạm vi | Số dư là tại một ngày; doanh thu/lợi nhuận/CFO là trong một khoảng. Phân biệt năm, quý, lũy kế, kỳ so sánh; năm tài chính không tự biến thành quý IV. Đầu năm là cuối năm trước khi có căn cứ. Hợp nhất và riêng lẻ được tách riêng. |
+| 9 | Phân loại mức sẵn sàng | Đủ concept, số, đơn vị, kỳ, scope và layout → candidate. Thiếu hoặc mâu thuẫn → `needs_review` kèm lý do. Hàng tiêu đề/phi tài khoản được loại khỏi tính toán nhưng quan sát nguồn vẫn còn. |
 
-Header thường chỉ xuất hiện ở trang đầu của một bảng. Pipeline giữ timeline loại báo cáo, header theo tài liệu/loại bảng và metadata kỳ/đơn vị để dùng cho các trang nối tiếp. Đây là suy luận có provenance; OCR sai cấu trúc hoặc không đủ ngữ cảnh vẫn có thể tạo fact cần review.
+**Silver trả gì?** Các bảng cấu trúc `pdf_pages`, `text_blocks`, `table_rows` và bảng `financial_statement_facts`. Một fact là **một ô nguồn**, chưa phải một dòng công ty/năm. Hai ô “năm nay/năm trước” của cùng hàng thành hai fact riêng.
 
-### 2. Chuẩn hóa số, đơn vị và kỳ
+### 2. Các ranh giới cần giữ khi chuẩn hóa
 
-- Giữ ô trống là null, giữ số 0 thật là 0. Xử lý dấu âm/ngoặc và dấu phân cách theo parser; không tự điền số để làm phép đối soát pass.
-- Số tiền dùng Decimal và multiplier: triệu VND × `10^6`, tỷ VND × `10^9`. EPS và tỷ lệ cần loại đơn vị riêng, không nhân như tổng tài sản.
-- Phân biệt closing/opening balance với current period/year-to-date. Không cộng số dư đầu/cuối kỳ, không cộng kỳ lũy kế với quý riêng lẻ.
-- Tách hợp nhất và riêng lẻ, VND và ngoại tệ. Ngày 31/12 của export năm là quy ước; doanh nghiệp có niên độ khác cần lịch tài chính riêng.
+- Ô trống hoặc không đọc được → null; số 0 được báo cáo → 0. Dấu gạch được hiểu là 0 theo rule có cờ suy luận. Ô chứa nhiều dòng số, phần trăm hay ký hiệu chưa hỗ trợ không bị cắt/chắp thành số tiền.
+- Đơn vị được kế thừa theo đoạn báo cáo; fallback toàn tài liệu chỉ dùng khi có một khai báo đơn vị nhất quán. Xung đột đơn vị/scope không được giải quyết bằng cách chọn giá trị thuận tiện.
+- Không cộng đầu kỳ và cuối kỳ; không cộng quý với lũy kế; không gộp hai tiền tệ; không cộng tài khoản tổng với các tài khoản con để tính lại tổng lần nữa.
+- Không bịa số để làm đối soát pass. Bổ sung alias hoặc feature là bổ sung **quy tắc diễn giải/tính toán**, không phải tạo thêm sự kiện tài chính.
 
 ### 3. Taxonomy v11: nhận diện khoản mục
 
-[financial_account_taxonomy.csv](spark/financial_account_taxonomy.csv) hiện có **191 canonical metric**, 218 dòng quy tắc và 392 alias khai báo. Cùng metric có thể có nhiều dòng alias. Mã chuẩn được mở rộng từ nhãn quan sát trong hai thư mục Excel; không tạo thêm số liệu tài chính.
+[financial_account_taxonomy.csv](spark/financial_account_taxonomy.csv) hiện có **191 canonical metric**, 218 dòng quy tắc và 392 alias khai báo. Cùng metric có thể có nhiều dòng alias. Mã chuẩn được mở rộng từ các nhãn tài chính quan sát được; không tạo thêm số liệu tài chính.
 
-Quy trình: chuẩn hóa Unicode/khoảng trắng → bỏ tiền tố `CĐKT.`, `KQKD.`, `LCTT.` và chú thích trong ngoặc ở bản nhãn cleaned → exact match alias **trong đúng statement_type** → fallback mã biểu mẫu khi có. Nhãn gốc luôn được giữ. Không bỏ tiền tố thuyết minh/kế hoạch để biến chúng thành số liệu báo cáo chính.
+Quy trình: chuẩn hóa Unicode/khoảng trắng → bỏ tiền tố `CĐKT.`, `KQKD.`, `LCTT.` và chú thích trong ngoặc ở bản nhãn cleaned → exact match alias **trong đúng statement_type** → lưu mapping hoặc lý do chưa map. Luồng fact không bật fallback mã số cho các biểu mẫu chưa xác định. Nhãn gốc luôn được giữ. Không bỏ tiền tố thuyết minh/kế hoạch để biến chúng thành số liệu báo cáo chính.
 
 | Nhóm | Ví dụ nhãn nguồn | Mã chuẩn và ý nghĩa |
 |---|---|---|
@@ -91,36 +94,81 @@ python spark/audit_taxonomy.py --facts eda/data/gold_facts.csv.gz
 
 Audit lấy baseline CSV từ commit `ada4998`, đọc workbook bằng openpyxl và chỉ ghi kết quả kiểm tra; không nạp dữ liệu hay sửa bảng Iceberg.
 
-### 4. Silver → Gold: chọn fact và kiểm soát trùng nguồn
+### 4. Silver → Gold: từ ô nguồn thành bộ số liệu so sánh được
 
-Grain cần giữ: `ticker + scope + fiscal_year + currency + statement + metric + period_role`. Silver giữ các ô nguồn; Gold chọn fact theo mức ưu tiên nguồn. Trong replay, Spark dùng `row_number` theo source_priority giảm dần, sau đó vị trí hàng/cột và URI để lựa chọn xác định. Không dùng SUM để cộng các bản sao cùng một chỉ tiêu.
+Hai cách khởi chạy (sau Bronze và chạy lại từ Silver) dùng **chung một bộ rules**. Gold không cần tồn tại sẵn làm baseline để được phép tính, và một thay đổi số liệu hợp lệ được tính lại thay vì bị từ chối vì khác Gold cũ.
 
-Chỉ fact có normalized_value và trạng thái phù hợp được làm đầu vào. Balance lấy closing balance; flow lấy annual/year-to-date của kỳ năm. Window `lag` cung cấp năm liền trước để tính ROA/ROE. `max(when(metric=...))` dùng để pivot các fact đã chọn, không có nghĩa lấy con số lớn nhất của nhiều nguồn tài chính như một chính sách nghiệp vụ.
-
-Demo có guard tỷ số phải khớp Gold baseline trong dung sai `1e-8` trước khi MERGE. Nó phục vụ replay kiểm chứng; nếu đầu vào tài chính thay đổi thật, cần luồng tái tính và phê duyệt chất lượng riêng thay vì dùng guard baseline này như cơ chế nạp tổng quát.
-
-### 5. Đối soát kế toán và feature engineering
-
-Các phép đối soát có trong dataset: tài sản = nợ + vốn; tài sản = tổng nguồn vốn; tài sản ngắn hạn + dài hạn = tổng tài sản. Dung sai `max(1 VND, 0,01% expected)`; thiếu đầu vào là not_evaluable. Replay hiện chạy phép tài sản = nợ + vốn cho 4 công ty. Pass một đẳng thức không xác minh được toàn bộ báo cáo.
-
-| Nhóm | Chỉ số / công thức | Điều kiện |
+| Thứ tự | Phép biến đổi | Điều kiện nghiệp vụ |
 |---|---|---|
-| Thanh khoản | Current = CA/CL; Quick = (CA−Inventory)/CL; Cash = CashEquivalent/CL | Không áp công thức doanh nghiệp thông thường cho ngân hàng |
-| Nợ | Liabilities/Assets; Liabilities/Equity | Đây là **tổng nợ phải trả**, không chỉ nợ vay chịu lãi |
-| Sinh lời | GrossProfit/Revenue; OperatingProfit/Revenue; PAT/Revenue | Cùng kỳ, cùng scope và tiền tệ |
-| Hiệu quả vốn | ROA = PAT/AvgAssets; ROE = PAT/AvgEquity | Cần hai năm liên tiếp, bình quân đầu/cuối năm |
-| Dòng tiền | CFO/PAT; CFO/CL | Thiếu/0 ở mẫu số → null; không biến null thành 0 |
-| Tăng trưởng | `(current−previous)/abs(previous)` | Cần năm liền trước; YoY đang có trong Gold, replay không tính lại nhóm này |
+| 1 | Filter đầu vào | Có ticker, scope, tiền tệ, khoảng thời gian và normalized value; trạng thái phù hợp; không nhận ô nhiều dòng đang mơ hồ. Notes, plan và kỳ so sánh không được đưa vào như báo cáo chính hiện tại. |
+| 2 | Chọn phiên bản báo cáo | Chọn **một tài liệu cho mỗi loại báo cáo và khoảng thời gian** theo source priority, sau đó ngày công bố. Không lấy từng ô tốt nhất từ những phiên bản khác nhau để ghép thành một báo cáo chưa từng tồn tại. |
+| 3 | Khử trùng và phát hiện xung đột | Các lần xuất hiện giống nhau của cùng khoản mục chỉ đóng góp một giá trị. Các nguồn cùng mức ưu tiên nhưng khác giá trị bị gắn xung đột; không dùng MAX/SUM để che mâu thuẫn. Thứ tự vị trí/URI chỉ giúp lựa chọn lặp lại được. |
+| 4 | Ghép ba báo cáo | Bảng cân đối ghép với income/CFO theo cùng công ty, scope, tiền tệ và ngày kết thúc. Income và CFO phải có **cùng ngày bắt đầu lẫn kết thúc**. Ba PDF ở ba lượt chạy khác nhau vẫn ghép được vì run-id không phải khóa nghiệp vụ. |
+| 5 | Pivot đầu vào | Đổi các dòng metric đã chọn thành cột assets, liabilities, equity, revenue, PAT, CFO… MAX có điều kiện chỉ dùng để pivot sau bước chọn nguồn, không phải chọn số lớn nhất. |
+| 6 | Đối soát và cổng chất lượng | So A=L+E; A=CA+NCA; A=tổng nguồn vốn; gross profit=revenue−abs(COGS), khi đủ đầu vào và áp dụng được. Số dư tổng tài sản/nợ/tồn kho âm bất hợp lý, đối soát thất bại hoặc xung đột → giữ bản ghi với trạng thái chặn, không công bố các tỷ số như hợp lệ. |
+| 7 | Ghép lịch sử đúng kỳ | Số dư đầu khoảng lấy tại ngày ngay trước ngày bắt đầu; YoY flow so với cùng khoảng dịch 12 tháng; tăng trưởng tài sản so số dư tại cùng ngày năm trước, không phụ thuộc có đủ flow năm trước hay không. Không lấy dòng trước bất kỳ chỉ vì đứng liền trong thứ tự năm. Thiếu lịch sử → null. |
+| 8 | Tính feature theo ngành | Tỷ số Decimal có điều kiện mẫu số; ngân hàng dùng bộ áp dụng riêng. CFO/PAT chỉ diễn giải khi PAT>0. Lợi nhuận âm, CFO âm, vốn không dương có cờ cảnh báo riêng. Tỷ số quý/lũy kế không tự nhân để thành tỷ số năm. |
+| 9 | Ghi và tính lại phụ thuộc | MERGE theo khóa công ty/scope/tiền tệ/ngày đầu/ngày cuối, không chứa run-id. Cập nhật cả tỷ số, YoY, quality và nguồn đầu vào. Sửa số dư năm trước kéo theo tính lại năm sau; dữ liệu không còn đủ căn cứ sẽ bị đánh dấu không còn đầu vào hiện hành. |
 
-CA = tài sản ngắn hạn; CL = nợ ngắn hạn; PAT = lợi nhuận sau thuế; CFO = dòng tiền kinh doanh. Ngân hàng hiện áp dụng 5 tỷ số: nợ/tài sản, nợ/vốn, ROA, ROE, CFO/PAT. `feature_coverage` đếm số chỉ số có giá trị, cần đọc cùng số chỉ số áp dụng theo ngành.
+**Gold trả gì?** `financial_metrics` cung cấp fact và trạng thái đối soát; `financial_validations` giải thích từng phép kiểm; `financial_health_features` cung cấp bộ đầu vào và các chỉ số ở grain công ty/khoảng thời gian. Đây là ba góc nhìn khác nhau, không cộng số dòng của chúng thành số báo cáo.
 
-### 6. Ghi Iceberg, phục hồi và đầu ra
+### 5. Rules đối soát, null và feature
 
-Spark ghi data file Parquet lên object storage trong quá trình write, rồi commit metadata/snapshot khi thao tác Iceberg thành công. File đã upload chưa đồng nghĩa đã xuất hiện trong snapshot hiện hành. `MERGE` theo khóa ổn định giúp chạy lại không nhân bản; lịch sử snapshot vẫn có thể tăng.
+Dung sai đối soát là `max(1 đơn vị tiền cơ sở, 0,01% |expected|)`. `passed` là đủ đầu vào và khớp trong dung sai; `failed` là đủ đầu vào nhưng lệch; `not_evaluable` là thiếu đầu vào; `not_applicable` là phép kiểm không phù hợp ngành. Một phép pass không chứng minh toàn bộ báo cáo đúng.
 
-Bronze commit **từng PDF** trước khi chuyển sang PDF tiếp theo. Nó không commit từng trang và không chờ hết 10 GiB mới ghi. Tuy vậy một PDF lớn vẫn có thể tốn RAM vì worker đọc bytes của PDF, render trang và giữ model OCR. Iceberg và PostgreSQL ledger là hai hệ thống commit khác nhau; khóa định danh/MERGE hỗ trợ retry, không phải giao dịch nguyên tử xuyên cả hai hệ thống.
+| Nhóm | Công thức | Điều kiện |
+|---|---|---|
+| Thanh khoản | CA/CL; (CA−Inventory)/CL; Cash/CL | CL>0; không áp bộ doanh nghiệp thông thường cho ngân hàng |
+| Nợ | Liabilities/Assets; Liabilities/Equity | Mẫu số dương; tổng liabilities khác nợ vay chịu lãi |
+| Sinh lời | GrossProfit/Revenue; OperatingProfit/Revenue; PAT/Revenue | Revenue>0; cùng khoảng thời gian |
+| Hiệu quả vốn | PAT/AvgAssets; PAT/AvgEquity | Có số dư tại đầu và cuối đúng khoảng; đầu vào lịch sử đối soát được |
+| Dòng tiền | CFO/PAT; CFO/CL | PAT hoặc CL phải dương; CFO âm được giữ nguyên và có cảnh báo |
+| Tăng trưởng | `(current−previous)/abs(previous)` | Cùng khoảng dịch 12 tháng; previous khác 0; tính lại khi nguồn thay đổi |
 
-Replay cập nhật 4 feature theo feature_id, giữ source_uri/data_origin, kiểm tra tổng dòng trước/sau và snapshot mới. EDA/Power BI đọc export riêng; không nằm trong DAG và không live-refresh chỉ vì task chuyển xanh.
+`Cash` lấy trực tiếp tổng tiền và tương đương tiền; chỉ cộng hai thành phần khi **cả hai đều có giá trị rõ ràng**. Không có một thành phần không đồng nghĩa thành phần đó bằng 0. `feature_coverage` đếm **tỷ số thực sự khác null**, không đếm số bộ đầu vào. `applicable_feature_count` là 12 với doanh nghiệp thông thường, 5 với ngân hàng; ngành chưa rõ chỉ mở bộ hạn chế và giữ lý do.
+
+### 6. Ví dụ xuyên suốt từ Bronze đến Gold
+
+**Ví dụ minh họa rules, không phải số liệu thật của công ty trong Gold.** Báo cáo hợp nhất năm 2025 của công ty X ghi đơn vị triệu VND. Một trang có header, trang sau chỉ còn các hàng số.
+
+| Khoản mục | Ô số ban đầu | Silver sau chuẩn hóa |
+|---|---:|---|
+| Tổng tài sản | 1.000 | `total_assets = 1.000.000.000 VND`, tại 31/12/2025 |
+| Nợ phải trả / vốn chủ | 600 / 400 | Hai fact riêng, cùng ngày/scope/tiền tệ |
+| CA / NCA / CL | 500 / 500 / 250 | Ba fact; header kế thừa có kiểm tra đoạn và số cột |
+| Tồn kho / tiền và tương đương | 150 / 100 | Hai khoản mục riêng, không cộng vào tổng tài sản lần nữa |
+| Doanh thu / COGS / lãi gộp | 1.200 / 900 / 300 | Các flow cùng 01/01–31/12/2025 |
+| Lãi hoạt động / PAT / CFO | 180 / 120 / 90 | Ba flow, CFO từ báo cáo lưu chuyển tiền |
+
+Giả sử tổng nguồn vốn là 1.000, tài sản và vốn tại 31/12/2024 lần lượt 800 và 300, nợ 500; các đầu vào đều nhất quán. Spark chọn nguồn, loại bản sao, kiểm tra `1.000=600+400`, `1.000=500+500`, `1.000=tổng nguồn vốn`, `300=1.200−900` rồi tính:
+
+- Current = `500/250 = 2`; Quick = `(500−150)/250 = 1,4`; Cash = `100/250 = 0,4`.
+- Liabilities/Assets = `60%`; Liabilities/Equity = `1,5`; Gross/Operating/Net margin = `25% / 15% / 10%`.
+- ROA = `120 / ((1.000+800)/2) ≈ 13,33%`; ROE = `120 / ((400+300)/2) ≈ 34,29%`.
+- CFO/PAT = `0,75`; CFO/CL = `0,36`. Nếu thiếu tồn kho, quick ratio thành null và coverage giảm, không tự điền 0.
+
+Kết quả là một dòng feature của X cho đúng kỳ năm 2025, đi kèm đầu vào, nguồn fact và trạng thái chất lượng. Nếu PAT và CFO đều âm, không dùng thương dương của hai số âm để kết luận chuyển đổi lợi nhuận thành tiền tốt.
+
+### 7. Ghi Iceberg, phục hồi và EDA
+
+Spark upload data file Parquet rồi commit metadata/snapshot khi thao tác Iceberg thành công. File đã upload chưa đồng nghĩa đã xuất hiện trong snapshot hiện hành. Bronze commit **từng PDF**; Silver và Gold commit theo thao tác bảng. Các bảng và PostgreSQL ledger không phải một giao dịch nguyên tử chung. Retry dùng khóa ổn định, và EDA chỉ nên công bố sau khi toàn lượt transform thành công.
+
+EDA/Power BI là bước độc lập, **không nằm trong DAG hoặc phép tính Spark**. Chúng đọc export của Gold; chart không tự cập nhật khi task chuyển xanh. Công cụ download hiện lấy bản export đã lưu trong `warehouse/eda`, không truy vấn mới catalog; phải làm mới export và ghi nhận snapshot trước khi gọi đó là kết quả của lượt chạy mới.
+
+### 8. Những câu hỏi trọng tâm khi bảo vệ
+
+| Câu hỏi | Ý chính cần trả lời |
+|---|---|
+| Từ Bronze sang Silver đã làm gì ngoài OCR? | Tách cấu trúc lồng nhau; làm sạch; nối header; gắn concept, đơn vị, kỳ, scope; unpivot thành fact và phân loại chất lượng. OCR chỉ tạo quan sát ban đầu. |
+| Vì sao không tính chỉ số ngay từ Bronze? | Số thiếu đơn vị/kỳ/scope chưa so sánh được; bảng nhiều trang và bản sao có thể làm sai phép ghép hoặc cộng. |
+| Một header chỉ có ở trang đầu thì sao? | Dùng header trước đó trong cùng đoạn báo cáo và layout; chuyển statement hoặc số cột khác thì dừng suy luận. |
+| Vì sao Silver và Gold có số dòng khác nhau? | Silver là ô nguồn; Gold feature là công ty/khoảng thời gian sau chọn nguồn, pivot, đối soát và tính chỉ số. |
+| Ghép ba báo cáo bằng khóa nào? | Cùng ticker/scope/currency; balance tại cuối kỳ, income/CFO có cả ngày bắt đầu và kết thúc khớp nhau. |
+| Thiếu số hoặc đối soát sai thì sao? | Giữ null và lý do; check thiếu đầu vào khác failed; tỷ số không được xem hợp lệ khi qua cổng chất lượng thất bại. |
+| Vì sao chạy lại không tăng dòng? | Khóa nghiệp vụ ổn định, MERGE cập nhật. Run-id chỉ để truy vết; snapshot mới vẫn ghi nhận lượt xử lý. |
+| Gold phục vụ sức khỏe tài chính thế nào? | Kết hợp thanh khoản, nợ, sinh lời, hiệu quả vốn, dòng tiền và xu hướng; đọc cùng ngành, kỳ và quality, chưa biến thành xếp hạng tín dụng đã kiểm định. |
+
+**Trạng thái cập nhật 06/12/2026:** bộ transform mới nằm trong mã nguồn, image đích `0.4.0`; Docker đang tắt nên chưa build/deploy hoặc backfill Silver/Gold bằng rules mới. Các số đếm dataset, biểu đồ và số đo bên dưới vẫn là snapshot/lượt chạy đã ghi nhận trước đó. Không chạy thêm test hoặc benchmark trong đợt chỉnh sửa này.
 
 ## Backpressure và quản lý tài nguyên
 
@@ -198,16 +246,16 @@ Airflow: http://localhost:8081. Collector `collect_financial_disclosures` và `f
 Khi đã có image nền local, dùng Docker trực tiếp:
 
 ```sh
-docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.3 spark
-k3d image import big-data-capstone/spark-bronze:0.3.3 --cluster big-data-capstone
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.4.0 spark
+k3d image import big-data-capstone/spark-bronze:0.4.0 --cluster big-data-capstone
 ```
 
-Compose hiện dùng `SPARK_IMAGE=big-data-capstone/spark-bronze:0.3.3`. Dockerfile Spark thống nhất hai chế độ: bỏ build-arg để build đầy đủ từ stage dependencies, hoặc truyền image nền để cập nhật code nhanh. `spark/requirements.txt` giữ thư viện Python, `spark/pom.xml` giữ thư viện Java; Airflow và EDA có requirements riêng để tránh xung đột. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig theo [kiến trúc runtime](docs/ACTUAL_ARCHITECTURE.md). Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
+Compose đặt image đích `SPARK_IMAGE=big-data-capstone/spark-bronze:0.4.0`; cần build/import trước khi trigger. Dockerfile Spark thống nhất hai chế độ: bỏ build-arg để build đầy đủ từ stage dependencies, hoặc truyền image nền để cập nhật code nhanh. `spark/requirements.txt` giữ thư viện Python, `spark/pom.xml` giữ thư viện Java; Airflow và EDA có requirements riêng để tránh xung đột. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig phù hợp namespace và endpoint đang chạy. Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
 
 ### EDA và Power BI
 
 ```powershell
-docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.3.3 /workspace/spark/download_structured_results.py
+docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.4.0 /workspace/spark/download_structured_results.py
 pip install -r eda/requirements.txt
 jupyter notebook eda/02_structured_gold_financial_health.ipynb
 ```
@@ -220,7 +268,7 @@ CSV đầu ra trong `eda/data/`; [hướng dẫn Power BI](docs/POWER_BI_GUIDE.m
 - `spark/`: extract, chuẩn hóa, nạp Iceberg, cấu hình image và lệnh vận hành.
 - `k8s/`: Nessie, RBAC, cấu hình cluster và pod runtime.
 - `eda/`: phân tích PDF và tài chính, export cho Power BI.
-- `docs/`: kiến trúc thực tế, hướng dẫn demo và Power BI.
+- `docs/`: báo cáo kỹ thuật, hướng dẫn demo và Power BI.
 
 Workbook, PDF tải về, môi trường Python, credentials và file tạm không phải mã nguồn. Trước khi chuyển máy, sao lưu bucket/volume runtime và cung cấp các workbook ngoài Git; clone repo không tự tạo lại dữ liệu đã lưu trên máy cũ.
 

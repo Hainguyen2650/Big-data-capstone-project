@@ -23,7 +23,7 @@ ENV PATH=/opt/java/openjdk/bin:$PATH
 
 FROM ${SPARK_BASE_IMAGE} AS runtime
 USER root
-COPY bronze_extract.py transform_lakehouse.py financial_semantics.py financial_taxonomy.py financial_account_taxonomy.csv silver_to_gold.py /opt/spark/work-dir/
+COPY bronze_extract.py transform_lakehouse.py financial_semantics.py financial_context.py financial_gold.py financial_taxonomy.py financial_account_taxonomy.csv silver_to_gold.py /opt/spark/work-dir/
 RUN chown -R spark:spark /opt/spark/work-dir
 ENV HOME=/tmp/spark-home
 RUN mkdir -p /tmp/spark-home/.paddleocr && chown -R spark:spark /tmp/spark-home

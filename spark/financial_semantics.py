@@ -2,10 +2,7 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import unquote
-from datetime import date
-from decimal import Decimal, InvalidOperation
-from pathlib import Path
+from decimal import Decimal
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
@@ -18,6 +15,8 @@ from financial_taxonomy import (
     TAXONOMY_VERSION, _normalize, _clean_account_label, _canonical_metric, _canonical_label,
     _RULES, _STATEMENTS_BY_ALIAS, _CODE_METRICS, _CANONICAL_LABEL_BY_METRIC,
 )
+from financial_context import _reporting_scope, _period_role, _fact_period_role, _unit_info, _parse_amount, _period_info
+
 AMOUNT_TYPE = DecimalType(38, 4)
 VALUE_KEYS = [
     "total_assets", "current_assets", "noncurrent_assets", "total_liabilities_and_equity",
@@ -76,8 +75,14 @@ def _is_non_account_row(label: str | None) -> bool:
 
 def _statement_type(value: str | None) -> str:
     text = _normalize(value)
+    if any(token in text for token in ("ban thuyet minh bao cao", "notes to the financial")):
+        return "notes"
+    if any(token in text for token in ("ke hoach kinh doanh", "business plan", "chi tieu ke hoach")):
+        return "plan"
     if "luu chuyen tien te" in text or "cash flow" in text:
         return "cash_flow"
+    if any(token in text for token in ("bang can doi ke toan", "balance sheet", "statement of financial position")):
+        return "balance_sheet"
     if ("ket qua hoat dong kinh doanh" in text or "income statement" in text
             or ("doanh thu thuan" in text and "gia von hang ban" in text)
             or any(token in text for token in (
@@ -95,30 +100,16 @@ def _statement_type(value: str | None) -> str:
     return "unknown"
 
 
-def _reporting_scope(value: str | None) -> str:
-    """Separate consolidated and parent-only reports before cross-document joins."""
-    decoded = unquote(value or "")
-    path_text = _normalize(decoded.rsplit("/", 1)[-1])
-    text = _normalize(decoded)
-    if any(token in path_text for token in ("rieng", "separate", "parent company", "company only")) \
-            or re.search(r"\bme\b", path_text):
-        return "separate"
-    if any(token in path_text for token in ("hop nhat", "consolidated", "consolidate", "group financial", "bctc hn")):
-        return "consolidated"
-    has_separate = any(token in text for token in ("bao cao rieng", "rieng", "cong ty me", "parent company", "separate", "standalone"))
-    has_consolidated = any(token in text for token in ("hop nhat", "consolidated", "consolidate", "group financial"))
-    if has_separate and not has_consolidated:
-        return "separate"
-    if has_consolidated and not has_separate:
-        return "consolidated"
-    return "unknown"
 
 
 def _is_header(cells: list[str] | None) -> bool:
     text = _normalize(" ".join(str(cell or "") for cell in (cells or [])))
-    return len(cells or []) >= 4 and (
+    dated_columns = sum(bool(re.fullmatch(r"(?:(?:\d{1,2}[./-]){2})?20\d{2}", str(cell or "").strip())) for cell in (cells or []))
+    return len(cells or []) >= 3 and (
+        (dated_columns >= 2 and any(t in text for t in ("chi tieu", "items", "description")))
+        or
         ("ma so" in text and ("thuyet minh" in text or "so cuoi" in text))
-        or any(token in text for token in ("ky nay", "ky truoc", "current period", "previous period"))
+        or any(token in text for token in ("ky nay", "ky truoc", "current period", "previous period", "cuoi nam", "dau nam", "closing balance", "opening balance"))
     )
 
 
@@ -130,6 +121,8 @@ def _statement_type_from_account(current: str | None, label: str | None) -> str 
     Only switch statement type when the current type has no exact taxonomy
     match and the label maps to exactly one other statement category.
     """
+    if current in {"notes", "plan", "balance_sheet", "income_statement", "cash_flow"}:
+        return current
     normalized, cleaned = _clean_account_label(label)
     if not cleaned:
         return current
@@ -155,17 +148,15 @@ def _table_column_map(cells: list[str] | None, statement: str | None,
         if any(token in label for token in ("chi tieu", "item", "description", "account name", "account title"))), -1)
     code_idx = next((i for i, label in enumerate(labels)
         if "ma so" in label or label == "code" or "account code" in label), -1)
-    value_indices = [i for i, label in enumerate(cells) if _period_role(statement, str(label or "")) != "unknown"]
+    value_indices = [i for i, label in enumerate(cells) if _period_role(statement, str(label or "")) != "unknown"
+        or re.fullmatch(r"(?:(?:\d{1,2}[./-]){2})?20\d{2}", str(label or "").strip())]
     has_header = label_idx >= 0 or code_idx >= 0 or bool(value_indices)
     if not cells:
-        return 1, 2, list(range(3, len(data_cells or []))), False
+        return 0, -1, list(range(1, len(data_cells or []))), False
     if label_idx < 0 and code_idx > 0:
         label_idx = code_idx - 1
     if label_idx < 0:
         label_idx = 0
-    if not value_indices:
-        start = max(label_idx, code_idx) + 1
-        value_indices = list(range(start, len(cells))) if start < len(cells) else []
     # OCR table extraction can leave an empty first cell or omit a blank
     # "Thuyết minh" column. If the inherited label index points at an empty
     # slot, recover the first non-empty textual cell (normally the account
@@ -184,7 +175,7 @@ def _table_column_map(cells: list[str] | None, statement: str | None,
             label_idx = text_indices[0]
         if row_code_idx >= 0:
             code_idx = row_code_idx
-    return label_idx, code_idx, value_indices, has_header
+    return label_idx, code_idx, value_indices, has_header and len(cells) == len(data_cells) and bool(value_indices)
 
 
 
@@ -194,7 +185,9 @@ def _account_semantics(statement: str | None, label: str | None,
     """Resolve statement type, metric, canonical label and mapping provenance once."""
     resolved_statement = _statement_type_from_account(statement, label) or "unknown"
     metric_from_label = _canonical_metric(resolved_statement, label)
-    metric = metric_from_label or _canonical_metric(resolved_statement, label, code)
+    # Numeric account codes differ across bank/direct/indirect templates.
+    # A missing label is reviewed rather than guessed from an unverified form.
+    metric = metric_from_label
     mapping_status = ("unmapped_label" if metric is None else
                       "mapped_by_label" if metric_from_label is not None else "mapped_by_account_code")
     return (resolved_statement, metric, _CANONICAL_LABEL_BY_METRIC.get(metric) if metric else None,
@@ -203,174 +196,12 @@ def _account_semantics(statement: str | None, label: str | None,
 
 
 
-def _period_role(statement: str | None, header: str | None) -> str:
-    text = _normalize(header)
-    if not text:
-        return "unknown"
-    if "luy ke" in text or "year to date" in text:
-        return "year_to_date"
-    if any(token in text for token in ("nam nay", "current year", "this year")):
-        return "current_period" if statement != "balance_sheet" else "closing_balance"
-    if any(token in text for token in ("nam truoc", "previous year", "prior year", "last year")):
-        return "comparative_period" if statement != "balance_sheet" else "opening_balance"
-    if any(token in text for token in ("so cuoi", "ky nay", "current period", "closing balance")):
-        return "closing_balance" if statement == "balance_sheet" else "current_period"
-    if any(token in text for token in ("so dau nam", "opening balance")):
-        return "opening_balance" if statement == "balance_sheet" else "comparative_period"
-    if any(token in text for token in ("so dau ky", "ky truoc", "cung ky nam truoc", "previous period")):
-        return "opening_balance" if statement == "balance_sheet" else "comparative_period"
-    return "unknown"
 
 
-def _unit_info(text: str | None) -> tuple[str, str, Decimal | None, bool]:
-    normalized = _normalize(text)
-    if "usd" in normalized or "do la my" in normalized:
-        return "USD", "unit", Decimal("1"), True
-    if "eur" in normalized or "euro" in normalized:
-        return "EUR", "unit", Decimal("1"), True
-    if "thousand vnd" in normalized or "thousand dong" in normalized or "nghin dong" in normalized or "ngan dong" in normalized:
-        return "VND", "thousand_vnd", Decimal("1000"), True
-    if "million vnd" in normalized or "million dong" in normalized or "trieu dong" in normalized:
-        return "VND", "million_vnd", Decimal("1000000"), True
-    if "billion vnd" in normalized or "billion dong" in normalized or "ty dong" in normalized:
-        return "VND", "billion_vnd", Decimal("1000000000"), True
-    if "vnd" in normalized or re.search(r"\bdong\b", normalized):
-        return "VND", "vnd", Decimal("1"), True
-    return None, "unknown", None, False
 
 
-def _parse_amount(raw: str | None) -> Decimal | None:
-    if raw is None:
-        return None
-    value = raw.strip().replace("\u00a0", " ")
-    if not value:
-        return None
-    if "\n" in value or "\r" in value:
-        # OCR sometimes merges the account row and the following numeric row
-        # into one cell. Keep the first parseable amount and tag the inference.
-        for line in value.splitlines():
-            if line.strip():
-                amount = _parse_amount(line.strip())
-                if amount is not None:
-                    return amount
-        return None
-    # In financial statements a dash conventionally denotes nil. This is tagged
-    # as inferred_zero_dash in parse_status so it is never confused with OCR 0.
-    if value in {"-", "—", "–"}:
-        return Decimal("0")
-    negative = value.startswith("(") and value.endswith(")")
-    value = value.strip("() ").replace(" ", "")
-    value = re.sub(r"[^0-9,.-]", "", value)
-    if not value or not re.search(r"\d", value):
-        return None
-    if value.startswith("-"):
-        negative = not negative
-        value = value[1:]
-    if "," in value and "." in value:
-        last = max(value.rfind(","), value.rfind("."))
-        suffix = len(value) - last - 1
-        if suffix in (1, 2):
-            decimal_mark = value[last]
-            thousands_mark = "." if decimal_mark == "," else ","
-            value = value.replace(thousands_mark, "").replace(decimal_mark, ".")
-        elif suffix == 3:
-            value = value.replace(",", "").replace(".", "")
-        else:
-            return None
-    elif "," in value or "." in value:
-        mark = "," if "," in value else "."
-        chunks = value.split(mark)
-        if len(chunks) > 2:
-            if all(len(chunk) == 3 for chunk in chunks[1:]):
-                value = "".join(chunks)
-            else:
-                return None
-        elif len(chunks) == 2:
-            if len(chunks[1]) == 3:
-                value = "".join(chunks)
-            elif len(chunks[1]) in (1, 2):
-                value = chunks[0] + "." + chunks[1]
-            else:
-                return None
-    try:
-        number = Decimal(value)
-        if not number.is_finite():
-            return None
-        return -number if negative else number
-    except InvalidOperation:
-        return None
 
 
-def _period_info(text: str | None, role: str | None, statement: str | None) -> tuple[date | None, date | None, int | None, int | None, str]:
-    normalized = _normalize(text)
-    raw_text = text or ""
-    as_of = None
-    match = re.search(r"tai ngay (\d{1,2}) thang (\d{1,2}) nam (\d{4})", normalized)
-    if match:
-        try:
-            as_of = date(int(match.group(3)), int(match.group(2)), int(match.group(1)))
-        except ValueError:
-            pass
-    if as_of is None:
-        match = re.search(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b", raw_text)
-        if match:
-            try:
-                as_of = date(int(match.group(3)), int(match.group(2)), int(match.group(1)))
-            except ValueError:
-                pass
-    if as_of is None:
-        english_months = {"jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3,
-            "march": 3, "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6,
-            "jul": 7, "july": 7, "aug": 8, "august": 8, "sep": 9, "sept": 9,
-            "september": 9, "oct": 10, "october": 10, "nov": 11, "november": 11,
-            "dec": 12, "december": 12}
-        match = re.search(r"\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(20\d{2})\b", raw_text, re.I)
-        if match:
-            try:
-                as_of = date(int(match.group(3)), english_months[match.group(2).lower()], int(match.group(1)))
-            except ValueError:
-                pass
-    if statement == "balance_sheet" and as_of:
-        if role == "opening_balance":
-            return date(as_of.year, 1, 1), date(as_of.year, 1, 1), as_of.year, None, "recognized_opening_balance"
-        if role == "closing_balance":
-            return None, as_of, as_of.year, None, "recognized_as_of_date"
-        return None, as_of, as_of.year, None, "date_found_role_unclear"
-    if statement != "balance_sheet" and as_of:
-        year = as_of.year - (1 if role == "comparative_period" else 0)
-        end = date(year, as_of.month, as_of.day)
-        if role == "year_to_date":
-            return date(year, 1, 1), end, year, (as_of.month - 1) // 3 + 1, "recognized_year_to_date"
-        start_month = 3 * ((as_of.month - 1) // 3) + 1
-        start = date(year, start_month, 1)
-        return start, end, year, (as_of.month - 1) // 3 + 1, "recognized_quarter_from_date"
-
-    quarter = re.search(r"\bquy ([1-4]) (?:nam )?(20\d{2})\b", normalized)
-    if not quarter:
-        quarter = re.search(r"\bquy ([1-4])/(20\d{2})\b", normalized)
-    if not quarter:
-        quarter = re.search(r"\b(?:quarter|q)\s*([1-4])\s*(?:of\s*)?(20\d{2})\b", normalized)
-    if quarter:
-        q, year = int(quarter.group(1)), int(quarter.group(2))
-        if role == "comparative_period":
-            year -= 1
-        start_month = 3 * (q - 1) + 1
-        start = date(year, start_month, 1)
-        end_month = start_month + 2
-        end = date(year, end_month, (date(year + (end_month == 12), end_month % 12 + 1, 1) - date(year, end_month, 1)).days)
-        if role == "year_to_date":
-            return date(year, 1, 1), end, year, q, "recognized_year_to_date"
-        return start, end, year, q, "recognized_quarter"
-
-    half = re.search(r"\b(6|9) thang dau nam (20\d{2})\b", normalized)
-    if half:
-        months, year = int(half.group(1)), int(half.group(2))
-        if role == "comparative_period":
-            year -= 1
-        month = months
-        end = date(year, month, (date(year + (month == 12), month % 12 + 1, 1) - date(year, month, 1)).days)
-        return date(year, 1, 1), end, year, (month - 1) // 3 + 1, "recognized_half_year"
-    return None, None, None, None, "missing_reporting_period"
 
 
 def _upsert(spark: SparkSession, frame: DataFrame, table: str, key: str,
@@ -452,12 +283,26 @@ def ensure_financial_tables(spark: SparkSession) -> None:
         feature_coverage INT NOT NULL, reliability_status STRING NOT NULL, review_reasons STRING,
         data_origin STRING NOT NULL, processed_at TIMESTAMP NOT NULL
     ) USING iceberg PARTITIONED BY (years(reporting_period_end))""")
-    # Existing local Iceberg catalogs need the additive column before MERGE.
-    try:
-        spark.sql("ALTER TABLE nessie.gold.financial_health_features ADD COLUMNS (reporting_scope STRING)")
-    except Exception as exc:
-        if "already exists" not in str(exc).lower() and "duplicate" not in str(exc).lower():
-            raise
+    contracts = {
+        "nessie.silver.financial_statement_facts": {
+            "reporting_scope": "STRING", "source_priority": "INT", "sector": "STRING",
+            "company_name": "STRING", "data_origin": "STRING", "report_bundle_id": "STRING",
+            "available_at": "TIMESTAMP", "report_version": "STRING"},
+        "nessie.gold.financial_metrics": {"reporting_scope": "STRING", "data_origin": "STRING"},
+        "nessie.gold.financial_health_features": {
+            "reporting_scope": "STRING", "reporting_period_start": "DATE", "fiscal_year": "INT",
+            "sector": "STRING", "company_name": "STRING", "applicable_feature_count": "INT",
+            "accounting_status": "STRING", "financial_warning_flags": "STRING",
+            "input_fact_ids": "ARRAY<STRING>", "transform_rule_version": "STRING",
+            **{m: "DECIMAL(38,4)" for m in ("total_assets", "total_liabilities", "equity",
+                "net_revenue", "profit_after_tax", "operating_cash_flow")},
+            **{m: "DECIMAL(24,8)" for m in ("revenue_yoy", "profit_yoy", "assets_yoy")}},
+    }
+    for table, columns in contracts.items():
+        existing = set(spark.table(table).columns)
+        missing = [f"{name} {kind}" for name, kind in columns.items() if name not in existing]
+        if missing:
+            spark.sql(f"ALTER TABLE {table} ADD COLUMNS ({', '.join(missing)})")
 
 
 
@@ -473,8 +318,10 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
     )
     if not run_pages.take(1):
         return 0, 0, 0
+    latest_page = Window.partitionBy("source_uri", "page_number").orderBy(F.col("processed_at").desc(), "page_extract_id")
     page_info = (
         spark.table("nessie.silver.pdf_pages").join(run_pages.select("source_uri").distinct(), "source_uri")
+        .withColumn("_latest", F.row_number().over(latest_page)).where("_latest=1").drop("_latest")
         .withColumn("page_context", F.concat_ws(" ", "title", "normalized_text"))
     )
     statement_udf = F.udf(_statement_type, StringType())
@@ -498,46 +345,68 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("nearby_statement_type", F.last(
             F.when(F.col("statement_type") != "unknown", F.col("statement_type")), ignorenulls=True)
             .over(statement_window)))
+    previous_statement = F.lag("nearby_statement_type").over(Window.partitionBy("source_uri").orderBy("page_number"))
+    statement_timeline = (statement_timeline
+        .withColumn("_new_section", F.when(~F.col("nearby_statement_type").eqNullSafe(previous_statement), 1).otherwise(0))
+        .withColumn("section_id", F.sum("_new_section").over(statement_window)))
     doc_info = page_info.groupBy("source_uri").agg(
-        F.first("source", ignorenulls=True).alias("source"),
-        F.first("disclosure_id", ignorenulls=True).alias("disclosure_id"),
-        F.first("document_id", ignorenulls=True).alias("document_id"),
-        F.first("ticker", ignorenulls=True).alias("balance_ticker"),
-        F.first("published_at", ignorenulls=True).alias("published_at"),
-        F.first(F.when(F.col("page_period.period_end").isNotNull(), F.col("page_period.period_end")), True).alias("doc_period_end"),
-        F.first(F.when(F.col("page_period.period_start").isNotNull(), F.col("page_period.period_start")), True).alias("doc_period_start"),
-        F.first(F.when(F.col("page_period.fiscal_year").isNotNull(), F.col("page_period.fiscal_year").cast("int")), True).alias("doc_fiscal_year"),
-        F.first(F.when(F.col("page_period.fiscal_quarter").isNotNull(), F.col("page_period.fiscal_quarter").cast("int")), True).alias("doc_fiscal_quarter"),
-        F.first(F.when(F.col("page_unit.recognized"), F.col("page_unit.currency")), True).alias("doc_currency"),
-        F.first(F.when(F.col("page_unit.recognized"), F.col("page_unit.unit")), True).alias("doc_unit"),
-        F.first(F.when(F.col("page_unit.recognized"), F.col("page_unit.multiplier")), True).alias("doc_unit_multiplier"),
-        F.max(F.when(F.col("page_unit.recognized"), 1).otherwise(0)).alias("doc_unit_known"),
-        F.concat_ws(" ", F.collect_list("page_context")).alias("document_context"),
+        F.min("source").alias("source"),
+        F.min("disclosure_id").alias("disclosure_id"),
+        F.min("document_id").alias("document_id"),
+        F.min("ticker").alias("balance_ticker"),
+        F.max("published_at").alias("published_at"),
+        F.min_by(F.col("page_period.period_end"), F.when(F.col("page_period.period_end").isNotNull(), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_period_end"),
+        F.min_by(F.col("page_period.period_start"), F.when(F.col("page_period.period_start").isNotNull(), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_period_start"),
+        F.min_by(F.col("page_period.fiscal_year").cast("int"), F.when(F.col("page_period.fiscal_year").isNotNull(), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_fiscal_year"),
+        F.min_by(F.col("page_period.fiscal_quarter").cast("int"), F.when(F.col("page_period.fiscal_quarter").isNotNull(), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_fiscal_quarter"),
+        F.min_by(F.col("page_unit.currency"), F.when(F.col("page_unit.recognized"), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_currency"),
+        F.min_by(F.col("page_unit.unit"), F.when(F.col("page_unit.recognized"), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_unit"),
+        F.min_by(F.col("page_unit.multiplier"), F.when(F.col("page_unit.recognized"), F.col("page_number")).otherwise(F.lit(2147483647))).alias("doc_unit_multiplier"),
+        F.countDistinct(F.when(F.col("page_unit.recognized"),
+            F.struct("page_unit.currency", "page_unit.multiplier"))).alias("doc_unit_count"),
+        F.min_by("page_context", "page_number").alias("document_context"),
     )
     scope_udf = F.udf(_reporting_scope, StringType())
     doc_info = (doc_info
+        .withColumn("doc_unit_known", F.when(F.col("doc_unit_count") == 1, 1).otherwise(0))
+        .withColumn("doc_currency", F.when(F.col("doc_unit_known") == 1, F.col("doc_currency")))
+        .withColumn("doc_unit", F.when(F.col("doc_unit_known") == 1, F.col("doc_unit")))
+        .withColumn("doc_unit_multiplier", F.when(F.col("doc_unit_known") == 1, F.col("doc_unit_multiplier")))
         .withColumn("_uri_scope", scope_udf("source_uri"))
         .withColumn("_context_scope", scope_udf("document_context"))
-        .withColumn("reporting_scope", F.when(F.col("_uri_scope") != "unknown", F.col("_uri_scope"))
+        .withColumn("reporting_scope", F.when(
+                    (F.col("_uri_scope") != "unknown") & (F.col("_context_scope") != "unknown")
+                    & (F.col("_uri_scope") != F.col("_context_scope")), "conflicting_scope")
+                    .when(F.col("_uri_scope") != "unknown", F.col("_uri_scope"))
                     .otherwise(F.col("_context_scope")))
         .drop("_uri_scope", "_context_scope"))
+    section_unit_window = (Window.partitionBy("source_uri", "section_id").orderBy("page_number")
+        .rowsBetween(Window.unboundedPreceding, Window.currentRow))
+    statement_timeline = (statement_timeline.join(page_info.select("source_uri", "page_number", "page_unit"),
+        ["source_uri", "page_number"])
+        .withColumn("section_unit", F.last(F.when(F.col("page_unit.recognized"), F.col("page_unit")),
+            ignorenulls=True).over(section_unit_window)))
     rows = (
         spark.table("nessie.silver.table_rows").join(
             run_pages.select("page_extract_id", "processing_run_id"), "page_extract_id")
-        .join(spark.table("nessie.silver.pdf_pages").select(
+        .join(page_info.select(
             "page_extract_id", "title", "normalized_text", "source"),
             "page_extract_id", "inner")
         .withColumn("page_context", F.concat_ws(" ", "title", "normalized_text"))
         .withColumn("statement_type", statement_udf("page_context"))
         .join(doc_info.select("source_uri", "doc_period_start", "doc_period_end",
                               "doc_fiscal_year", "doc_fiscal_quarter", "doc_currency", "doc_unit",
-                              "doc_unit_multiplier", "doc_unit_known", "reporting_scope"), "source_uri", "left")
-        .join(statement_timeline.select("source_uri", "page_number", "nearby_statement_type"),
+                              "doc_unit_multiplier", "doc_unit_known", "reporting_scope", "document_context"), "source_uri", "left")
+        .join(statement_timeline.select("source_uri", "page_number", "nearby_statement_type", "section_id", "section_unit"),
               ["source_uri", "page_number"], "left")
         .withColumn("statement_type", F.when(F.col("statement_type") == "unknown",
                     F.coalesce(F.col("nearby_statement_type"), F.lit("unknown")))
                     .otherwise(F.col("statement_type")))
         .drop("nearby_statement_type")
+        .withColumn("doc_currency", F.coalesce(F.col("section_unit.currency"), F.col("doc_currency")))
+        .withColumn("doc_unit", F.coalesce(F.col("section_unit.unit"), F.col("doc_unit")))
+        .withColumn("doc_unit_multiplier", F.coalesce(F.col("section_unit.multiplier"), F.col("doc_unit_multiplier")))
+        .withColumn("doc_unit_known", F.when(F.col("section_unit.recognized"), 1).otherwise(F.col("doc_unit_known")))
     )
     # On continuation pages OCR often omits the statement title. Use the page's
     # extracted table labels as additional context before applying templates.
@@ -561,30 +430,12 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
     )
     rows = rows.join(header_rows, ["page_extract_id", "table_index"], "left")
     rows = rows.withColumn("table_width", F.size("cells"))
-    header_type_udf = F.udf(lambda h: _statement_type(" ".join(str(v or "") for v in (h or []))), StringType())
-    rows = rows.withColumn("header_statement_type", header_type_udf("header_cells"))
-    document_headers = (rows
-        .where(F.col("header_cells").isNotNull())
-        .withColumn("template_statement_type", F.when(F.col("header_statement_type") != "unknown", F.col("header_statement_type"))
-                    .otherwise(F.col("statement_type")))
-        .groupBy("source_uri", "template_statement_type", "table_index")
-        .agg(F.min_by("header_cells", "page_number").alias("template_header")))
-    # Do not require equal row width: OCR routinely drops blank note columns on
-    # continuation pages. Prefer matching statement/table, then statement-wide
-    # fallback; document boundaries prevent header leakage across PDFs.
-    statement_headers = (document_headers.groupBy("source_uri", "template_statement_type")
-        .agg(F.first("template_header", ignorenulls=True).alias("statement_header_template")))
-    row_alias, table_alias, fallback_alias = rows.alias("r"), document_headers.alias("t"), statement_headers.alias("f")
-    rows = (row_alias.join(table_alias,
-            (F.col("r.source_uri") == F.col("t.source_uri"))
-            & (F.col("r.statement_type") == F.col("t.template_statement_type"))
-            & (F.col("r.table_index") == F.col("t.table_index")), "left")
-        .join(fallback_alias,
-            (F.col("r.source_uri") == F.col("f.source_uri"))
-            & (F.col("r.statement_type") == F.col("f.template_statement_type")), "left")
-        .select("r.*", F.coalesce(F.col("r.header_cells"), F.col("t.template_header"),
-                                   F.col("f.statement_header_template")).alias("resolved_header_cells"))
-        .drop("header_cells").withColumnRenamed("resolved_header_cells", "header_cells"))
+    # Forward-only header propagation within one contiguous statement section
+    # and identical column count. A missing notes column is not guessed away.
+    header_window = (Window.partitionBy("source_uri", "section_id", "statement_type", "table_width")
+        .orderBy("page_number", "table_index", "row_index")
+        .rowsBetween(Window.unboundedPreceding, Window.currentRow))
+    rows = rows.withColumn("header_cells", F.last("header_cells", ignorenulls=True).over(header_window))
     column_map_udf = F.udf(_table_column_map, StructType([
         StructField("label_index", IntegerType()), StructField("code_index", IntegerType()),
         StructField("value_indices", ArrayType(IntegerType())),
@@ -596,7 +447,7 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
                     "ticker", "published_at", "page_number", "table_index", "row_index", "cells",
                     "header_cells", "column_map", "statement_type", "page_context", "doc_period_start",
                     "doc_period_end", "doc_fiscal_year", "doc_fiscal_quarter", "doc_currency",
-                    "doc_unit", "doc_unit_multiplier", "doc_unit_known",
+                    "doc_unit", "doc_unit_multiplier", "doc_unit_known", "reporting_scope", "document_context",
                     F.posexplode_outer("cells").alias("value_column_index", "raw_value"))
         .where(F.array_contains(F.col("column_map.value_indices"), F.col("value_column_index")) & F.col("raw_value").isNotNull()
                & (F.length(F.trim("raw_value")) > 0))
@@ -607,7 +458,7 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("column_header", F.element_at("header_cells", F.col("value_column_index") + 1))
         .withColumn("normalized_label", normalize_udf("account_label"))
     )
-    role_udf = F.udf(_period_role, StringType())
+    role_udf = F.udf(_fact_period_role, StringType())
     account_semantics_udf = F.udf(_account_semantics, StructType([
         StructField("statement_type", StringType()), StructField("canonical_metric", StringType()),
         StructField("canonical_label", StringType()), StructField("mapping_status", StringType()),
@@ -630,30 +481,25 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("canonical_label", F.col("account_semantics.canonical_label"))
         .withColumn("mapping_status", F.col("account_semantics.mapping_status"))
         .drop("account_semantics")
-        .withColumn("period_role", role_udf("statement_type", "column_header"))
+        .withColumn("period_role", role_udf("statement_type", "column_header", "doc_fiscal_year"))
         .withColumn("_non_account_row", non_account_udf("account_label"))
         .withColumn("parsed_value", amount_udf("raw_value"))
         .withColumn("unit_info", unit_udf("page_context"))
-        .withColumn("period_info", period_value_udf("page_context", "period_role", "statement_type"))
+        .withColumn("period_info", period_value_udf(F.concat_ws(" ", F.lit("__column__"), "column_header",
+                    F.lit("__context__"), "document_context", "page_context"), "period_role", "statement_type"))
         .withColumn("currency", F.coalesce(F.col("unit_info.currency"), F.col("doc_currency")))
-        .withColumn("unit", F.coalesce(F.col("unit_info.unit"), F.col("doc_unit")))
-        .withColumn("unit_multiplier", F.coalesce(F.col("unit_info.multiplier"), F.col("doc_unit_multiplier")))
+        .withColumn("unit", F.when(F.col("unit_info.recognized"), F.col("unit_info.unit"))
+                    .otherwise(F.col("doc_unit")))
+        .withColumn("unit_multiplier", F.when(F.col("unit_info.unit") != "conflicting_units",
+                    F.coalesce(F.col("unit_info.multiplier"), F.col("doc_unit_multiplier"))))
         .transform(_normalize_fact_amounts)
         .withColumn("fiscal_year", F.coalesce(F.col("period_info.fiscal_year").cast("int"), F.col("doc_fiscal_year")))
         .withColumn("fiscal_quarter", F.coalesce(F.col("period_info.fiscal_quarter").cast("int"), F.col("doc_fiscal_quarter")))
-        .withColumn("opening_balance_date", F.to_date(F.concat(F.col("fiscal_year").cast("string"), F.lit("-01-01"))))
-        .withColumn("period_start", F.when(
-            (F.col("statement_type") == "balance_sheet") & (F.col("period_role") == "opening_balance"),
-            F.col("opening_balance_date"))
-            .otherwise(F.coalesce(F.col("period_info.period_start"), F.col("doc_period_start"))))
-        .withColumn("reporting_period_end", F.when(
-            (F.col("statement_type") == "balance_sheet") & (F.col("period_role") == "opening_balance"),
-            F.coalesce(F.col("doc_period_end"), F.col("opening_balance_date")))
-            .otherwise(F.coalesce(F.col("period_info.period_end"), F.col("doc_period_end"))))
-        .withColumn("period_status", F.when(F.col("period_info.period_status") == "missing_reporting_period",
-            F.when(F.col("doc_period_end").isNotNull(), "recognized_from_document")
-             .otherwise("missing_reporting_period")).otherwise(F.col("period_info.period_status")))
-        .withColumn("unit_status", F.when(F.col("canonical_metric").isin("basic_earnings_per_share", "diluted_earnings_per_share"),
+        .withColumn("period_start", F.col("period_info.period_start"))
+        .withColumn("reporting_period_end", F.col("period_info.period_end"))
+        .withColumn("period_status", F.col("period_info.period_status"))
+        .withColumn("unit_status", F.when(F.col("unit_info.unit").isin("conflicting_units", "incomplete_unit_declaration"), F.col("unit_info.unit"))
+            .when(F.col("canonical_metric").isin("basic_earnings_per_share", "diluted_earnings_per_share"),
                 F.when(F.col("unit_multiplier").isNotNull(), "recognized").otherwise("unknown_unit"))
             .when(F.col("unit_info.recognized") | (F.coalesce(F.col("doc_unit_known"), F.lit(0)) == 1),
                                             "recognized").otherwise("unknown_unit"))
@@ -671,6 +517,8 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
             F.when(F.col("parsed_value").isNull(), "amount_not_parsed"),
             F.when(F.col("unit_status") != "recognized", "unit_not_identified"),
             F.when(F.col("period_role") == "unknown", "period_column_not_identified"),
+            F.when(~F.col("period_status").startswith("recognized_"), F.col("period_status")),
+            F.when(~F.col("reporting_scope").isin("consolidated", "separate"), "unknown_reporting_scope"),
             F.when(F.col("reporting_period_end").isNull(), "reporting_period_not_identified"),
             F.when(F.col("structure_status") != "single_line", "table_row_has_multiple_lines"),
             F.when(~F.col("column_map.has_header"), "table_header_not_recognized"),
@@ -680,7 +528,10 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("_required_fields_ready",
             F.col("canonical_metric").isNotNull() & F.col("parsed_value").isNotNull()
             & (F.col("unit_status") == "recognized") & (F.col("period_role") != "unknown")
-            & F.col("reporting_period_end").isNotNull() & F.col("column_map.has_header"))
+            & F.col("reporting_period_end").isNotNull() & F.col("column_map.has_header")
+            & F.col("period_status").startswith("recognized_")
+            & (F.col("structure_status") == "single_line")
+            & F.col("reporting_scope").isin("consolidated", "separate"))
         .withColumn("reliability_status", F.when(~F.col("column_map.has_header"), "excluded_non_statement_table")
             .when(F.col("_non_account_row"), "excluded_non_account_row")
             .when(F.col("_required_fields_ready") & F.col("parse_status").isin(
@@ -690,6 +541,11 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
         .withColumn("fact_id", F.sha2(F.concat_ws("|", "page_extract_id", "table_index", "row_index",
                                                    "value_column_index"), 256))
         .withColumn("taxonomy_version", F.lit(TAXONOMY_VERSION))
+        .withColumn("source_priority", F.lit(0))
+        .withColumn("data_origin", F.lit("source_ocr_candidate"))
+        .withColumn("report_bundle_id", F.sha2("source_uri", 256))
+        .withColumn("report_version", F.lit(None).cast("string"))
+        .withColumn("available_at", F.col("published_at"))
         .withColumn("processed_at", F.current_timestamp())
         .select("fact_id", "processing_run_id", "source", "source_uri", "disclosure_id", "ticker",
                 "published_at", "page_number", "table_index", "row_index", "value_column_index",
@@ -698,9 +554,16 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
                 "unit_multiplier", "column_header", "period_role",
                 F.col("period_start").alias("reporting_period_start"), "reporting_period_end",
                 "fiscal_year", "fiscal_quarter", "mapping_status", "parse_status", "unit_status",
-                "period_status", "structure_status", "reliability_status", "review_reasons", "processed_at")
+                "period_status", "structure_status", "reliability_status", "review_reasons", "processed_at",
+                "reporting_scope", "source_priority", "data_origin", "report_bundle_id", "report_version", "available_at")
     )
-    facts_count = _upsert(spark, facts, "nessie.silver.financial_statement_facts", "fact_id", run_id)
+    facts = facts.persist()
+    facts_count = _upsert(spark, facts, "nessie.silver.financial_statement_facts", "fact_id")
+    run_pages.select("source_uri", "page_extract_id").createOrReplaceTempView("financial_touched_pages")
+    facts.select("fact_id").createOrReplaceTempView("financial_current_cells")
+    spark.sql("""DELETE FROM nessie.silver.financial_statement_facts
+        WHERE COALESCE(data_origin, 'source_ocr_candidate') = 'source_ocr_candidate' AND source_uri IN (SELECT source_uri FROM financial_touched_pages)
+        AND fact_id NOT IN (SELECT fact_id FROM financial_current_cells)""")
 
     candidates = facts.where(F.col("reliability_status").isin("normalized_candidate", "normalized_inferred_candidate")
                              & F.col("canonical_metric").isNotNull()
@@ -742,7 +605,7 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
               lambda d: F.col("current_assets") + F.col("noncurrent_assets"), lambda d: F.col("total_assets")),
         check("income_statement_gross_profit", "income_statement",
               ["net_revenue", "cost_of_sales", "gross_profit"],
-              lambda d: F.col("net_revenue") - F.col("cost_of_sales"), lambda d: F.col("gross_profit")),
+              lambda d: F.col("net_revenue") - F.abs(F.col("cost_of_sales")), lambda d: F.col("gross_profit")),
     ]
     validation_rows = checks[0].unionByName(checks[1]).unionByName(checks[2])
     _upsert(spark, validation_rows, "nessie.gold.financial_validations", "validation_id", run_id)
@@ -765,130 +628,15 @@ def build_financial_semantics(spark: SparkSession, run_id: str) -> tuple[int, in
                 "reporting_period_start", "reporting_period_end",
                 "fiscal_year", "fiscal_quarter", "page_number",
                 "table_index", "row_index", "value_column_index", "column_header", "taxonomy_version",
-                "reliability_status", "review_reasons", "processed_at"))
+                "reliability_status", "review_reasons", "processed_at", "reporting_scope", "data_origin"))
     gold_count = _upsert(spark, gold, "nessie.gold.financial_metrics", "fact_id", run_id)
+    gold.select("fact_id").createOrReplaceTempView("financial_current_gold_cells")
+    spark.sql("""DELETE FROM nessie.gold.financial_metrics
+        WHERE COALESCE(data_origin, 'source_ocr_candidate') = 'source_ocr_candidate' AND source_uri IN (SELECT source_uri FROM financial_touched_pages)
+        AND fact_id NOT IN (SELECT fact_id FROM financial_current_gold_cells)""")
 
-    # Ratios are computed only from uniquely mapped, normalized candidates.
-    # Missing, duplicated, scope-ambiguous, or cross-currency inputs stay null.
-    facts_with_scope = facts.join(doc_info.select("source_uri", "reporting_scope"), "source_uri", "left")
-    # Three statements are often published as separate PDFs. Join across those
-    # documents at issuer, period, currency, and reporting-scope grain.
-    # Never combine parent-only figures with consolidated figures.
-    doc_keys = ["processing_run_id", "currency", "ticker_key", "reporting_scope",
-                "scope_source_key", "reporting_period_end"]
-    dedup_keys = ["source_uri", "statement_type", "reporting_period_end", "period_role",
-                  "canonical_metric", "normalized_value", "currency"]
-    dedup_window = Window.partitionBy(*dedup_keys).orderBy("page_number", "table_index", "row_index")
-    clean = (facts_with_scope.withColumn("ticker_key", F.coalesce("ticker", F.lit("__unknown_ticker__")))
-        .withColumn("scope_source_key", F.when(
-                    (F.col("reporting_scope") == "unknown") | F.col("ticker").isNull(), F.col("source_uri"))
-                    .otherwise(F.lit("__known_scope__")))
-        # Some bilingual statements repeat the same account/value in adjacent
-        # Vietnamese and English tables. Keep the raw facts intact, but count
-        # one exact source-level duplicate when deriving ratios.
-        .withColumn("_ratio_duplicate_count", F.count("*").over(dedup_window))
-        .withColumn("_ratio_duplicate_rank", F.row_number().over(dedup_window))
-        .where(F.col("reliability_status").isin("normalized_candidate", "normalized_inferred_candidate")
-                        & F.col("normalized_value").isNotNull()
-                        & F.col("currency").isNotNull())
-        .where(F.col("_ratio_duplicate_rank") == 1))
-    balance_keys = [
-        "current_assets", "current_liabilities", "total_assets", "total_liabilities", "equity",
-        "inventory", "cash_and_cash_equivalents", "cash", "cash_equivalents", "short_term_investments",
-    ]
-    balance = clean.where(F.col("statement_type") == "balance_sheet").groupBy(*doc_keys).agg(
-        F.first("ticker", ignorenulls=True).alias("balance_ticker"),
-        F.concat_ws(";", F.sort_array(F.collect_set("source_uri"))).alias("balance_source_uris"),
-        F.max(F.when(F.col("parse_status").isin("inferred_zero_dash", "inferred_first_numeric_line_multiline")
-                      | (F.col("_ratio_duplicate_count") > 1), 1).otherwise(0)).alias("balance_has_rule_inference"),
-        *[F.sum(F.when((F.col("period_role") == "closing_balance") & (F.col("canonical_metric") == m), F.col("normalized_value"))).alias(f"close_{m}") for m in balance_keys],
-        *[F.sum(F.when((F.col("period_role") == "closing_balance") & (F.col("canonical_metric") == m), 1).otherwise(0)).alias(f"close_{m}_n") for m in balance_keys],
-        *[F.sum(F.when((F.col("period_role") == "opening_balance") & (F.col("canonical_metric") == m), F.col("normalized_value"))).alias(f"open_{m}") for m in ("total_assets", "equity")],
-        *[F.sum(F.when((F.col("period_role") == "opening_balance") & (F.col("canonical_metric") == m), 1).otherwise(0)).alias(f"open_{m}_n") for m in ("total_assets", "equity")],
-    )
-    flow_metrics = ["net_revenue", "cost_of_sales", "gross_profit", "operating_profit", "profit_after_tax", "operating_cash_flow"]
-    flow_source = clean.where(F.col("period_role").isin("current_period", "year_to_date")).withColumnRenamed("period_role", "flow_period_role")
-    flows = flow_source.groupBy(*doc_keys, "flow_period_role").agg(
-        F.first("ticker", ignorenulls=True).alias("flow_ticker"),
-        F.concat_ws(";", F.sort_array(F.collect_set("source_uri"))).alias("flow_source_uris"),
-        F.max(F.when(F.col("parse_status").isin("inferred_zero_dash", "inferred_first_numeric_line_multiline")
-                      | (F.col("_ratio_duplicate_count") > 1), 1).otherwise(0)).alias("flow_has_rule_inference"),
-        *[F.sum(F.when(F.col("canonical_metric") == m, F.col("normalized_value"))).alias(m) for m in flow_metrics],
-        *[F.sum(F.when(F.col("canonical_metric") == m, 1).otherwise(0)).alias(f"{m}_n") for m in flow_metrics],
-    )
-    # Preserve documents without an income/cash-flow table as feature rows with null ratios.
-    feature_base = (flows.join(balance, doc_keys, "full_outer")
-        .withColumn("ticker", F.coalesce("flow_ticker", "balance_ticker"))
-        .withColumn("source_uri", F.concat_ws(";", F.sort_array(F.filter(F.array_distinct(F.concat(
-            F.split(F.coalesce("flow_source_uris", F.lit("")), ";"),
-            F.split(F.coalesce("balance_source_uris", F.lit("")), ";"))), lambda u: u != ""))))
-        .withColumn("flow_period_role", F.coalesce("flow_period_role", F.lit("missing_flow_statement")))
-        .withColumn("has_rule_inference", F.greatest(F.coalesce("flow_has_rule_inference", F.lit(0)),
-                                                      F.coalesce("balance_has_rule_inference", F.lit(0))))
-        .drop("flow_ticker", "balance_ticker", "flow_source_uris", "balance_source_uris",
-              "flow_has_rule_inference", "balance_has_rule_inference"))
-    null_ratio = F.lit(None).cast("decimal(24,8)")
-    def ratio(numerator, denominator):
-        return F.when((denominator.isNotNull()) & (denominator != 0), numerator.cast("decimal(24,8)") / denominator).otherwise(null_ratio)
-    def exact(metric, prefix="close"):
-        return F.col(f"{prefix}_{metric}_n") == 1
-    current_assets = F.when(exact("current_assets"), F.col("close_current_assets"))
-    current_liabilities = F.when(exact("current_liabilities"), F.col("close_current_liabilities"))
-    total_assets = F.when(exact("total_assets"), F.col("close_total_assets"))
-    liabilities = F.when(exact("total_liabilities"), F.col("close_total_liabilities"))
-    equity = F.when(exact("equity"), F.col("close_equity"))
-    cash = (F.when(exact("cash_and_cash_equivalents"), F.col("close_cash_and_cash_equivalents"))
-        .when((F.col("close_cash_and_cash_equivalents_n") == 0)
-              & ((F.col("close_cash_n") + F.col("close_cash_equivalents_n")) > 0)
-              & (F.col("close_cash_n") <= 1) & (F.col("close_cash_equivalents_n") <= 1),
-              F.coalesce(F.when(exact("cash"), F.col("close_cash")), F.lit(0))
-              + F.coalesce(F.when(exact("cash_equivalents"), F.col("close_cash_equivalents")), F.lit(0))))
-    inventory = F.when(exact("inventory"), F.col("close_inventory"))
-    for metric in flow_metrics:
-        if metric not in feature_base.columns:
-            feature_base = feature_base.withColumn(metric, null_ratio).withColumn(f"{metric}_n", F.lit(0))
-    avg_assets_ready = (F.col("open_total_assets_n") == 1) & (F.col("close_total_assets_n") == 1)
-    avg_equity_ready = (F.col("open_equity_n") == 1) & (F.col("close_equity_n") == 1)
-    coverage_checks = [
-        current_assets.isNotNull() & current_liabilities.isNotNull(),
-        current_assets.isNotNull() & inventory.isNotNull() & current_liabilities.isNotNull(),
-        cash.isNotNull() & current_liabilities.isNotNull(),
-        liabilities.isNotNull() & total_assets.isNotNull(), liabilities.isNotNull() & equity.isNotNull(),
-        (F.col("net_revenue_n") == 1) & (F.col("gross_profit_n") == 1),
-        (F.col("net_revenue_n") == 1) & (F.col("operating_profit_n") == 1),
-        (F.col("net_revenue_n") == 1) & (F.col("profit_after_tax_n") == 1),
-        (F.col("profit_after_tax_n") == 1) & avg_assets_ready,
-        (F.col("profit_after_tax_n") == 1) & avg_equity_ready,
-        (F.col("operating_cash_flow_n") == 1) & (F.col("profit_after_tax_n") == 1),
-        (F.col("operating_cash_flow_n") == 1) & current_liabilities.isNotNull(),
-    ]
-    health = (feature_base
-        .withColumn("current_ratio", ratio(current_assets, current_liabilities))
-        .withColumn("quick_ratio_ex_inventory", ratio(current_assets - inventory, current_liabilities))
-        .withColumn("cash_ratio", ratio(cash, current_liabilities))
-        .withColumn("liabilities_to_assets", ratio(liabilities, total_assets))
-        .withColumn("liabilities_to_equity", ratio(liabilities, equity))
-        .withColumn("gross_margin", ratio(F.when(F.col("gross_profit_n") == 1, F.col("gross_profit")), F.when(F.col("net_revenue_n") == 1, F.col("net_revenue"))))
-        .withColumn("operating_margin", ratio(F.when(F.col("operating_profit_n") == 1, F.col("operating_profit")), F.when(F.col("net_revenue_n") == 1, F.col("net_revenue"))))
-        .withColumn("net_margin", ratio(F.when(F.col("profit_after_tax_n") == 1, F.col("profit_after_tax")), F.when(F.col("net_revenue_n") == 1, F.col("net_revenue"))))
-        .withColumn("roa_average_assets", ratio(F.when((F.col("profit_after_tax_n") == 1) & (F.col("open_total_assets_n") == 1) & (F.col("close_total_assets_n") == 1), F.col("profit_after_tax")), F.when((F.col("open_total_assets_n") == 1) & (F.col("close_total_assets_n") == 1), (F.col("open_total_assets") + F.col("close_total_assets")) / 2)))
-        .withColumn("roe_average_equity", ratio(F.when((F.col("profit_after_tax_n") == 1) & (F.col("open_equity_n") == 1) & (F.col("close_equity_n") == 1), F.col("profit_after_tax")), F.when((F.col("open_equity_n") == 1) & (F.col("close_equity_n") == 1), (F.col("open_equity") + F.col("close_equity")) / 2)))
-        .withColumn("operating_cashflow_to_net_income", ratio(F.when(F.col("operating_cash_flow_n") == 1, F.col("operating_cash_flow")), F.when(F.col("profit_after_tax_n") == 1, F.col("profit_after_tax"))))
-        .withColumn("operating_cashflow_to_current_liabilities", ratio(F.when(F.col("operating_cash_flow_n") == 1, F.col("operating_cash_flow")), current_liabilities))
-        .withColumn("feature_coverage", sum([F.when(c, 1).otherwise(0) for c in coverage_checks]))
-        .withColumn("reliability_status", F.when(F.col("feature_coverage") == 0, "insufficient_inputs").otherwise("candidate_needs_source_review"))
-        .withColumn("review_reasons", F.when(F.col("feature_coverage") < len(coverage_checks), "missing_or_ambiguous_financial_inputs"))
-        .withColumn("feature_id", F.sha2(F.concat_ws("|", "processing_run_id", "ticker", "reporting_scope",
-                                                     "reporting_period_end", "flow_period_role", "currency",
-                                                     "source_uri"), 256))
-        .withColumn("data_origin", F.when(F.col("has_rule_inference") == 1, "source_ocr_with_rule_inference")
-                    .otherwise("source_ocr_candidate"))
-        .withColumn("processed_at", F.current_timestamp())
-        .drop("ticker_key", "scope_source_key", "has_rule_inference")
-        .select("feature_id", "processing_run_id", "ticker", "source_uri", "reporting_scope", "reporting_period_end", "flow_period_role", "currency",
-            "current_ratio", "quick_ratio_ex_inventory", "cash_ratio", "liabilities_to_assets", "liabilities_to_equity",
-            "gross_margin", "operating_margin", "net_margin", "roa_average_assets", "roe_average_equity",
-            "operating_cashflow_to_net_income", "operating_cashflow_to_current_liabilities", "feature_coverage",
-            "reliability_status", "review_reasons", "data_origin", "processed_at"))
-    health_count = _upsert(spark, health, "nessie.gold.financial_health_features", "feature_id", run_id)
+    from financial_gold import build_health_features
+    affected_tickers = [r.ticker for r in page_info.select("ticker").where(F.col("ticker").isNotNull()).distinct().collect()]
+    health_count = build_health_features(spark, run_id, tickers=affected_tickers) if affected_tickers else 0
+    facts.unpersist()
     return facts_count, gold_count, health_count

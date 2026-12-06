@@ -315,59 +315,61 @@ The page relation normalises whitespace and ticker format, checks publication-da
 
 These are structural checks. A valid bounding box does not establish that a minus sign was recognised correctly. A long text field does not establish that a page is an income statement. Financial readiness is assessed separately.
 
+\paragraph*{Bronze Input and Silver Output.}
+Bronze contains one retained extraction observation per PDF page: text, nested blocks, tables, coordinates, and document metadata. The amount 500 is not yet a financial fact. It becomes usable only after the pipeline establishes what it measures, its reporting entity, its unit, and its period.
+
+Silver contains two complementary representations. Page, block, and table-row relations describe the document structure. The financial-fact relation describes individual value cells. Two year columns in the same printed row produce two facts, each retaining its original header and source position.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{2.7cm}L{5.5cm}L{5.5cm}}
+\toprule Operation & Transformation & Financial safeguard\\\midrule
+Clean & Normalise whitespace, identifiers, dates, confidence, and coordinates. & Cleaning text does not change reported amounts.\\
+Flatten & Expand nested blocks, tables, rows, and value cells. & Preserve order and source coordinates.\\
+Reconstruct & Carry a previous header through a compatible statement section. & Stop at document, statement-section, or column-count boundaries.\\
+Map & Match a cleaned account label to a statement-specific concept. & Keep notes and plans separate from primary-statement actuals.\\
+Type and scale & Parse Decimal values and apply a declared currency multiplier. & Preserve null, sign, explicit zero, and inference state.\\
+Resolve period & Assign stock dates or exact flow intervals and consolidation scope. & A fiscal year is not implicitly a fourth-quarter flow.\\
+Classify & Record readiness and reasons for unresolved context. & An ambiguous value stays observable without becoming a valid ratio input.\\
+\bottomrule
+\end{tabular}
+\caption{Bronze-to-Silver operations and their business purpose.}
+\end{table}
+
 \paragraph*{Statement and Header Reconstruction.}
-The classifier first uses page context. A window partitions pages by \code{source_uri}, orders them by page number, and carries forward the most recent recognised statement. Table labels provide another signal when a continuation page omits its title.
+Pages are ordered within the document. Recognised statement context is carried forward to continuation pages. Header recognition supports three-column as well as wider tables. The label, code, notes, and value columns have distinct roles; a numeric note reference is not a monetary observation.
 
-Header selection has three levels:
-\begin{enumerate}[label=\arabic*.]
-\item a recognised header on the same page and table;
-\item a document template for the same statement and table index;
-\item a statement-level template within that document.
-\end{enumerate}
-Candidates are searched near the beginning of extracted tables. The table template prefers the earliest recognised page. A fallback never crosses document identity. Equal row width is not required because OCR can omit blank note columns.
+A missing header may inherit the most recent preceding header within the same contiguous statement section and column count. The pipeline does not borrow a header from a later page or from an unrelated statement. If OCR removes a column, the layout is unresolved rather than silently shifted. A new local header supersedes the inherited one.
 
-The column mapper identifies label, account-code, and value positions from the resolved header. If the expected label cell is empty, it examines non-numeric cells and the position of a plausible account code. This addresses a frequent layout shift caused by an empty first column without assuming that every affected row has been correctly recovered.
+For example, a balance-sheet header establishes closing and opening columns. A continuation page listing liabilities can inherit those columns while retaining its own source coordinates. A transition to the income statement ends that inheritance: a closing balance is not a year-to-date income amount. Unit declarations are also carried within section context. Document-wide unit fallback requires a single consistent declaration.
 
-\paragraph*{Continuation-Page Example.}
-Suppose a balance sheet first declares closing and opening columns in millions of VND. A later page lists liabilities without repeating those declarations. Each later value needs the earlier role and multiplier, but retains its own page and row coordinates. The resolved header converts a number next to a label into a balance for the correct reporting context.
+\paragraph*{Numeric Parsing and Unit Normalisation.}
+The parser recognises supported grouping and decimal conventions, minus signs, and negative parentheses. An explicit zero is distinct from a blank. A dash has an inferred-zero status. Merged numeric lines, percentages without a matching measure contract, unsupported notation, and malformed groups remain unresolved rather than being concatenated or stripped into a plausible amount.
 
-A transition to the income statement must stop the balance interpretation. Carrying a closing-balance role into a year-to-date income column would combine a stock with a flow. The timeline and statement-specific templates reduce this risk; ambiguous section transitions remain review cases.
-
-\paragraph*{Cell Expansion and Fact Identity.}
-After resolving positions, \code{posexplode_outer} expands value cells. Only selected value positions with non-empty raw content are retained. The label and optional code come from mapped row positions, and the column header supplies period role. A hash over page extraction identity, table index, row index, and value-column index identifies the fact.
-
-This grain preserves two cells from one row as separate observations. Opening and closing amounts are not collapsed merely because their account labels match.
-
-\paragraph*{Numeric Parsing and Missing Values.}
-The parser removes non-breaking spaces and recognises signs and parentheses. It interprets common thousands and decimal separators using numeric-group lengths and separator positions. A dash can represent an inferred zero, but its parse state differs from an explicitly reported zero. For a multiline cell, the first parseable amount can be retained with an inference flag.
-
-Blank and unparseable values remain unavailable. Missing amounts are not filled merely to make an accounting identity hold. Separator interpretation remains heuristic when a source convention falls outside recognised patterns.
-
-\paragraph*{Unit Normalisation and EPS Protection.}
-A normalised monetary amount is
+For monetary facts,
 \begin{equation}
 v_{\mathrm{normalised}}=v_{\mathrm{parsed}}m,
 \qquad m\in\{1,10^3,10^6,10^9\}.
 \end{equation}
-Supported currency and scale expressions are recognised in page context, with document context as fallback. A correctly parsed number with an unknown unit is not silently accepted.
+Currency and scale are interpreted together. Both million VND and million USD require a million multiplier; they remain different currencies. An explicit reporting-unit declaration takes precedence over a foreign-currency mention in narrative notes. Conflicting declarations prevent financial admission.
 
-Earnings per share requires a different rule. EPS already expressed in VND per share must not inherit a million-VND multiplier from its page. The implemented override sets the multiplier to one when currency is known and records a per-share unit. Unknown EPS currency leaves the amount unavailable. A Spark regression fixture verifies that monetary input 100 becomes 100,000,000 VND on a million-VND page, while EPS 3,500 remains 3,500 VND per share.
+EPS has currency-per-share semantics. An amount already expressed in VND per share does not inherit a million-VND monetary-total multiplier. Missing currency evidence leaves the value unavailable. This distinction prevents a correctly recognised number from becoming an incorrectly scaled financial measure.
 
 \paragraph*{Reporting Period and Scope.}
-The period resolver distinguishes a balance at a date from income and cash flow over an interval. It identifies opening, closing, current, comparative, and year-to-date roles where supported by the text. Scope is inferred from source naming and document context, keeping separate-company and consolidated reports apart.
+Balance-sheet facts describe a stock at a date. Income and cash-flow facts describe an interval with both a start and an end. The resolver distinguishes annual, quarterly, year-to-date, and comparative contexts. An explicit dated value column takes precedence over unrelated page dates. A beginning-of-year balance is dated at the preceding year end when that wording is established; an unspecified beginning-of-period date remains unresolved.
 
-The annual analytical export uses a 31 December convention. That is not independent confirmation that every issuer follows a calendar financial year. A general implementation requires issuer-specific fiscal calendars.
+A declared annual period is not inferred to be October--December merely because it ends on 31 December. Current and comparative cumulative columns retain different roles. Non-calendar periods require explicit dates; a fiscal-year end without a justified start does not establish a twelve-month interval. Consolidated and separate-company reports remain separate populations, and conflicting scope evidence is a review condition.
 
-\paragraph*{Quality States and Financial Admission.}
-Facts retain mapping, parsing, unit, period, and structural states. Missing headers and non-account sections can exclude rows from financial use. A record with a concept, numeric value, recognised unit, role, report end, and header becomes a normalised candidate. Dash and multiline interpretations remain distinguishable. Incomplete observations remain \code{needs_review}.
+\paragraph*{Taxonomy Mapping and Admission.}
+Labels are normalised for matching while their originals are retained. Exact aliases are resolved inside the statement category. A notes or planning row is not reclassified as a primary-statement actual merely because its label also occurs there. Account-code fallback is disabled in the fact path when the applicable corporate or banking template is not verified.
 
-A quality state describes available evidence. It does not certify agreement with an independently audited statement. Accounting checks likewise test relationships between amounts rather than proving every individual amount correct.
+A normalised candidate requires a concept, parsed amount, recognised unit, compatible header, reporting scope, and justified date or duration. Multiline ambiguity and unresolved context remain review cases. These states express evidence sufficiency, not independent certification of source truth.
 
 \subsection{Checkpointing and Recovery}
 The application uses document status, stable keys, and snapshots rather than Structured Streaming offset checkpoints. Its completed unit is a document-level Bronze commit or an analytical table write. A retry reuses those identities instead of appending indistinguishable observations.
 
 \paragraph*{Batch-to-Feature Bridge.}
-The bounded evaluation selects a company/year cohort from retained Silver facts. It filters compatible contexts, chooses observations deterministically, assembles monetary inputs, calculates ratios, and writes matched feature identities. This is a relational transformation, not an OCR invocation.
+The shared financial transformation reads retained Silver facts, filters compatible contexts, selects report versions, pivots concepts into inputs, reconciles financial relationships, and calculates company-period indicators. Incremental document processing and a bounded rerun use the same feature rules. The processing-run identifier records lineage rather than defining the reporting entity or period.
 
 \paragraph*{Cluster Perspective.}
 Local mode uses \code{local[1]} inside one Kubernetes pod. Distributed mode creates one single-core executor from a client driver. The executor performs partition tasks; the driver plans work and manages the commit. Connectivity and executor registration add requirements even when the available task-slot count is unchanged~\cite{spark-k8s}.
@@ -424,7 +426,7 @@ Rule-based mapping is inspectable and versionable. A reviewer can identify the a
 The approach trades recall for controlled interpretation. A short label such as \emph{of which: term deposits} requires parent context. An unconditional metric could improve apparent coverage while introducing double counting.
 
 \paragraph*{Resolution Mechanism.}
-The resolver checks normalised and cleaned labels within the inferred statement. A unique exact alias from another statement can help correct a misclassified continuation row, subject to context safeguards. Generic cash labels in a cash-flow context are not automatically reassigned to the balance sheet. Supported standard account codes provide a fallback.
+The resolver checks normalised and cleaned labels within the established statement. Recognised statement boundaries are preserved. A unique alias can help classify an otherwise unknown context, but it does not override a known notes, plan, balance, income, or cash-flow category. Numeric account codes alone are insufficient when the applicable statement template is unknown; such fallback is disabled in the fact path.
 
 \begin{table}[H]
 \centering\small
@@ -451,7 +453,7 @@ The registry distinguishes non-controlling interests on the balance sheet from p
 \item Obtain the row's statement context and source label.
 \item Create normalised and cleaned matching representations.
 \item Check statement-specific aliases.
-\item Apply supported code fallback if unresolved.
+\item Keep unresolved labels for review when no verified template supports a code interpretation.
 \item Return the canonical concept and mapping provenance.
 \item Retain unsupported or ambiguous concepts for review.
 \end{enumerate}
@@ -481,7 +483,7 @@ Plan & 2,736\\
 \end{table}
 
 \paragraph*{Feature Groups.}
-Features describe liquidity, liability structure, profitability, capital efficiency, and cash generation. Their grain is company, period, scope, and currency. Coverage and quality accompany values so that absence is not confused with a healthy financial state.
+Features describe liquidity, liability structure, profitability, capital efficiency, and cash generation. Their grain is company, consolidation scope, currency, exact interval start, and interval end. Annual, quarterly, and cumulative rows cannot be identified by fiscal year alone. Coverage and quality accompany values so that absence is not confused with a healthy financial state.
 
 Using \(CA\) for current assets, \(CL\) for current liabilities, \(I\) for inventory, \(C\) for cash and equivalents, \(A\) for assets, \(L\) for liabilities, and \(E\) for equity:
 \begin{align}
@@ -502,7 +504,7 @@ Cash-generation measures include \(CFO/PAT\) and \(CFO/CL\). Existing annual gro
 \begin{equation}
 g_t=\frac{X_t-X_{t-1}}{|X_{t-1}|},
 \end{equation}
-when the preceding value exists and is non-zero. The bounded evaluation recalculates core ratios, not every stored growth field.
+when the preceding value exists and is non-zero. The revised shared transformation recalculates these growth fields together with the financial ratios. Prior observations must represent the same interval shifted by twelve months; missing or unusable prior inputs leave growth unavailable.
 
 \paragraph*{Importance of the Expanded Feature Set.}
 A balance-sheet ratio alone cannot describe earnings quality. A company can report positive profit with weak operating cash flow. Current assets may contain substantial inventory, making quick and current ratios materially different. The feature groups expose these differences instead of compressing them into an unvalidated score.
@@ -513,9 +515,9 @@ The semantic expansion adds bank loans, deposits, securities, income, provisions
 The feature schema still contains the implemented ratio set. Bank loan-to-deposit, cost-to-income, and credit-quality indicators are natural extensions, but dictionary availability does not establish that these derived features are implemented or validated.
 
 \subsection{Missing Data and Sector Applicability}
-A zero numerator with a non-zero denominator is a valid zero ratio. A missing numerator, missing denominator, or zero denominator is different. Ratio expressions preserve null for unavailable or undefined results. Average-balance ROA and ROE require consecutive reporting years in the annual evaluation job.
+A zero numerator with a valid positive denominator is a valid zero ratio. Missing inputs, a zero denominator, or a denominator that does not support the intended interpretation remain null. For example, cash conversion requires positive profit: negative cash flow divided by a loss must not be presented as strong earnings conversion. Negative profit, negative operating cash flow, and non-positive equity receive separate financial-warning flags. Average-balance ratios require balances at the beginning and end of the exact reporting interval, with usable opening accounting inputs. Interim returns are period returns and are not automatically annualised.
 
-Banks currently use five applicable ratios: liabilities/assets, liabilities/equity, ROA, ROE, and operating cash flow/profit after tax. Conventional corporate liquidity and revenue-margin ratios are not imposed on bank records. Coverage is interpreted against the applicable set rather than an unconditional twelve-value requirement.
+The current banking applicability set contains five ratios: liabilities/assets, liabilities/equity, ROA, ROE, and operating cash flow/profit after tax. Conventional corporate liquidity and revenue-margin ratios are not imposed on bank records. Coverage counts actually populated ratios after denominator, applicability, and quality rules. It is interpreted against the applicable set rather than an unconditional twelve-value requirement. An unknown sector limits applicability and remains explicitly flagged. Cash is taken from the reported combined amount, or reconstructed only when both cash and equivalent components are known.
 
 \paragraph*{Comparable Evaluation Cohorts.}
 Comparisons require compatible populations. Scope, currency, sector, and period role are explicit selection conditions. A bank's liabilities ratio cannot be ranked directly against a manufacturer's without considering its funding model. A quarterly flow must not be divided by an unrelated annual amount merely because both share a year field.
@@ -540,48 +542,83 @@ The original incremental DAG has the following dependency sequence:
 \end{enumerate}
 The processing-run context links admitted documents to the transformation of their retained extraction results. Exploratory analysis is not part of this commit chain.
 
-\paragraph*{Financial Fact Selection.}
-The bounded Silver-to-Gold evaluation filters selected companies, target and prior years, consolidated scope, VND, recognised metrics, available normalised values, and eligible quality states. Balance inputs use closing balances. Flow inputs use annual or year-to-date roles in the evaluated annual cohort.
+\paragraph*{Transformation Revision and Evidence Boundary.}
+The following rules describe the source revision of 6 December 2026. They replace separate feature-calculation policies with one shared transformation. The retained numerical dataset and timing trials in the evaluation sections predate this revision; they have not been regenerated under the revised rules. Consequently, those figures establish the properties of their recorded snapshots rather than proving a completed backfill of the new semantics.
 
-A window partitions by company, scope, currency, fiscal year, statement, metric, and period role. Source priority is descending, followed by row position, value-column position, and URI. The final ordering is a repeatable tie-break, not independent proof that the selected amount is correct.
+\paragraph*{Step 1: Select Eligible Financial Observations.}
+The input is the current Silver fact relation, including facts committed by earlier processing runs. Admission requires issuer, known reporting scope, currency, concept, normalised value, and usable period context. Primary-statement actuals are selected separately from notes, plans, and comparative columns. Document processing order is not a join condition: balance, income, and cash-flow documents can arrive in different batches.
 
-\begin{codeblock}
-ROW_NUMBER() OVER (
-  PARTITION BY ticker, reporting_scope, currency, fiscal_year,
-               statement_type, canonical_metric, period_role
-  ORDER BY source_priority DESC NULLS LAST,
-           row_index, value_column_index, source_uri
-) AS selection_rank
-\end{codeblock}
+\paragraph*{Step 2: Select a Coherent Report Version.}
+For each issuer, scope, currency, statement, and exact reporting interval, source priority is considered first and publication date second. One document is chosen for that statement interval. The transformation does not select one favourable cell from each of several competing versions to create a synthetic report.
 
-Only the first-ranked observation is used for that key. Conditional aggregation assembles the required metrics into company-year inputs. The maximum used in pivoting is not a policy to prefer larger financial amounts across conflicting reports: the admitted cohort must already be coherent.
+Repeated observations with the same concept and amount contribute one value. Different amounts among equally preferred candidates remain conflicts. A deterministic document or cell order makes processing repeatable; it does not make an unresolved amount correct. Conflicting concepts are withheld and the company-period feature row records the failed admission.
 
-The document-derived semantic path separately removes exact repeated source-level account/value observations before ratio assembly. It counts contributing inputs and only exposes particular financial inputs when the counts support an unambiguous calculation. This prevents repeated bilingual tables from being counted twice.
+\paragraph*{Step 3: Assemble Compatible Inputs.}
+Selected concept rows are pivoted into monetary columns. Conditional aggregation performs a shape change after source selection; it does not select the largest amount as a financial preference. Income and cash flow join on both interval boundaries. A balance joins at the same end date. Consolidation scope and currency must agree throughout.
 
-\paragraph*{Accounting Validation.}
-The evaluated validation snapshot contains three checks: assets equal liabilities plus equity, assets equal total funding, and current plus non-current assets equal total assets. The transformation code also defines income-consistency rules for compatible inputs. The bounded annual evaluation checks
+An opening balance is sought at the date immediately before the interval starts. Flow growth compares the interval with the same interval twelve months earlier. Asset growth compares the balance date with the date twelve months earlier, independently of whether a prior income interval is available. The transformation therefore distinguishes a three-month flow from a nine-month cumulative flow even when both end in September. Absence of a compatible history is a missing input, not a zero balance.
+
+\paragraph*{Step 4: Reconcile and Apply the Quality Gate.}
+The selected inputs are checked using the following relationships where applicable and observable:
+\begin{align}
+A &= L+E, & A&=CA+NCA,\\
+A&=\text{total funding}, & GP&=R-|COGS|.
+\end{align}
+The cost rule accommodates expense amounts displayed as positive costs or as signed negative expenses. All terms must describe compatible reporting contexts. Tolerance is
 \begin{equation}
-\Delta=A-L-E,\qquad
-|\Delta|\leq\max(1\ \mathrm{VND},10^{-4}|A|).
+\tau=\max(1\text{ base currency unit},10^{-4}|\text{expected}|).
 \end{equation}
-A missing required amount cannot pass. The analytical validation snapshot contains 2,774 passed and 196 not-evaluable outcomes out of 2,970 checks. These describe tested relationships, not a certification of every fact.
 
-The distinction between failure and non-evaluability matters. Failure means sufficient inputs were present but the relationship exceeded tolerance. Non-evaluability means the required context or inputs did not permit a justified calculation. Converting both cases to zero difference would conceal the actual state of the data.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{3cm}L{6.2cm}L{4.5cm}}
+\toprule Outcome & Meaning & Downstream treatment\\\midrule
+Passed & Required inputs exist and the difference is within tolerance. & Retain the result as evidence for that relationship.\\
+Failed & Inputs exist but disagree beyond tolerance. & Block derived ratios for the affected feature row.\\
+Not evaluable & A required input is absent or unusable. & Record partial evidence and keep dependent ratios null.\\
+Not applicable & The check does not fit the sector's statement model. & Exclude it from the applicable check set.\\
+\bottomrule
+\end{tabular}
+\caption{Accounting outcomes are different business states.}
+\end{table}
 
-\paragraph*{Feature Assembly and Guarded Calculation.}
-A year-ordered window supplies prior-year assets and equity. A consecutive-year condition determines whether average balances are usable. Inputs are cast to fixed-precision decimal operands before division, and results are cast to the target ratio type.
+A failed relationship, unresolved source conflict, or implausibly negative balance in a non-negative asset/liability category blocks the feature row's ratios. Negative profit, cash flow, and equity are handled separately because they can represent real financial distress. Partial reconciliation is visible and is not described as a fully validated statement. Passing all available checks still does not prove that every source value is correct. The previously retained validation snapshot contains 2,774 passed and 196 not-evaluable outcomes out of 2,970 checks; it is not a measurement of this revised four-check publication policy.
 
-The evaluation job compares recalculated ratios with an existing Gold baseline using tolerance \(10^{-8}\) before writing. This guard supports an unchanged-input repeatability experiment. Acceptance of genuinely revised statements requires a separate change-recognition and validation policy.
+\paragraph*{Step 5: Calculate and Interpret Features.}
+The transformation computes liquidity, liability structure, margins, average-balance returns, operating-cash-flow ratios, and comparable growth. Every formula has explicit input and denominator conditions. Sector rules prevent ordinary corporate liquidity ratios from being imposed on a bank. A negative cash-flow warning is retained even when other ratios are populated. Coverage is the number of ratios actually available after these decisions.
 
-\paragraph*{Stable-Key Commit.}
-The recalculated frame preserves feature identity and lineage, updates selected derived fields, and records the run and processing time. Its bounded write is matched-only:
-\begin{codeblock}
-MERGE INTO nessie.gold.financial_health_features AS target
-USING recalculated_features AS source
-ON target.feature_id = source.feature_id
-WHEN MATCHED THEN UPDATE SET *
-\end{codeblock}
-General ingestion paths also insert previously unseen identities. The bounded evaluation intentionally updates an existing cohort. A successful run verifies updated-row count, unchanged total feature rows, and a new snapshot.
+\paragraph*{Worked Example: From a Cell to a Company-Period Row.}
+The following amounts are a teaching illustration, not observations added to the financial dataset. Company X reports consolidated annual accounts for 2025 in millions of VND. Its closing assets, liabilities, and equity are 1,000, 600, and 400. Current assets are 500, non-current assets 500, current liabilities 250, inventory 150, and cash and equivalents 100. Revenue, cost of sales, gross profit, operating profit, net profit, and operating cash flow are 1,200, 900, 300, 180, 120, and 90. Total funding is 1,000. At the preceding year end, assets are 800, liabilities 500, and equity 300.
+
+Bronze retains the printed cells and any extracted header. Silver turns the asset cell into a 1,000,000,000-VND fact dated 31 December 2025. It gives the revenue cell the interval 1 January--31 December 2025. A continuation page can inherit its preceding compatible header; it does not lose its own source location.
+
+Gold selects the coherent statement inputs and checks the four current relationships. It then produces the following illustrative indicators:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{4.4cm}L{5.7cm}r}
+\toprule Feature & Calculation in the common source scale & Result\\\midrule
+Current ratio & $500/250$ & 2.00\\
+Quick ratio & $(500-150)/250$ & 1.40\\
+Cash ratio & $100/250$ & 0.40\\
+Liabilities/assets & $600/1,000$ & 60.00\%\\
+Net margin & $120/1,200$ & 10.00\%\\
+ROA & $120/[(1,000+800)/2]$ & 13.33\%\\
+ROE & $120/[(400+300)/2]$ & 34.29\%\\
+Operating cash flow/net profit & $90/120$ & 0.75\\
+\bottomrule
+\end{tabular}
+\caption{Illustration of financial transformation, not fabricated source data.}
+\end{table}
+
+The common scale cancels in these dimensionless examples only after currency and unit consistency have been established. If inventory is missing, quick ratio is null. If cash flow and profit are both negative, their positive quotient is not published as an earnings-conversion indicator. If liabilities were 650 while assets and equity remained unchanged, the accounting gate would block the derived ratios; the pipeline would not invent a balancing adjustment.
+
+\paragraph*{Step 6: Publish at Stable Business Grain.}
+The feature identity represents issuer, scope, currency, interval start, and interval end. Run identifiers and source URIs remain lineage attributes. A rerun updates that business row; a new reporting period inserts a row. Existing annual identities can be reconciled with this grain during migration.
+
+A revised prior balance also changes dependent following-period returns and growth. The shared transformation rebuilds the affected issuer history, or the requested year and its following dependency, and refreshes derived values, quality states, and contributing fact identities. If an old business context is no longer resolvable from current Silver, its ratios are invalidated instead of leaving an old apparently healthy row available. Gold is an output, not a required baseline against which all future revisions must agree.
+
+\paragraph*{Step 7: Hand Off to Analysis.}
+EDA and business-intelligence rendering remain separate from the Spark commit chain. They consume a published export rather than automatically querying every new snapshot. The current download utility retrieves retained export objects; it does not itself regenerate them from the catalog. An analyst must refresh and identify the export snapshot before describing charts as results of a new transformation run. Cross-table publication is not one atomic transaction, so downstream publication must wait for successful completion of the whole transformation.
 
 \subsection{Recovery Mechanisms}
 \begin{itemize}
@@ -675,7 +712,7 @@ ACB & N/A & N/A & 90.7862\% & 1.6535\% & 17.5577\%\\
 
 HPG's quick ratio is substantially below its current ratio because inventory is excluded from the quick numerator. ACB's bank funding model makes its liabilities ratio unsuitable for direct threshold comparison with manufacturers. Sector applicability is therefore part of the feature contract.
 
-Regression tests cover statement-specific alias boundaries, conflicting aliases, account-code fallback, EPS unit protection, unknown EPS currency, and taxonomy availability in a Spark Python worker. Six tests pass. They complement recorded application runs rather than replacing a full source audit.
+Regression tests cover statement-specific alias boundaries, conflicting aliases, account-code fallback, EPS unit protection, unknown EPS currency, and taxonomy availability in a Spark Python worker. Six tests passed in the retained pre-revision evidence. No additional test or benchmark run is claimed for the source revision of 6 December. The earlier checks complement recorded application runs rather than replacing a full source audit.
 
 \section{Latency and Throughput Discussion}
 Latency is measured from Airflow run start to run completion. It includes scheduling within the run, pod/JVM startup, reads, transformation actions, writes, and verification. Application processing time has a narrower boundary and is recorded separately. Waiting before run start is not included.
@@ -731,9 +768,9 @@ Only three observations exist per mode. Caches are not cleared, cold/warm behavi
 \begin{itemize}
 \item Source availability is external; retention reduces dependence on a fresh download but cannot guarantee continued discovery.
 \item OCR and layout recovery are sensitive to source quality, merged cells, omitted columns, and statement transitions.
-\item Document-wide period or header fallback can be ambiguous across sections and reporting bases.
+\item Conservative section and layout guards deliberately leave some OCR context unresolved; repeated child labels still need a validated account hierarchy.
 \item Alias coverage remains incomplete, and broader mapping does not independently establish financial accuracy.
-\item Historical backfill and acceptance of revised amounts require policies beyond the unchanged-input evaluation guard.
+\item The revised shared transformation is implemented in source but has not yet been deployed or backfilled over the retained analytical snapshot. Complete as-of reporting and formally identified restatement editions remain additional work.
 \item Banks and securities companies need additional validated sector-specific indicators.
 \item Per-document commits do not impose a hard page-chunk memory bound.
 \item Manifest leases, pool slots, and storage commits are not one distributed transaction or an adaptive RAM controller.
@@ -741,7 +778,7 @@ Only three observations exist per mode. Caches are not cleared, cold/warm behavi
 \end{itemize}
 
 \section{Future Work}
-The next semantic priority is hierarchical context. A section path would distinguish repeated child labels, subtotals, and off-balance-sheet commitments. Taxonomy changes should be applied through controlled backfills that compare affected facts, preserve lineage, and inspect conflicts before publishing indicators.
+The next semantic priority is a validated account hierarchy. Parent-child paths would distinguish repeated child labels, subtotals, and off-balance-sheet commitments. Taxonomy changes should be applied through controlled backfills that compare affected facts, preserve lineage, and inspect conflicts before publishing indicators.
 
 Bank loan-to-deposit, cost-to-income, and credit-quality measures should follow validation of their required concepts and periods. An issuer-specific fiscal-calendar model is also needed where calendar-year assumptions do not hold.
 

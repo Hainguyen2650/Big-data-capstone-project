@@ -95,6 +95,26 @@ def _create_silver_tables(spark: SparkSession) -> None:
     ) USING iceberg PARTITIONED BY (years(published_at))""")
 
 
+def _merge_children(spark, frame, table, key, touched_pages):
+    """Replace the current children of touched pages, including empty results."""
+    cached = frame.persist()
+    suffix = uuid.uuid4().hex
+    pages_view, keys_view = f"touched_pages_{suffix}", f"child_keys_{suffix}"
+    try:
+        cached.count()
+        touched_pages.createOrReplaceTempView(pages_view)
+        cached.select(key).createOrReplaceTempView(keys_view)
+        count = _merge(spark, cached, table, key)
+        spark.sql(f"""DELETE FROM {table}
+            WHERE page_extract_id IN (SELECT page_extract_id FROM {pages_view})
+              AND {key} NOT IN (SELECT {key} FROM {keys_view})""")
+        return count
+    finally:
+        spark.catalog.dropTempView(pages_view)
+        spark.catalog.dropTempView(keys_view)
+        cached.unpersist()
+
+
 def _silver(spark: SparkSession, run_id: str) -> tuple[int, int, int]:
     if not _table_exists(spark, "nessie.bronze.pdf_pages"):
         print(json.dumps({"status": "bronze_table_not_created_yet", "run_id": run_id}))
@@ -190,8 +210,8 @@ def _silver(spark: SparkSession, run_id: str) -> tuple[int, int, int]:
     )
     return (
         _merge(spark, pages, "nessie.silver.pdf_pages", "page_extract_id"),
-        _merge(spark, blocks, "nessie.silver.text_blocks", "block_id"),
-        _merge(spark, table_rows, "nessie.silver.table_rows", "row_id"),
+        _merge_children(spark, blocks, "nessie.silver.text_blocks", "block_id", pages.select("page_extract_id")),
+        _merge_children(spark, table_rows, "nessie.silver.table_rows", "row_id", pages.select("page_extract_id")),
     )
 
 

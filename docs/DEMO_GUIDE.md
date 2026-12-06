@@ -4,7 +4,7 @@
 
 Trình bày kiến trúc crawl → OCR → Bronze → Silver → Gold ở mức tổng quan. Phần chạy trực tiếp bắt đầu tại Silver vì SSC hiện không ổn định và OCR toàn bộ PDF không phù hợp thời lượng demo. Nói rõ phạm vi: đây là replay transform với dữ liệu Silver đã có, không phải lượt crawl/OCR trực tiếp. Nguồn thực tế của từng fact vẫn nằm trong source_uri/data_origin.
 
-Thứ tự màn hình: Airflow Graph → log task Spark + terminal Kubernetes → bản ghi Gold trong log → notebook/Power BI. Một lượt mặc định cập nhật 4 công ty, thường khoảng một phút trên máy hiện tại, không cần GPU.
+Thứ tự màn hình: Airflow Graph → log task Spark + terminal Kubernetes → bản ghi Gold trong log → notebook/Power BI. Một lượt mặc định xử lý 4 công ty, không cần GPU. Rules mới ngày 06/12/2026 chưa được chạy lại trên máy; thời gian các lượt cũ ở dưới chỉ là bằng chứng lịch sử.
 
 ## 1. Chuẩn bị trước buổi demo
 
@@ -26,12 +26,12 @@ Giữ `collect_financial_disclosures` và `financial_lakehouse_pipeline` ở tr�
 Nếu cần build lại code Spark, dùng Dockerfile duy nhất:
 
 ```powershell
-docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.3 spark
-k3d image import big-data-capstone/spark-bronze:0.3.3 --cluster big-data-capstone
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.4.0 spark
+k3d image import big-data-capstone/spark-bronze:0.4.0 --cluster big-data-capstone
 docker compose up -d --no-deps airflow
 ```
 
-Image nền .37 phải có local. Máy mới dùng `docker build -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.3.3 spark` để build cả dependencies; cần mạng và wheel Paddle tương thích. Lượt kiểm chứng này đã chạy đường build nhanh từ image nền, không build lại toàn bộ OCR dependencies từ đầu. Airflow và EDA giữ requirements riêng; Spark dùng `spark/requirements.txt` và `spark/pom.xml`.
+Image nền .37 phải có local. Máy mới dùng `docker build -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.4.0 spark` để build cả dependencies; cần mạng và wheel Paddle tương thích. Lượt kiểm chứng này đã chạy đường build nhanh từ image nền, không build lại toàn bộ OCR dependencies từ đầu. Airflow và EDA giữ requirements riêng; Spark dùng `spark/requirements.txt` và `spark/pom.xml`.
 
 Thiết kế một Dockerfile nhiều stage dựa trên [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/). Stage runtime dùng lại phần copy code cho cả build đầy đủ và build nhanh.
 
@@ -65,7 +65,7 @@ CLI tương đương (mỗi lần cần run-id mới):
 docker compose exec airflow airflow dags trigger financial_transform_demo
 ```
 
-Script giới hạn tối đa 10 ticker, báo cáo hợp nhất VND theo năm; mặc định dùng 4 ticker và đọc thêm năm trước để tính ROA/ROE. Cần có sẵn Gold baseline của những ticker/kỳ đó. Nếu baseline không đủ hoặc tỷ số tính lại lệch baseline, job sẽ báo lỗi trước bước MERGE.
+Script dùng chung rules với luồng đầy đủ; mặc định 4 ticker và năm 2025. Đọc lịch sử Silver để tính số dư đầu kỳ và YoY; chỉ ghi năm đích và năm tiếp theo phụ thuộc. Không yêu cầu có Gold baseline. Khác biệt tài chính hợp lệ được tính lại; xung đột nguồn hoặc đối soát failed được giữ trạng thái chặn và tỷ số null. Lượt chạy mới có thể đổi kết quả khi áp rules mới, không được cam kết giữ nguyên mọi giá trị của phiên bản trước.
 
 ## 4. Quan sát Spark và Kubernetes khi task đang chạy
 
@@ -86,12 +86,10 @@ Trong log, tìm các dòng `TRANSFORM_DEMO`:
 
 | Event | Nội dung cần trình bày |
 |---|---|
-| `silver_inputs` | Đọc 2 năm, lọc ticker/kỳ/loại báo cáo, chỉ lấy fact có số và trạng thái phù hợp; chọn nguồn theo priority và vị trí |
-| `accounting_checks` | Kiểm tra tài sản = nợ + vốn với dung sai; không điền số để ép pass |
 | `gold_values` | Tính lại current/quick/cash, nợ, margins, ROA/ROE và CFO từ đầu vào Silver |
-| `completed` | MERGE theo feature_id, số dòng trước/sau, snapshot trước/sau, số dòng cập nhật và số dòng trùng thêm |
+| `completed` | MERGE theo feature_id, số dòng trước/sau, snapshot trước/sau, số dòng xử lý |
 
-Những phép transform được chạy thật trong Spark: filter, Window row_number khử trùng, groupBy tổng hợp, lag lấy năm trước, Decimal ratio, quy tắc áp dụng theo ngành và Iceberg MERGE. Nguồn và định danh fact được giữ; run-id và processed_at cập nhật cho 4 dòng feature.
+Những phép transform được chạy thật trong Spark: filter, Window row_number khử trùng, groupBy tổng hợp, join lịch sử theo đúng ngày đầu/cuối kỳ, Decimal ratio, quy tắc áp dụng theo ngành và Iceberg MERGE. Fact nguồn được giữ; feature dùng khóa nghiệp vụ ổn định và cập nhật cả nguồn, quality, tỷ số và YoY. Feature_id cũ được đối chiếu theo grain khi chuyển đổi sang khóa mới.
 
 Để xem cấu hình và tài nguyên:
 
@@ -105,7 +103,7 @@ kubectl --context k3d-big-data-capstone -n big-data-capstone top pod $demoPod
 
 Spark demo mặc định chạy `local[1]` bên trong một pod Kubernetes để tiết kiệm tài nguyên. `mode=distributed` chạy driver của task cộng một executor pod. Xem raw số đo ở `docs/benchmarks/transform_benchmark.json`; không mô tả lượt demo local là chạy phân tán nhiều executor.
 
-## 5. Chứng minh kết quả khi đầu vào không đổi
+## 5. Bằng chứng lịch sử trước lần thay đổi rules
 
 Kết quả của lượt kiểm chứng đầu:
 
@@ -118,7 +116,7 @@ Kết quả của lượt kiểm chứng đầu:
 
 Giải thích: đầu vào không đổi thì kết quả tài chính không nên đổi. Lượt chạy mới được chứng minh bằng log thực thi, processed_at/run-id và snapshot Iceberg mới. Không cần thêm dữ liệu giả hoặc tăng số dòng để làm kết quả trông khác đi.
 
-Trigger lại cùng cấu hình để trình bày tính idempotent: vẫn 990 dòng, cùng tỷ số, thêm một snapshot mới và không nhân bản feature. Có thể so sánh log hai lượt từ Airflow. Iceberg giữ các file/snapshot cũ, vì vậy không dùng số file Parquet trong MinIO console làm số dòng hiện tại.
+Các số này thuộc phiên bản rules cũ. Sau khi áp rules mới, ghi nhận lại kết quả và snapshot; chỉ so tính idempotent giữa các lượt dùng cùng phiên bản rules và cùng đầu vào. Có thể so sánh log hai lượt từ Airflow. Iceberg giữ các file/snapshot cũ, vì vậy không dùng số file Parquet trong MinIO console làm số dòng hiện tại.
 
 Đã kiểm chứng lượt thứ hai `verify-idempotent-demo-20261204`: thành công trong khoảng 44 giây, cập nhật cùng 4 dòng, tổng vẫn 990. Snapshot chuyển từ `2867033202807542951` sang `6872887961615527938`; các tỷ số giữ nguyên. Hai pod kiểm chứng đều kết thúc Succeeded.
 
