@@ -55,7 +55,7 @@ This report presents the design and implementation of a financial data lakehouse
 
 The central engineering problem is to turn document-level observations into comparable financial facts. The transformation pipeline reconstructs table context across pages, identifies reporting periods and consolidation scope, parses monetary values, applies a versioned financial taxonomy, preserves source lineage, and constructs company-period features. Accounting checks and explicit missing-data rules prevent incomplete or ambiguous observations from silently becoming valid financial indicators.
 
-The report follows the movement of data from retained document observations to typed financial facts and company-period indicators. It explains context reconstruction, monetary normalisation, statement-aware mapping, coherent report selection, accounting quality gates, and guarded feature calculation. Storage commits, recovery boundaries, and admission control connect these financial rules to a practical batch-processing architecture.
+The report follows the data from disclosure discovery on the State Securities Commission of Vietnam (SSC) portal to PDF extraction, typed financial facts, and company-period indicators. Native PDF text and optical character recognition (OCR) supply the page observations used for context reconstruction, monetary normalisation, and statement-aware mapping. Storage commits, recovery boundaries, and admission control connect these steps to a recoverable batch process.
 \end{abstract}
 \clearpage
 \setcounter{tocdepth}{2}
@@ -215,8 +215,13 @@ The original incremental DAG admits four PDFs by default and applies a cumulativ
 \section{Financial Disclosure Collector Design}
 The collector translates an external disclosure source into retained objects and manifest records. Its purpose is to make downstream processing independent of the original website once the source documents have been stored.
 
+\subsection{Crawling the SSC Disclosure Portal}
+The SSC search view uses Oracle ADF. Its disclosure table is rendered in the browser, and document downloads are triggered by row actions. The Airflow collector opens the search view in headless Chromium through Playwright and waits for the download controls. It identifies financial reports using matching terms in the listing, extracts the ticker, title, and publication date, and retains the original row position so each selected report is downloaded through the corresponding control.
+
+The collector traverses the listing within the configured date and download limits and reuses attachments that already have a registered object URI. It saves each new download to a temporary file, checks the PDF signature and the 50 MiB size limit, and computes a SHA-256 checksum. The checksum identifies the downloaded bytes. A separate stable identifier describes the disclosure using its source context, ticker, title, and publication date or listing text. Download errors are retained with the record for investigation or retry.
+
 \paragraph*{Document Registration Strategy.}
-Each disclosure is associated with its source, company ticker when known, publication time, title, and retained object URIs. File identity and source identity serve different purposes: one disclosure can contain several documents, and the same content can be encountered through different attempts. Extraction therefore retains both disclosure-level and document-level identifiers.
+After processing a listing page, the collector uploads available PDFs and upserts each disclosure by its identifier. The MinIO object key contains the source, ticker, disclosure identifier, and file name. The PostgreSQL manifest stores the source URL, publication time, report type, listing metadata, and attachment details including object URI, size, and checksum. Spark uses the object URI to open the PDF and carries the issuer and source metadata into Bronze.
 
 Registration is not analytical acceptance. A downloaded PDF is eligible for extraction, but its contents still require structural interpretation, numeric parsing, unit recognition, and validation.
 
@@ -226,7 +231,7 @@ Collection and processing are decoupled by persistent storage. The extractor rea
 Selection is bounded by document count and cumulative raw bytes. A transaction-level advisory lock prevents concurrent selection transactions from reserving the same budget. Successful bytes and recent running reservations contribute to admission. A selected batch is not a request to load all selected PDFs into one Python worker at once.
 
 \paragraph*{Observed Behaviour.}
-External collection can be interrupted by website or connection failures. Retained documents and committed analytical snapshots remain usable in that situation. Financial transformation can reuse existing Silver input independently of source availability. Retaining inputs also makes it possible to change financial rules without collecting and extracting every document again.
+If the expected disclosure controls are missing, the collector raises a source-layout error with diagnostic context. Airflow permits two retries at five-minute intervals. Previously committed manifest records can be reused in a later crawl. When the portal is unavailable, saved PDFs remain available for extraction, while committed Bronze or Silver rows supply input for downstream transformations.
 
 \section{Lakehouse Storage Design and Internal Mechanics}
 
@@ -273,15 +278,23 @@ The Bronze schema contains document identity, URI, page number, extraction metho
 
 \section{Spark Batch Processing Design}
 
-\subsection{Bronze-to-Silver Ingestion}
-The structural transformation reads Bronze records for a processing run and produces page, block, and table-row relations. Nested arrays are expanded using Spark expressions, and stable identifiers preserve their source-page relationship.
+\subsection{PDF Extraction and OCR into Bronze}
+Spark opens the PDF from MinIO and selects an extraction method independently for each page. PyMuPDF first reads the native text layer. With at least 50 characters after trimming, the worker retains the native text, span coordinates, and any tables found by PyMuPDF. A separate table extraction status records the outcome because readable text can coexist with incomplete table structure.
 
-Native extraction is preferred when a page contains a usable text layer. The implemented threshold is 50 native text characters. Pages below it can use Vietnamese OCR for text and a structure model for layout and tables. Models are created lazily inside the Python worker, and the container extraction path uses CPU. This reduces unnecessary OCR work but does not guarantee that every page above the threshold has a reliable layout.
+Below that threshold, the worker renders the page to a temporary image at a configurable resolution with a default of 100 dpi. PaddleOCR recognises Vietnamese text and returns text blocks with bounding boxes and confidence scores. PP-Structure detects table regions and returns HTML, which the worker parses into ordered rows and cells. The worker converts OCR coordinates from pixels to PDF points and removes the temporary image after inference. Both models run on CPU in the Spark container and are initialised when the worker reaches its first OCR page.
+
+Each Bronze row represents one page and carries its source URI, file checksum, ticker, page number, extraction method, raw text, ordered blocks, table rows, and extraction status. The page identifier combines the disclosure identifier, object URI, page number, and extractor version. Recognition confidence describes the OCR result. Silver must still recover the financial statement context, header, period, and units before treating a cell as a usable financial fact.
 
 Bronze extraction processes one document in a Spark job and commits its pages before moving to the next document. The worker still reads that PDF's bytes and renders pages, so a document is a failure boundary rather than a strict memory bound.
 
 \paragraph*{Source-Processor Coordination.}
 The manifest determines which objects may be admitted. Spark performs extraction or transformation, and a successful table write is followed by the document status update. An extraction error stops the batch conservatively, leaving unattempted work retryable. Earlier document commits need not be discarded because a later document failed.
+
+\paragraph*{Recorded Processing Coverage.}
+The 6 December 2026 inventory records 2,460 raw PDFs in MinIO, totalling 21.68 GB. The first processed package contributes 615 documents and 23,543 Bronze page rows. Four additional documents from small runs bring Bronze to 619 distinct document URIs and 23,549 page rows. These counts cover the native and OCR extraction paths. Three packages remain outside the recorded ingestion, and financial fact coverage is measured separately from page extraction.
+
+\subsection{Bronze-to-Silver Ingestion}
+The structural transformation reads Bronze records for a processing run and produces page, block, and table-row relations. Nested arrays are expanded using Spark expressions, and stable identifiers preserve their source-page relationship.
 
 \subsection{Batch Execution}
 Spark transformations construct a lazy computation plan. Actions such as counting, collection, and writing trigger execution. Partitions are scheduled as tasks; joins, ordered windows, and grouping can require data exchange. Adding a pod does not automatically split a serial extraction function into parallel document processing~\cite{spark-rdd,spark-sql}.
@@ -536,7 +549,7 @@ The original incremental DAG has the following dependency sequence:
 The processing-run context links admitted documents to the transformation of their retained extraction results. Exploratory analysis is not part of this commit chain.
 
 \paragraph*{Transformation Revision and Evidence Boundary.}
-The following rules describe the source revision of 6 December 2026. They replace separate feature-calculation policies with one shared transformation. The retained numerical dataset predates this revision and has not been regenerated under the revised rules. Its counts describe the recorded snapshot rather than a completed backfill of the new semantics.
+The following rules describe the shared transformation revision of 6 December 2026. The revision was exercised on a bounded set of retained Bronze pages and on the 2025 features of four issuers. The analytical snapshot includes historical rows from earlier runs. A full backfill with the revised rules remains outstanding.
 
 \paragraph*{Step 1: Select Eligible Financial Observations.}
 The input is the current Silver fact relation, including facts committed by earlier processing runs. Admission requires issuer, known reporting scope, currency, concept, normalised value, and usable period context. Primary-statement actuals are selected separately from notes, plans, and comparative columns. Document processing order is not a join condition: balance, income, and cash-flow documents can arrive in different batches.
@@ -652,7 +665,7 @@ The pool governs only tasks configured to use it. Direct external submissions ar
 \item OCR and layout recovery are sensitive to source quality, merged cells, omitted columns, and statement transitions.
 \item Conservative section and layout guards deliberately leave some OCR context unresolved; repeated child labels still need a validated account hierarchy.
 \item Alias coverage remains incomplete, and broader mapping does not independently establish financial accuracy.
-\item The revised shared transformation is implemented in source but has not yet been deployed or backfilled over the retained analytical snapshot. Complete as-of reporting and formally identified restatement editions remain additional work.
+\item The revised shared transformation was exercised on bounded inputs. A full backfill, complete as-of reporting, and formally identified restatement editions remain additional work.
 \item Banks and securities companies need additional validated sector-specific indicators.
 \item Per-document commits do not impose a hard page-chunk memory bound.
 \item Manifest leases, pool slots, and storage commits are not one distributed transaction or an adaptive RAM controller.
