@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import json
 from datetime import timedelta
 
 import pendulum
@@ -16,7 +17,7 @@ from kubernetes.client.rest import ApiException
 
 
 NAMESPACE = os.getenv("SPARK_K8S_NAMESPACE", "big-data-capstone")
-SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.4.0")
+SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.4.1")
 LAKEHOUSE_BUCKET = os.getenv("LAKEHOUSE_BUCKET", "big-data-capstone-lakehouse")
 KUBECONFIG_FILE = os.getenv("KUBECONFIG_FILE", "/opt/airflow/.kube/config")
 BRONZE_LIMIT = int(os.getenv("SPARK_BRONZE_BATCH_SIZE", "4"))
@@ -47,17 +48,21 @@ def _spark_arguments(application: str, entrypoint: str, extra_args: list[str]) -
         "--conf", "spark.kubernetes.executor.label.app=financial-lakehouse",
         "--conf", "spark.kubernetes.driver.request.cores=500m",
         "--conf", "spark.kubernetes.driver.limit.cores=2",
-        "--conf", "spark.kubernetes.driver.request.memory=1g",
-        "--conf", "spark.kubernetes.driver.limit.memory=2g",
+        "--conf", "spark.driver.memory=2g",
+        "--conf", "spark.driver.memoryOverhead=1g",
+        "--conf", "spark.sql.shuffle.partitions=4",
+        "--conf", "spark.default.parallelism=2",
+        "--conf", "spark.sql.adaptive.enabled=true",
+        "--conf", "spark.task.maxFailures=4",
         "--conf", "spark.executor.instances=1",
         "--conf", "spark.python.worker.reuse=false",
         "--conf", "spark.executor.cores=1",
         "--conf", "spark.executor.memory=2g",
         "--conf", "spark.kubernetes.executor.request.cores=500m",
         "--conf", "spark.kubernetes.executor.limit.cores=2",
-        "--conf", "spark.kubernetes.executor.request.memory=2560Mi",
-        "--conf", "spark.kubernetes.executor.limit.memory=3g",
+        "--conf", "spark.executor.memoryOverhead=1g",
         "--conf", f"spark.kubernetes.driverEnv.LAKEHOUSE_BUCKET={LAKEHOUSE_BUCKET}",
+        "--conf", f"spark.kubernetes.driverEnv.SPARK_APP_NAME={application}",
         "--conf", f"spark.executorEnv.LAKEHOUSE_BUCKET={LAKEHOUSE_BUCKET}",
         "--conf", "spark.kubernetes.driverEnv.MINIO_REGION=us-east-1",
         "--conf", "spark.executorEnv.MINIO_REGION=us-east-1",
@@ -92,6 +97,43 @@ def _spark_arguments(application: str, entrypoint: str, extra_args: list[str]) -
     return args
 
 
+class SparkApplicationPodOperator(KubernetesPodOperator):
+    """Give each submission attempt its own driver while retaining the data run ID."""
+    def execute(self, context):
+        run_conf = context['dag_run'].conf or {}
+        if self.task_id == 'spark_bronze_extract' and run_conf.get('replay_bronze') is True:
+            if not run_conf.get('processing_run_id'):
+                raise AirflowException('replay_bronze requires the processing_run_id of retained Bronze pages')
+            context['ti'].xcom_push(key='driver_pod_name', value=None)
+            print(json.dumps({'stage':'bronze_reused','processing_run_id':run_conf['processing_run_id'],
+                'note':'Extraction skipped explicitly; downstream reads the retained Bronze run'}))
+            return
+        prefix = "spark.kubernetes.driver.pod.name="
+        args = list(self.arguments)
+        for index, value in enumerate(args):
+            if value.startswith(prefix):
+                driver = value[len(prefix):] + f"-a{context['ti'].try_number}"
+                args[index] = prefix + driver
+                context['ti'].xcom_push(key="driver_pod_name", value=driver)
+                break
+        self.arguments = args
+        result = super().execute(context)
+        # spark-submit can exit zero while the remote Python driver failed.
+        # Raise in the submission task so its retry creates a fresh application.
+        pod = _read_spark_driver(driver)
+        if pod is None or pod.status.phase != 'Succeeded':
+            reasons = [s.state.terminated.reason for s in (pod.status.container_statuses or [])
+                       if s.state and s.state.terminated] if pod else []
+            raise AirflowException(f'Spark driver {driver} did not succeed: {reasons or (pod.status.phase if pod else "not found")}')
+        return result
+
+
+def _resolve_driver_name(pod_name, submit_task_id, context):
+    if submit_task_id:
+        return context['ti'].xcom_pull(task_ids=submit_task_id, key='driver_pod_name') or pod_name
+    return pod_name
+
+
 def _read_spark_driver(pod_name: str):
     config.load_kube_config(config_file=KUBECONFIG_FILE, context="k3d-big-data-capstone")
     api = client.CoreV1Api()
@@ -103,7 +145,10 @@ def _read_spark_driver(pod_name: str):
         raise
 
 
-def _spark_driver_succeeded(pod_name: str) -> bool:
+def _spark_driver_succeeded(pod_name: str, submit_task_id=None, **context) -> bool:
+    if submit_task_id == 'spark_bronze_extract' and (context['dag_run'].conf or {}).get('replay_bronze') is True:
+        return True
+    pod_name = _resolve_driver_name(pod_name, submit_task_id, context)
     pod = _read_spark_driver(pod_name)
     if pod is None or pod.status is None:
         return False
@@ -116,7 +161,10 @@ def _spark_driver_succeeded(pod_name: str) -> bool:
     return False
 
 
-def _delete_successful_spark_driver(pod_name: str) -> None:
+def _delete_successful_spark_driver(pod_name: str, submit_task_id=None, **context) -> None:
+    if submit_task_id == 'spark_bronze_extract' and (context['dag_run'].conf or {}).get('replay_bronze') is True:
+        return
+    pod_name = _resolve_driver_name(pod_name, submit_task_id, context)
     pod = _read_spark_driver(pod_name)
     if pod is None or pod.status is None or pod.status.phase != "Succeeded":
         return
@@ -128,7 +176,8 @@ def _release_failed_bronze_reservations(context) -> None:
     ts_nodash = context.get("ts_nodash")
     if not ts_nodash:
         raise AirflowException("Airflow task context did not contain ts_nodash")
-    run_id = f"{ts_nodash}_lakehouse"
+    dag_run = context.get("dag_run")
+    run_id = ((dag_run.conf or {}).get("processing_run_id") if dag_run else None) or f"{ts_nodash}_lakehouse"
     hook = PostgresHook(postgres_conn_id=POSTGRES_CONN_ID)
     connection = hook.get_conn()
     try:
@@ -176,7 +225,7 @@ COMMON = {
 @dag(
     dag_id="financial_lakehouse_pipeline",
     description="Incrementally process manifest PDFs through Bronze, Silver and Gold Iceberg layers",
-    schedule="0 * * * *",
+    schedule=os.getenv("LAKEHOUSE_SCHEDULE") or None,
     start_date=pendulum.datetime(2026, 1, 1, tz="Asia/Ho_Chi_Minh"),
     catchup=False,
     max_active_runs=1,
@@ -188,7 +237,7 @@ def financial_lakehouse_pipeline():
     run_id = "{{ (dag_run.conf or {}).get('processing_run_id') or (ts_nodash + '_lakehouse') }}"
     bronze_app = "lakehouse-bronze-{{ ts_nodash | lower }}"
     transform_app = "lakehouse-transform-{{ ts_nodash | lower }}"
-    bronze = KubernetesPodOperator(
+    bronze = SparkApplicationPodOperator(
         task_id="spark_bronze_extract",
         name="lakehouse-bronze",
         arguments=_spark_arguments(
@@ -206,6 +255,7 @@ def financial_lakehouse_pipeline():
         task_id="wait_for_spark_bronze",
         python_callable=_spark_driver_succeeded,
         op_args=[bronze_app],
+        op_kwargs={"submit_task_id": "spark_bronze_extract"},
         on_retry_callback=_release_failed_bronze_reservations,
         on_failure_callback=_release_failed_bronze_reservations,
         mode="reschedule",
@@ -216,8 +266,9 @@ def financial_lakehouse_pipeline():
         task_id="clean_spark_bronze_driver",
         python_callable=_delete_successful_spark_driver,
         op_args=[bronze_app],
+        op_kwargs={"submit_task_id": "spark_bronze_extract"},
     )
-    transform = KubernetesPodOperator(
+    transform = SparkApplicationPodOperator(
         task_id="spark_silver_gold_transform",
         name="lakehouse-transform",
         arguments=_spark_arguments(
@@ -230,6 +281,7 @@ def financial_lakehouse_pipeline():
         task_id="wait_for_spark_transform",
         python_callable=_spark_driver_succeeded,
         op_args=[transform_app],
+        op_kwargs={"submit_task_id": "spark_silver_gold_transform"},
         mode="reschedule",
         poke_interval=15,
         timeout=259200,
@@ -238,6 +290,7 @@ def financial_lakehouse_pipeline():
         task_id="clean_spark_transform_driver",
         python_callable=_delete_successful_spark_driver,
         op_args=[transform_app],
+        op_kwargs={"submit_task_id": "spark_silver_gold_transform"},
     )
     bronze >> wait_bronze >> clean_bronze >> transform >> wait_transform >> clean_transform
 

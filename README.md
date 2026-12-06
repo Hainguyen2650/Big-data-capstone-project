@@ -168,7 +168,11 @@ EDA/Power BI là bước độc lập, **không nằm trong DAG hoặc phép tí
 | Vì sao chạy lại không tăng dòng? | Khóa nghiệp vụ ổn định, MERGE cập nhật. Run-id chỉ để truy vết; snapshot mới vẫn ghi nhận lượt xử lý. |
 | Gold phục vụ sức khỏe tài chính thế nào? | Kết hợp thanh khoản, nợ, sinh lời, hiệu quả vốn, dòng tiền và xu hướng; đọc cùng ngành, kỳ và quality, chưa biến thành xếp hạng tín dụng đã kiểm định. |
 
-**Trạng thái cập nhật 06/12/2026:** bộ transform mới nằm trong mã nguồn, image đích `0.4.0`; Docker đang tắt nên chưa build/deploy hoặc backfill Silver/Gold bằng rules mới. Các số đếm dataset, biểu đồ và số đo bên dưới vẫn là snapshot/lượt chạy đã ghi nhận trước đó. Không chạy thêm test hoặc benchmark trong đợt chỉnh sửa này.
+**Trạng thái cập nhật 06/12/2026:** đã build/import image `0.4.1`, chạy thành công Silver → Gold cho FPT/HPG/VNM/ACB năm 2025 và replay DAG đầy đủ từ 3 trang Bronze đã lưu. Cả 6 task của run `manual-bronze-replay-20261206` thành công. Benchmark 1/2 executor đã hoàn tất 4 lượt. Đây là các lượt xử lý có giới hạn, chưa backfill toàn bộ dataset bằng rules mới. Báo cáo LaTeX/PDF không thay đổi trong đợt này.
+
+Xem [dữ liệu và vận hành](docs/DATA_AND_OPERATIONS.md) để biết số pod/partition, quan hệ bản ghi thật, retry và các bước khởi động thủ công. [Inventory hiện hành](docs/data_inventory.json) phân biệt **4 × 615 = 2.460 tài liệu nguồn** với **615 tài liệu OCR gói 1 → 23.543 dòng trang**. Tổng Bronze hiện có 619 URI tài liệu/23.549 trang, gồm thêm bốn tài liệu nhỏ; ba gói OCR còn lại chưa được nạp.
+
+Benchmark mới cùng image/rules: trung vị **125,52 s với 1 executor**, **148,31 s với 2 executor**; mỗi executor một core, shuffle 4. Workload nhỏ nên hai executor chậm hơn 18,16%. Các lượt đều chọn 481 quan sát lịch sử từ 12.868 fact Silver của bốn ticker, ghi 4 feature, tổng Gold giữ 990. Số liệu thô và giới hạn phép đo ở [executor benchmark](docs/benchmarks/executor_benchmark_20261206.json); không so trực tiếp với benchmark rules cũ dưới đây.
 
 ## Backpressure và quản lý tài nguyên
 
@@ -199,7 +203,7 @@ DAG gốc đặt `spark.kubernetes.submission.waitAppCompletion=true` để task
 
 Hai pod ở đây chỉ có **một executor**, không phải hai worker. Có thêm JVM, kết nối mạng, đăng ký executor và trao đổi shuffle giữa tiến trình; dữ liệu nhỏ có thể chậm hơn. Các node k3d vẫn chia sẻ cùng máy/WSL, nên không tạo thêm CPU/RAM vật lý. Muốn so khả năng scale-out thực sự cần nhiều executor, nhiều partition đủ lớn và máy đáp ứng tổng tài nguyên. Xem [Spark Kubernetes](https://spark.apache.org/docs/3.5.7/running-on-kubernetes.html).
 
-## Benchmark transform có đo thực tế
+## Benchmark lịch sử: local so với 1 executor (rules cũ)
 
 Sáu lượt chạy tuần tự ngày 04/12/2026, ba lượt mỗi mode, đảo thứ tự mode giữa các vòng. Cùng 4 ticker/năm 2025, cùng 100 fact Silver đầu vào → 90 fact được chọn → 4 dòng Gold cập nhật; tổng Gold giữ 990 và mọi tỷ số khớp baseline. Không nhân bản dữ liệu để làm workload lớn giả tạo.
 
@@ -214,48 +218,49 @@ Máy đo: i5-12500H, RAM khoảng 15,8 GiB; cấu hình WSL được ghi nhận 
 
 `kubectl top` được lấy mẫu khoảng 5 giây/lần, một lượt local không có mẫu; các số max quan sát không phải peak RSS/WSL. Không dùng benchmark 100 fact để ước tính thời gian OCR 20 GB. Chưa có stress benchmark OCR/backlog dài hạn. Raw run-id, snapshot, event, pod và mẫu RAM ở [transform_benchmark.json](docs/benchmarks/transform_benchmark.json).
 
-Chạy lại **6 job nhỏ, tuần tự**, có ghi thật vào 4 dòng Gold:
+Script hiện tại so sánh **1 với 2 executor**, chạy tuần tự và ghi thật vào bốn dòng Gold; không tái tạo workload rules cũ trên đây:
 
 ```powershell
-python spark/benchmark_transform.py --repeats 3
+python spark/benchmark_transform.py --executors 1,2 --repeats 2 --shuffle-partitions 4 --output docs/benchmarks/executor_benchmark_new.json
 ```
 
 Phân tích cơ chế dựa trên [Spark performance tuning](https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html), [Airflow pools](https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/pools.html) và [Iceberg writes](https://iceberg.apache.org/docs/latest/spark-writes/).
 
 ## Dataset phân tích hiện có
 
-Snapshot gần nhất: 365.847 ô số Silver, 357.779 fact Gold (34.584 fact mapped taxonomy và 323.195 fact giữ mã nhãn nguồn); 100 ticker; 990 bản ghi công ty/năm thuộc 2016–2025. Độ phủ giai đoạn 2022–2025 đạt 100 ticker mỗi năm. Có 608 bản ghi đủ 12 tỷ số doanh nghiệp; ngân hàng được đánh giá theo số chỉ số phù hợp thay vì buộc đủ 12.
+Inventory Iceberg hiện hành: **370.393 ô số Silver**, **357.779 fact Gold**, **990 feature công ty/kỳ**, 100 ticker thuộc 2016–2025. Gold còn có 2.986 dòng validation, 619 dòng document quality và 510 dòng extraction profile. Xem [số đếm trực tiếp](docs/data_inventory.json). Export EDA trước đó ghi nhận 34.584 fact mapped taxonomy, 323.195 fact giữ mã nhãn nguồn và 608 feature đủ 12 tỷ số; đó là số liệu export cũ, không phải kết quả backfill toàn bộ bằng rules hiện tại. Ngân hàng dùng bộ chỉ số áp dụng riêng.
 
-Các số đếm fact và đối soát được ghi tự động ở [structured_summary.json](eda/data/structured_summary.json). Đây là số đếm nguồn và phép kiểm tra, không đồng nghĩa mọi nhãn đã map hay mọi báo cáo đã được xác minh độc lập. Xem [EDA summary](eda/data/structured_eda_summary.json), [notebook phân tích Gold](eda/02_structured_gold_financial_health.ipynb) và thư mục `eda/output/`.
+Các số đếm của export cũ ở [structured_summary.json](eda/data/structured_summary.json), còn inventory trực tiếp hiện hành ở [data_inventory.json](docs/data_inventory.json). Đây là số đếm nguồn và phép kiểm tra, không đồng nghĩa mọi nhãn đã map hay mọi báo cáo đã được xác minh độc lập. Xem [EDA summary](eda/data/structured_eda_summary.json), [notebook phân tích Gold](eda/02_structured_gold_financial_health.ipynb) và thư mục `eda/output/`.
 
 ## Khởi động
 
 Yêu cầu: Docker Desktop Linux containers, kubectl/k3d, Python 3.10+; MinIO và PostgreSQL có endpoint trong `airflow/.env`. Không commit credentials. Cluster dùng `k3d-big-data-capstone`.
 
 ```powershell
+docker start stock_market-minio-1
 docker compose up -d airflow
 k3d cluster start big-data-capstone
 kubectl --context k3d-big-data-capstone get nodes
 kubectl --context k3d-big-data-capstone -n big-data-capstone get pods
 ```
 
-Airflow: http://localhost:8081. Collector `collect_financial_disclosures` và `financial_lakehouse_pipeline` xử lý PDF qua Bronze, Silver và Gold. Hiện hai DAG này được pause để demo không phát sinh crawl/OCR dài; chạy thủ công `financial_transform_demo` để xử lý Silver → Gold. Dataset phân tích hiện có nằm trong warehouse, nguồn được xác định qua `source_uri` và `data_origin`. Công cụ nạp bổ sung đã được gỡ khỏi repo; bản clone này không tái tạo lại dataset đó từ đầu.
+Airflow: http://localhost:8081; MinIO console: http://localhost:9101. Collector `collect_financial_disclosures` vẫn pause. Hai DAG xử lý `financial_lakehouse_pipeline` và `financial_transform_demo` đặt `schedule=None`, chỉ chạy khi Trigger. Airflow dùng LocalExecutor, parallelism 2; pool `lakehouse_spark` một slot ngăn hai Spark application chạy đồng thời qua các DAG. Tạo pool bằng `docker compose exec airflow airflow pools set lakehouse_spark 1 "One active Spark application"`. Dataset phân tích nằm trong warehouse, giữ `source_uri` và `data_origin`; clone repo không tự tái tạo dataset/volume máy cũ. Cách replay Bronze không OCR lại và JSON Trigger hai executor nằm trong [hướng dẫn vận hành](docs/DATA_AND_OPERATIONS.md#4-khởi-động-và-chạy-thủ-công).
 
 ### Build image và cấu hình runtime
 
 Khi đã có image nền local, dùng Docker trực tiếp:
 
 ```sh
-docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.2.37 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.4.0 spark
-k3d image import big-data-capstone/spark-bronze:0.4.0 --cluster big-data-capstone
+docker build --target runtime --build-arg SPARK_BASE_IMAGE=big-data-capstone/spark-bronze:0.3.3 -f spark/Dockerfile -t big-data-capstone/spark-bronze:0.4.1 spark
+k3d image import big-data-capstone/spark-bronze:0.4.1 --cluster big-data-capstone
 ```
 
-Compose đặt image đích `SPARK_IMAGE=big-data-capstone/spark-bronze:0.4.0`; cần build/import trước khi trigger. Dockerfile Spark thống nhất hai chế độ: bỏ build-arg để build đầy đủ từ stage dependencies, hoặc truyền image nền để cập nhật code nhanh. `spark/requirements.txt` giữ thư viện Python, `spark/pom.xml` giữ thư viện Java; Airflow và EDA có requirements riêng để tránh xung đột. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig phù hợp namespace và endpoint đang chạy. Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
+Compose đặt image đích `SPARK_IMAGE=big-data-capstone/spark-bronze:0.4.1`; cần build/import trước khi trigger. Dockerfile Spark thống nhất hai chế độ: bỏ build-arg để build đầy đủ từ stage dependencies, hoặc truyền image nền để cập nhật code nhanh. `spark/requirements.txt` giữ thư viện Python, `spark/pom.xml` giữ thư viện Java; Airflow và EDA có requirements riêng để tránh xung đột. Máy mới cần cấu hình Secret `bronze-runtime` và kubeconfig phù hợp namespace và endpoint đang chạy. Repo dùng lệnh Docker/kubectl, không kèm script PowerShell.
 
 ### EDA và Power BI
 
 ```powershell
-docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.4.0 /workspace/spark/download_structured_results.py
+docker run --rm --env-file airflow/.env -v "${PWD}:/workspace" --entrypoint python3 big-data-capstone/spark-bronze:0.4.1 /workspace/spark/download_structured_results.py
 pip install -r eda/requirements.txt
 jupyter notebook eda/02_structured_gold_financial_health.ipynb
 ```

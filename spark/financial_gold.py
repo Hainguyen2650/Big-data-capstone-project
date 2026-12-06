@@ -30,7 +30,7 @@ def _ratio(numerator, denominator, positive=False):
     return F.when(ready, numerator.cast('decimal(30,4)') / denominator.cast('decimal(30,4)')).cast('decimal(24,8)')
 
 
-def build_health_features(spark, run_id, tickers=None, year=None):
+def build_health_features(spark, run_id, tickers=None, year=None, on_progress=None):
     """Read current Silver across runs; persist only the requested issuer cohort.
 
     All periods for these issuers are rebuilt: a revised prior balance also
@@ -101,7 +101,10 @@ def build_health_features(spark, run_id, tickers=None, year=None):
 
     selected = selected.persist()
     try:
-        selected.count()
+        selected_count = selected.count()
+        if on_progress:
+            on_progress('silver_inputs', source_rows=source.count(), selected_rows=selected_count,
+                selected_partitions=selected.rdd.getNumPartitions(), tickers=tickers)
         def pivot(frame, keys, metrics):
             return frame.groupBy(*keys).agg(
                 *[F.max(F.when(F.col('canonical_metric') == m, F.col('_value'))).alias(m) for m in metrics],
@@ -253,7 +256,10 @@ def build_health_features(spark, run_id, tickers=None, year=None):
             base = base.where(c('fiscal_year').isin(year, year+1))
         base = base.persist()
         try:
-            base.count()
+            base_count = base.count()
+            if on_progress:
+                on_progress('financial_assembly', feature_rows=base_count, feature_partitions=base.rdd.getNumPartitions(),
+                    quality=[r.asDict() for r in base.groupBy('accounting_status','reliability_status').count().collect()])
             # Keep the selected accounting decisions alongside feature lineage.
             validations = None
             for name, (actual, expected) in checks.items():

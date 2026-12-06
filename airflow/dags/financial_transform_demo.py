@@ -10,15 +10,26 @@ from kubernetes.client import models as k8s
 
 NAMESPACE=os.getenv('SPARK_K8S_NAMESPACE','big-data-capstone')
 KUBECONFIG=os.getenv('KUBECONFIG_FILE','/opt/airflow/.kube/config')
-IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.4.0')
+IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.4.1')
 
 class TransformPodOperator(KubernetesPodOperator):
-    """Use one local pod, or the same client driver plus one Kubernetes executor."""
+    """Use one local pod, or a client driver plus one or two Kubernetes executors."""
     def execute(self, context):
-        mode=(context['dag_run'].conf or {}).get('mode','local')
+        conf_input=context['dag_run'].conf or {}
+        mode=conf_input.get('mode','local')
+        executors=int(conf_input.get('executors',1))
+        partitions=int(conf_input.get('shuffle_partitions',4))
+        if not 1 <= executors <= 2 or not 1 <= partitions <= 128:
+            raise ValueError('executors must be 1 or 2; shuffle_partitions must be 1–128')
         if mode not in ('local','distributed'):
             raise ValueError('mode must be local or distributed')
+        self.arguments=list(self.arguments)
+        self.arguments=[a.replace('spark.sql.shuffle.partitions=4',f'spark.sql.shuffle.partitions={partitions}') for a in self.arguments]
+        self.arguments=['--conf', 'spark.dynamicAllocation.enabled=false',
+            '--conf', 'spark.task.maxFailures=4',
+            '--conf', 'spark.sql.adaptive.coalescePartitions.enabled='+str(conf_input.get('adaptive_coalesce',True)).lower()]+self.arguments
         self.labels['execution_mode']=mode
+        self.labels['executor_count']=str(executors if mode=='distributed' else 0)
         if mode=='distributed':
             args=list(self.arguments)
             index=args.index('--master')
@@ -31,7 +42,7 @@ class TransformPodOperator(KubernetesPodOperator):
                 'spark.kubernetes.driver.pod.name':'$(POD_NAME)',
                 'spark.kubernetes.container.image':IMAGE,
                 'spark.kubernetes.container.image.pullPolicy':'Never',
-                'spark.executor.instances':'1','spark.executor.cores':'1',
+                'spark.executor.instances':str(executors),'spark.executor.cores':'1',
                 'spark.executor.memory':'1g','spark.executor.memoryOverhead':'512m',
                 'spark.kubernetes.executor.request.cores':'500m',
                 'spark.kubernetes.executor.limit.cores':'2',
@@ -39,6 +50,7 @@ class TransformPodOperator(KubernetesPodOperator):
                 'spark.kubernetes.executor.label.app':'financial-transform-demo',
                 'spark.kubernetes.executor.label.demo_run':self.labels['demo_run'],
                 'spark.kubernetes.executor.label.execution_mode':mode,
+                'spark.kubernetes.executor.label.executor_count':str(executors),
                 'spark.executorEnv.HOME':'/tmp/spark-home',
                 'spark.executorEnv.AWS_REGION':'us-east-1',
                 'spark.executorEnv.MINIO_REGION':'us-east-1',

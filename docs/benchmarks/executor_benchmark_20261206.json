@@ -1,0 +1,7477 @@
+{
+  "measured_at_utc": "2026-12-06T13:17:46.049886+00:00",
+  "environment": {
+    "host": "Windows-11-10.0.26300-SP0",
+    "logical_cpus_visible_to_host": 16,
+    "kubernetes_context": "k3d-big-data-capstone",
+    "spark_version": "3.5.7",
+    "airflow_executor_during_trials": "SequentialExecutor",
+    "runtime_change_after_trials": "LocalExecutor with parallelism=2; Spark pool remains one slot. No trial timings were measured after this change."
+  },
+  "workload": {
+    "tickers": [
+      "FPT",
+      "HPG",
+      "VNM",
+      "ACB"
+    ],
+    "year": 2025,
+    "ocr": false,
+    "shuffle_partitions": 4,
+    "adaptive_coalesce": false
+  },
+  "method": "Sequential alternating executor counts, one core per executor, same image/rules/cohort; no cache flush; no dataset replication.",
+  "memory_method": "kubectl top every ~5 s; maximum observed concurrent sum, not true peak or WSL RAM.",
+  "trials": [
+    {
+      "mode": "distributed-1",
+      "executors": 1,
+      "repeat": 1,
+      "run_id": "benchmark-distributed-1-1796563066208846000",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-1-1796563066208846000",
+        "state": "success",
+        "execution_date": "2026-12-06T13:17:50+00:00",
+        "start_date": "2026-12-06T13:18:00.225208+00:00",
+        "end_date": "2026-12-06T13:19:54.010600+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-7f46ad9147c240bf9bd1815872642375",
+          "spark_version": "3.5.7",
+          "default_parallelism": 2,
+          "settings": {
+            "spark.executor.instances": "1",
+            "spark.executor.cores": "1",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "not_explicitly_set",
+            "spark.sql.adaptive.coalescePartitions.enabled": "false",
+            "spark.task.maxFailures": "4"
+          }
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 12868,
+          "selected_rows": 481,
+          "selected_partitions": 4,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ]
+        },
+        {
+          "event": "financial_assembly",
+          "feature_rows": 4,
+          "feature_partitions": 4,
+          "quality": [
+            {
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate",
+              "count": 1
+            },
+            {
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5,
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate"
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261206t131750",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 205368813188394791,
+            "committed_at": "2026-12-06 13:17:50.371000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 3307044582002046113,
+            "committed_at": "2026-12-06 13:19:43.089000"
+          },
+          "process_seconds": 93.514
+        },
+        {
+          "event": "spark_stages",
+          "stages": [
+            {
+              "stage_id": 0,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 1,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 2,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 3,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 4,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 5,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 6,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 7,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 8,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 9,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 10,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 11,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 12,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 13,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 14,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 15,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 16,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 17,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 18,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 19,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 20,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 21,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 22,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 23,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 24,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 25,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 26,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 27,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 28,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 29,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 30,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 31,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 32,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 33,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 34,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 35,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 36,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 37,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 38,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 39,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 40,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 41,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 42,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 43,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 44,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 45,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 46,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 47,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 48,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 49,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 50,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 51,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 52,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 53,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 54,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 55,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 56,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 57,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 58,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 59,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 60,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 61,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 62,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 63,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 64,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 65,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 66,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 67,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 68,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 69,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 70,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 71,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 72,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 73,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 74,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 75,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 76,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 77,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 78,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 79,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 80,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 81,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 82,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 83,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 84,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 85,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 86,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 87,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 88,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 89,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 90,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 91,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 92,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 93,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 94,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 95,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 96,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 97,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 98,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 99,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 100,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 101,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 102,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 103,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 104,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 105,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 106,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 107,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 108,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 109,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 110,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 111,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 112,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 113,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 114,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 115,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 116,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 117,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 118,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 119,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 120,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 121,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 122,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 123,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 124,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 125,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 126,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 127,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 128,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 129,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 130,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 131,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 132,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 133,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 134,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 135,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 136,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 137,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 138,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 139,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 140,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 141,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 142,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 143,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 144,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 145,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 146,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 147,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 148,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 149,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 150,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 151,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 152,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 153,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 154,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 155,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 156,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 157,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 158,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 159,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 160,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 161,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 162,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 163,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 164,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 165,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 166,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 167,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 168,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 169,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 170,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 171,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 172,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 173,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 174,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 175,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 176,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 177,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 178,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 179,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 180,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 181,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 182,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 183,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 184,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 185,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 186,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 187,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 188,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 189,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 190,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 191,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 192,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 193,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 194,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 195,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 196,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 197,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 198,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 199,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 200,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 201,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 202,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 203,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 204,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 205,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 206,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 207,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 208,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 209,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 210,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 211,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 212,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 213,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 214,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 215,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 216,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 217,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 218,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 219,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 220,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 221,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 222,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 223,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 224,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 225,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 226,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 227,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 228,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 229,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 230,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 231,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 232,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 233,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 234,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 235,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 236,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 237,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 238,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 239,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 240,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 241,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 242,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 243,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 244,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 245,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 246,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 247,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 248,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 249,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 250,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 251,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 252,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 253,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 254,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 255,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 256,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 257,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 258,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 259,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 260,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 261,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 262,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 263,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 264,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 265,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 266,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 267,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 268,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-hze5vjpr",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-06T13:18:20.004114+00:00",
+          "pod_mib": {
+            "silver-gold-demo-hze5vjpr": 516.0
+          },
+          "total_mib": 516.0
+        },
+        {
+          "at_utc": "2026-12-06T13:18:28.741988+00:00",
+          "pod_mib": {
+            "silver-gold-demo-hze5vjpr": 516.0
+          },
+          "total_mib": 516.0
+        },
+        {
+          "at_utc": "2026-12-06T13:18:37.482388+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 356.0,
+            "silver-gold-demo-hze5vjpr": 779.0
+          },
+          "total_mib": 1135.0
+        },
+        {
+          "at_utc": "2026-12-06T13:18:46.364632+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 356.0,
+            "silver-gold-demo-hze5vjpr": 779.0
+          },
+          "total_mib": 1135.0
+        },
+        {
+          "at_utc": "2026-12-06T13:18:54.530576+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 825.0,
+            "silver-gold-demo-hze5vjpr": 779.0
+          },
+          "total_mib": 1604.0
+        },
+        {
+          "at_utc": "2026-12-06T13:19:05.060774+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 999.0,
+            "silver-gold-demo-hze5vjpr": 1226.0
+          },
+          "total_mib": 2225.0
+        },
+        {
+          "at_utc": "2026-12-06T13:19:14.894650+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 999.0,
+            "silver-gold-demo-hze5vjpr": 1226.0
+          },
+          "total_mib": 2225.0
+        },
+        {
+          "at_utc": "2026-12-06T13:19:23.949425+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 999.0,
+            "silver-gold-demo-hze5vjpr": 2077.0
+          },
+          "total_mib": 3076.0
+        },
+        {
+          "at_utc": "2026-12-06T13:19:33.961177+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 1027.0,
+            "silver-gold-demo-hze5vjpr": 2192.0
+          },
+          "total_mib": 3219.0
+        },
+        {
+          "at_utc": "2026-12-06T13:19:42.904742+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-2fb35fa24b813ccf-exec-1": 1027.0,
+            "silver-gold-demo-hze5vjpr": 2192.0
+          },
+          "total_mib": 3219.0
+        }
+      ],
+      "max_observed_total_mib": 3219.0,
+      "dag_seconds": 113.785392
+    },
+    {
+      "mode": "distributed-2",
+      "executors": 2,
+      "repeat": 1,
+      "run_id": "benchmark-distributed-2-1796563199882591900",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-2-1796563199882591900",
+        "state": "success",
+        "execution_date": "2026-12-06T13:20:02+00:00",
+        "start_date": "2026-12-06T13:20:03.667300+00:00",
+        "end_date": "2026-12-06T13:22:35.427519+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-aecaf5775cda49e7815e6ecbed40c66f",
+          "spark_version": "3.5.7",
+          "default_parallelism": 2,
+          "settings": {
+            "spark.executor.instances": "2",
+            "spark.executor.cores": "1",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "not_explicitly_set",
+            "spark.sql.adaptive.coalescePartitions.enabled": "false",
+            "spark.task.maxFailures": "4"
+          }
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 12868,
+          "selected_rows": 481,
+          "selected_partitions": 4,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ]
+        },
+        {
+          "event": "financial_assembly",
+          "feature_rows": 4,
+          "feature_partitions": 4,
+          "quality": [
+            {
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate",
+              "count": 1
+            },
+            {
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5,
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate"
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261206t132002",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 3307044582002046113,
+            "committed_at": "2026-12-06 13:19:43.089000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 2364669407745543794,
+            "committed_at": "2026-12-06 13:22:23.118000"
+          },
+          "process_seconds": 129.861
+        },
+        {
+          "event": "spark_stages",
+          "stages": [
+            {
+              "stage_id": 0,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 1,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 2,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 3,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 4,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 5,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 6,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 7,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 8,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 9,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 10,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 11,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 12,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 13,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 14,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 15,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 16,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 17,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 18,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 19,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 20,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 21,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 22,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 23,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 24,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 25,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 26,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 27,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 28,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 29,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 30,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 31,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 32,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 33,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 34,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 35,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 36,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 37,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 38,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 39,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 40,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 41,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 42,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 43,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 44,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 45,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 46,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 47,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 48,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 49,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 50,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 51,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 52,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 53,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 54,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 55,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 56,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 57,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 58,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 59,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 60,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 61,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 62,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 63,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 64,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 65,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 66,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 67,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 68,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 69,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 70,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 71,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 72,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 73,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 74,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 75,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 76,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 77,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 78,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 79,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 80,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 81,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 82,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 83,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 84,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 85,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 86,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 87,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 88,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 89,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 90,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 91,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 92,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 93,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 94,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 95,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 96,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 97,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 98,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 99,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 100,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 101,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 102,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 103,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 104,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 105,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 106,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 107,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 108,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 109,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 110,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 111,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 112,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 113,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 114,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 115,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 116,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 117,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 118,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 119,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 120,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 121,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 122,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 123,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 124,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 125,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 126,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 127,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 128,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 129,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 130,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 131,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 132,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 133,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 134,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 135,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 136,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 137,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 138,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 139,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 140,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 141,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 142,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 143,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 144,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 145,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 146,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 147,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 148,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 149,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 150,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 151,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 152,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 153,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 154,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 155,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 156,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 157,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 158,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 159,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 160,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 161,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 162,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 163,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 164,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 165,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 166,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 167,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 168,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 169,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 170,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 171,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 172,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 173,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 174,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 175,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 176,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 177,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 178,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 179,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 180,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 181,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 182,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 183,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 184,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 185,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 186,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 187,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 188,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 189,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 190,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 191,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 192,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 193,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 194,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 195,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 196,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 197,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 198,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 199,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 200,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 201,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 202,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 203,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 204,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 205,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 206,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 207,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 208,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 209,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 210,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 211,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 212,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 213,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 214,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 215,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 216,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 217,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 218,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 219,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 220,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 221,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 222,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 223,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 224,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 225,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 226,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 227,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 228,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 229,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 230,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 231,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 232,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 233,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 234,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 235,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 236,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 237,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 238,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 239,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 240,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 241,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 242,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 243,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 244,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 245,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-r65sayck",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-cd8c72a24b832102-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-cd8c72a24b832102-exec-2",
+          "node": "k3d-big-data-capstone-server-0",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-06T13:20:42.821457+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 628.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 398.0,
+            "silver-gold-demo-r65sayck": 762.0
+          },
+          "total_mib": 1788.0
+        },
+        {
+          "at_utc": "2026-12-06T13:20:51.872765+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 672.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 682.0,
+            "silver-gold-demo-r65sayck": 859.0
+          },
+          "total_mib": 2213.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:03.475699+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 672.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 682.0,
+            "silver-gold-demo-r65sayck": 859.0
+          },
+          "total_mib": 2213.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:13.003415+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 815.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 685.0,
+            "silver-gold-demo-r65sayck": 1068.0
+          },
+          "total_mib": 2568.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:22.146034+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 894.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 762.0,
+            "silver-gold-demo-r65sayck": 1371.0
+          },
+          "total_mib": 3027.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:32.731866+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 894.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 762.0,
+            "silver-gold-demo-r65sayck": 1371.0
+          },
+          "total_mib": 3027.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:41.900585+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 894.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 908.0,
+            "silver-gold-demo-r65sayck": 2048.0
+          },
+          "total_mib": 3850.0
+        },
+        {
+          "at_utc": "2026-12-06T13:21:51.412241+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 988.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 913.0,
+            "silver-gold-demo-r65sayck": 2220.0
+          },
+          "total_mib": 4121.0
+        },
+        {
+          "at_utc": "2026-12-06T13:22:00.721529+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 988.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 913.0,
+            "silver-gold-demo-r65sayck": 2220.0
+          },
+          "total_mib": 4121.0
+        },
+        {
+          "at_utc": "2026-12-06T13:22:10.223610+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 991.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 948.0,
+            "silver-gold-demo-r65sayck": 2344.0
+          },
+          "total_mib": 4283.0
+        },
+        {
+          "at_utc": "2026-12-06T13:22:21.667010+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-1": 1028.0,
+            "financial-silver-gold-transform-cd8c72a24b832102-exec-2": 1018.0,
+            "silver-gold-demo-r65sayck": 2344.0
+          },
+          "total_mib": 4390.0
+        }
+      ],
+      "max_observed_total_mib": 4390.0,
+      "dag_seconds": 151.760219
+    },
+    {
+      "mode": "distributed-2",
+      "executors": 2,
+      "repeat": 2,
+      "run_id": "benchmark-distributed-2-1796563359932884300",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-2-1796563359932884300",
+        "state": "success",
+        "execution_date": "2026-12-06T13:22:42+00:00",
+        "start_date": "2026-12-06T13:22:43.561500+00:00",
+        "end_date": "2026-12-06T13:25:08.429928+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-d01778033ff04d229cfb00474146f6fc",
+          "spark_version": "3.5.7",
+          "default_parallelism": 2,
+          "settings": {
+            "spark.executor.instances": "2",
+            "spark.executor.cores": "1",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "not_explicitly_set",
+            "spark.sql.adaptive.coalescePartitions.enabled": "false",
+            "spark.task.maxFailures": "4"
+          }
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 12868,
+          "selected_rows": 481,
+          "selected_partitions": 4,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ]
+        },
+        {
+          "event": "financial_assembly",
+          "feature_rows": 4,
+          "feature_partitions": 4,
+          "quality": [
+            {
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate",
+              "count": 1
+            },
+            {
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5,
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate"
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261206t132242",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 2364669407745543794,
+            "committed_at": "2026-12-06 13:22:23.118000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 2093938067130989167,
+            "committed_at": "2026-12-06 13:24:56.223000"
+          },
+          "process_seconds": 122.516
+        },
+        {
+          "event": "spark_stages",
+          "stages": [
+            {
+              "stage_id": 0,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 1,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 2,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 3,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 4,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 5,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 6,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 7,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 8,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 9,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 10,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 11,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 12,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 13,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 14,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 15,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 16,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 17,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 18,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 19,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 20,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 21,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 22,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 23,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 24,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 25,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 26,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 27,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 28,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 29,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 30,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 31,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 32,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 33,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 34,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 35,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 36,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 37,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 38,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 39,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 40,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 41,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 42,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 43,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 44,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 45,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 46,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 47,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 48,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 49,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 50,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 51,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 52,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 53,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 54,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 55,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 56,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 57,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 58,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 59,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 60,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 61,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 62,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 63,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 64,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 65,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 66,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 67,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 68,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 69,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 70,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 71,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 72,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 73,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 74,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 75,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 76,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 77,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 78,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 79,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 80,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 81,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 82,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 83,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 84,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 85,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 86,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 87,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 88,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 89,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 90,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 91,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 92,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 93,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 94,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 95,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 96,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 97,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 98,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 99,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 100,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 101,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 102,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 103,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 104,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 105,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 106,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 107,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 108,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 109,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 110,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 111,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 112,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 113,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 114,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 115,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 116,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 117,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 118,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 119,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 120,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 121,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 122,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 123,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 124,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 125,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 126,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 127,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 128,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 129,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 130,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 131,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 132,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 133,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 134,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 135,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 136,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 137,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 138,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 139,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 140,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 141,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 142,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 143,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 144,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 145,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 146,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 147,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 148,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 149,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 150,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 151,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 152,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 153,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 154,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 155,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 156,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 157,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 158,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 159,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 160,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 161,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 162,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 163,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 164,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 165,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 166,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 167,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 168,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 169,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 170,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 171,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 172,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 173,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 174,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 175,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 176,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 177,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 178,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 179,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 180,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 181,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 182,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 183,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 184,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 185,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 186,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 187,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 188,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 189,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 190,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 191,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 192,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 193,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 194,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 195,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 196,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 197,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 198,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 199,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 200,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 201,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 202,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 203,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 204,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 205,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 206,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 207,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 208,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 209,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 210,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 211,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 212,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 213,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 214,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 215,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 216,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 217,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 218,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 219,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 220,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 221,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 222,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 223,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 224,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 225,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 226,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 227,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 228,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 229,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 230,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 231,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 232,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 233,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 234,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 235,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 236,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 237,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 238,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 239,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 240,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 241,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 242,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 243,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 244,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 245,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-i5fmf06p",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-6eb037a24b859518-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-6eb037a24b859518-exec-2",
+          "node": "k3d-big-data-capstone-server-0",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-06T13:23:05.180664+00:00",
+          "pod_mib": {
+            "silver-gold-demo-i5fmf06p": 492.0
+          },
+          "total_mib": 492.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:14.727097+00:00",
+          "pod_mib": {
+            "silver-gold-demo-i5fmf06p": 492.0
+          },
+          "total_mib": 492.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:24.355529+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 253.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 475.0,
+            "silver-gold-demo-i5fmf06p": 659.0
+          },
+          "total_mib": 1387.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:32.916295+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 253.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 475.0,
+            "silver-gold-demo-i5fmf06p": 659.0
+          },
+          "total_mib": 1387.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:42.808526+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 678.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 705.0,
+            "silver-gold-demo-i5fmf06p": 929.0
+          },
+          "total_mib": 2312.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:51.401204+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 770.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 770.0,
+            "silver-gold-demo-i5fmf06p": 1274.0
+          },
+          "total_mib": 2814.0
+        },
+        {
+          "at_utc": "2026-12-06T13:23:59.823238+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 770.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 770.0,
+            "silver-gold-demo-i5fmf06p": 1274.0
+          },
+          "total_mib": 2814.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:08.534866+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 770.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 929.0,
+            "silver-gold-demo-i5fmf06p": 1274.0
+          },
+          "total_mib": 2973.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:17.792851+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 770.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 929.0,
+            "silver-gold-demo-i5fmf06p": 1274.0
+          },
+          "total_mib": 2973.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:27.732516+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 944.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 930.0,
+            "silver-gold-demo-i5fmf06p": 1854.0
+          },
+          "total_mib": 3728.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:37.311901+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 944.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 946.0,
+            "silver-gold-demo-i5fmf06p": 2296.0
+          },
+          "total_mib": 4186.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:47.244772+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 944.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 946.0,
+            "silver-gold-demo-i5fmf06p": 2296.0
+          },
+          "total_mib": 4186.0
+        },
+        {
+          "at_utc": "2026-12-06T13:24:58.460392+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-6eb037a24b859518-exec-1": 1006.0,
+            "financial-silver-gold-transform-6eb037a24b859518-exec-2": 943.0,
+            "silver-gold-demo-i5fmf06p": 2460.0
+          },
+          "total_mib": 4409.0
+        }
+      ],
+      "max_observed_total_mib": 4409.0,
+      "dag_seconds": 144.868428
+    },
+    {
+      "mode": "distributed-1",
+      "executors": 1,
+      "repeat": 2,
+      "run_id": "benchmark-distributed-1-1796563516663668600",
+      "airflow": {
+        "dag_id": "financial_transform_demo",
+        "run_id": "benchmark-distributed-1-1796563516663668600",
+        "state": "success",
+        "execution_date": "2026-12-06T13:25:19+00:00",
+        "start_date": "2026-12-06T13:25:20.738702+00:00",
+        "end_date": "2026-12-06T13:27:37.998447+00:00"
+      },
+      "events": [
+        {
+          "event": "runtime",
+          "master": "k8s://https://kubernetes.default.svc:443",
+          "application_id": "spark-6dd9d287889341fe8227eeda3dca4ccb",
+          "spark_version": "3.5.7",
+          "default_parallelism": 2,
+          "settings": {
+            "spark.executor.instances": "1",
+            "spark.executor.cores": "1",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "not_explicitly_set",
+            "spark.sql.adaptive.coalescePartitions.enabled": "false",
+            "spark.task.maxFailures": "4"
+          }
+        },
+        {
+          "event": "silver_inputs",
+          "source_rows": 12868,
+          "selected_rows": 481,
+          "selected_partitions": 4,
+          "tickers": [
+            "FPT",
+            "HPG",
+            "VNM",
+            "ACB"
+          ]
+        },
+        {
+          "event": "financial_assembly",
+          "feature_rows": 4,
+          "feature_partitions": 4,
+          "quality": [
+            {
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate",
+              "count": 1
+            },
+            {
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "event": "gold_values",
+          "rows": [
+            {
+              "ticker": "ACB",
+              "fiscal_year": 2025,
+              "current_ratio": null,
+              "quick_ratio_ex_inventory": null,
+              "cash_ratio": null,
+              "liabilities_to_assets": "0.90786206",
+              "liabilities_to_equity": "9.85329218",
+              "gross_margin": null,
+              "operating_margin": null,
+              "net_margin": null,
+              "roa_average_assets": "0.01653533",
+              "roe_average_equity": "0.17557677",
+              "operating_cashflow_to_net_income": "1.80227946",
+              "operating_cashflow_to_current_liabilities": null,
+              "feature_coverage": 5,
+              "accounting_status": "passed",
+              "reliability_status": "reconciled_candidate"
+            },
+            {
+              "ticker": "FPT",
+              "fiscal_year": 2025,
+              "current_ratio": "1.40006112",
+              "quick_ratio_ex_inventory": "1.34723093",
+              "cash_ratio": "0.25339251",
+              "liabilities_to_assets": "0.50366403",
+              "liabilities_to_equity": "1.01476432",
+              "gross_margin": "0.36924100",
+              "operating_margin": "0.18472620",
+              "net_margin": "0.16020378",
+              "roa_average_assets": "0.14027976",
+              "roe_average_equity": "0.28266140",
+              "operating_cashflow_to_net_income": "0.90239829",
+              "operating_cashflow_to_current_liabilities": "0.24409540",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "HPG",
+              "fiscal_year": 2025,
+              "current_ratio": "1.10057872",
+              "quick_ratio_ex_inventory": "0.53968775",
+              "cash_ratio": "0.08813270",
+              "liabilities_to_assets": "0.49119652",
+              "liabilities_to_equity": "0.96539536",
+              "gross_margin": "0.15692032",
+              "operating_margin": "0.11469563",
+              "net_margin": "0.09938073",
+              "roa_average_assets": "0.06432541",
+              "roe_average_equity": "0.12620565",
+              "operating_cashflow_to_net_income": "1.11929975",
+              "operating_cashflow_to_current_liabilities": "0.18437782",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            },
+            {
+              "ticker": "VNM",
+              "fiscal_year": 2025,
+              "current_ratio": "1.95791690",
+              "quick_ratio_ex_inventory": "1.58863103",
+              "cash_ratio": "0.09691425",
+              "liabilities_to_assets": "0.35318924",
+              "liabilities_to_equity": "0.54604724",
+              "gross_margin": "0.41180154",
+              "operating_margin": "0.18319762",
+              "net_margin": "0.14790570",
+              "roa_average_assets": "0.17374428",
+              "roe_average_equity": "0.26645722",
+              "operating_cashflow_to_net_income": "0.92081101",
+              "operating_cashflow_to_current_liabilities": "0.46803473",
+              "feature_coverage": 12,
+              "accounting_status": "partial",
+              "reliability_status": "partial_financial_inputs"
+            }
+          ]
+        },
+        {
+          "event": "completed",
+          "run_id": "demo-20261206t132519",
+          "updated_rows": 4,
+          "total_gold_rows_before": 990,
+          "total_gold_rows_after": 990,
+          "before_snapshot": {
+            "snapshot_id": 2093938067130989167,
+            "committed_at": "2026-12-06 13:24:56.223000"
+          },
+          "after_snapshot": {
+            "snapshot_id": 4485424227280440508,
+            "committed_at": "2026-12-06 13:27:26.790000"
+          },
+          "process_seconds": 114.477
+        },
+        {
+          "event": "spark_stages",
+          "stages": [
+            {
+              "stage_id": 0,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 1,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 2,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 3,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 4,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 5,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 6,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 7,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 8,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 9,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 10,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 11,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 12,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 13,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 14,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 15,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 16,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 17,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 18,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 19,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 20,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 21,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 22,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 23,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 24,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 25,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 26,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 27,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 28,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 29,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 30,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 31,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 32,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 33,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 34,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 35,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 36,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 37,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 38,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 39,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 40,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 41,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 42,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 43,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 44,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 45,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 46,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 47,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 48,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 49,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 50,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 51,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 52,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 53,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 54,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 55,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 56,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 57,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 58,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 59,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 60,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 61,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 62,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 63,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 64,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 65,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 66,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 67,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 68,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 69,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 70,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 71,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 72,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 73,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 74,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 75,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 76,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 77,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 78,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 79,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 80,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 81,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 82,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 83,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 84,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 85,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 86,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 87,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 88,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 89,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 90,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 91,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 92,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 93,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 94,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 95,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 96,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 97,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 98,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 99,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 100,
+              "tasks": 8,
+              "completed": 8,
+              "failed": 0
+            },
+            {
+              "stage_id": 101,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 102,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 103,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 104,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 105,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 106,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 107,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 108,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 109,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 110,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 111,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 112,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 113,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 114,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 115,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 116,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 117,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 118,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 119,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 120,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 121,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 122,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 123,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 124,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 125,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 126,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 127,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 128,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 129,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 130,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 131,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 132,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 133,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 134,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 135,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 136,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 137,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 138,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 139,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 140,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 141,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 142,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 143,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 144,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 145,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 146,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 147,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 148,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 149,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 150,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 151,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 152,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 153,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 154,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 155,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 156,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 157,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 158,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 159,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 160,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 161,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 162,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 163,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 164,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 165,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 166,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 167,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 168,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 169,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 170,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 171,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 172,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 173,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 174,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 175,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 176,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 177,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 178,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 179,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 180,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 181,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 182,
+              "tasks": 16,
+              "completed": 16,
+              "failed": 0
+            },
+            {
+              "stage_id": 183,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 184,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 185,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 186,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 187,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 188,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 189,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 190,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 191,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 192,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 193,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 194,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 195,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 196,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 197,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 198,
+              "tasks": 16,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 199,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 200,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 201,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 202,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 203,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 204,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 205,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 206,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 207,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 208,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 209,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 210,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 211,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 212,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 213,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 214,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 215,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 216,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 217,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 218,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 219,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 220,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 221,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 222,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 223,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 224,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 225,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 226,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 227,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 228,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 229,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 230,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 231,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 232,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 233,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 234,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 235,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 236,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 237,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 238,
+              "tasks": 3,
+              "completed": 3,
+              "failed": 0
+            },
+            {
+              "stage_id": 239,
+              "tasks": 3,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 240,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 241,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 242,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 243,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 244,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 245,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 246,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 247,
+              "tasks": 2,
+              "completed": 2,
+              "failed": 0
+            },
+            {
+              "stage_id": 248,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 249,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 250,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 251,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 252,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 253,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 254,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 255,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 256,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 257,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 258,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 259,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 260,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 261,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 262,
+              "tasks": 2,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 263,
+              "tasks": 4,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 264,
+              "tasks": 8,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 265,
+              "tasks": 4,
+              "completed": 4,
+              "failed": 0
+            },
+            {
+              "stage_id": 266,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 267,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 268,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 269,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            {
+              "stage_id": 270,
+              "tasks": 1,
+              "completed": 0,
+              "failed": 0
+            },
+            {
+              "stage_id": 271,
+              "tasks": 1,
+              "completed": 1,
+              "failed": 0
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "name": "silver-gold-demo-5ongkpwh",
+          "node": "k3d-big-data-capstone-agent-0",
+          "role": "driver",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "4Gi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1Gi"
+            }
+          }
+        },
+        {
+          "name": "financial-silver-gold-transform-125a98a24b87ff5a-exec-1",
+          "node": "k3d-big-data-capstone-agent-1",
+          "role": "executor",
+          "phase": "Succeeded",
+          "image": "big-data-capstone/spark-bronze:0.4.1",
+          "image_id": "sha256:636cccaa4e89aa8e96423f98604d1dce1cfc1a36fcd266fa1f8a66894fbd9d79",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "1536Mi"
+            },
+            "requests": {
+              "cpu": "500m",
+              "memory": "1536Mi"
+            }
+          }
+        }
+      ],
+      "memory_samples": [
+        {
+          "at_utc": "2026-12-06T13:25:50.423900+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 364.0,
+            "silver-gold-demo-5ongkpwh": 596.0
+          },
+          "total_mib": 960.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:00.758504+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 364.0,
+            "silver-gold-demo-5ongkpwh": 596.0
+          },
+          "total_mib": 960.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:09.287522+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 792.0,
+            "silver-gold-demo-5ongkpwh": 869.0
+          },
+          "total_mib": 1661.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:18.759958+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 792.0,
+            "silver-gold-demo-5ongkpwh": 870.0
+          },
+          "total_mib": 1662.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:27.457481+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 792.0,
+            "silver-gold-demo-5ongkpwh": 870.0
+          },
+          "total_mib": 1662.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:35.955970+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 933.0,
+            "silver-gold-demo-5ongkpwh": 1668.0
+          },
+          "total_mib": 2601.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:44.469627+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 933.0,
+            "silver-gold-demo-5ongkpwh": 1668.0
+          },
+          "total_mib": 2601.0
+        },
+        {
+          "at_utc": "2026-12-06T13:26:52.989181+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 1026.0,
+            "silver-gold-demo-5ongkpwh": 1668.0
+          },
+          "total_mib": 2694.0
+        },
+        {
+          "at_utc": "2026-12-06T13:27:01.702098+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 1026.0,
+            "silver-gold-demo-5ongkpwh": 1668.0
+          },
+          "total_mib": 2694.0
+        },
+        {
+          "at_utc": "2026-12-06T13:27:10.273410+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 1042.0,
+            "silver-gold-demo-5ongkpwh": 1872.0
+          },
+          "total_mib": 2914.0
+        },
+        {
+          "at_utc": "2026-12-06T13:27:19.055371+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 1060.0,
+            "silver-gold-demo-5ongkpwh": 2193.0
+          },
+          "total_mib": 3253.0
+        },
+        {
+          "at_utc": "2026-12-06T13:27:27.809408+00:00",
+          "pod_mib": {
+            "financial-silver-gold-transform-125a98a24b87ff5a-exec-1": 1060.0,
+            "silver-gold-demo-5ongkpwh": 2193.0
+          },
+          "total_mib": 3253.0
+        }
+      ],
+      "max_observed_total_mib": 3253.0,
+      "dag_seconds": 137.259745
+    }
+  ],
+  "summary": {
+    "distributed-1": {
+      "n": 2,
+      "median_dag_seconds": 125.5225685,
+      "min_dag_seconds": 113.785392,
+      "max_dag_seconds": 137.259745
+    },
+    "distributed-2": {
+      "n": 2,
+      "median_dag_seconds": 148.3143235,
+      "min_dag_seconds": 144.868428,
+      "max_dag_seconds": 151.760219
+    }
+  }
+}

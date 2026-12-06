@@ -681,6 +681,8 @@ def main() -> None:
             "max_bytes": args.max_bytes,
             "table": "nessie.bronze.pdf_pages",
         }))
+        if failed:
+            raise RuntimeError(f"Bronze batch stopped with {failed} failed or unattempted documents; committed documents remain available")
     finally:
         spark.stop()
 
