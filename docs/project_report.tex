@@ -691,6 +691,28 @@ The project implements a financial lakehouse that separates retained document ob
 The retained outputs provide a company-period dataset with source lineage and explicit financial context. The shared transformation makes report selection, reconciliation, null handling, sector applicability, and feature calculation part of one consistent process. Taxonomy expansion supports broader interpretation, while source ambiguity and incomplete inputs remain visible. The resulting lakehouse supports financial analysis through traceable transformations rather than treating successful execution as sufficient evidence of financial correctness.
 
 \clearpage
+\section{Group 21 Contributions}
+The member numbers follow the order of the five slots on the cover page. Each role is defined by its main responsibility and the output it hands to the next stage.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{0.09\linewidth}L{0.26\linewidth}L{0.58\linewidth}@{}}
+\toprule
+\textbf{Member} & \textbf{Workstream} & \textbf{Contribution and handoff} \\
+\midrule
+1 & SSC crawling & Discover disclosures, download and check PDFs, and register MinIO object locations and source metadata in PostgreSQL. \\
+2 & OCR and Bronze extraction & Select native text or OCR per page, extract blocks and tables, and persist page observations in Bronze. \\
+3 & Bronze $\rightarrow$ Silver & Flatten page structures, reconstruct table headers and reporting context, and standardise source cells into typed financial facts with review states. \\
+4 & Silver $\rightarrow$ Gold & Select coherent statement versions, reconcile accounting inputs, and calculate company-period indicators under explicit quality rules. \\
+5 & Financial analytics & Profile Gold coverage, visualise company and sector trends, and interpret liquidity, leverage, profitability, and cash flow. \\
+\bottomrule
+\end{tabular}
+\caption{Workstream allocation for Group 21.}
+\end{table}
+
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{spark-rdd}
 Apache Spark 3.5.7, RDD Programming Guide.\\

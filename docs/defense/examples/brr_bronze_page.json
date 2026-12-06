@@ -1,0 +1,12 @@
+{
+  "table": "bronze.pdf_pages",
+  "record": {
+    "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+    "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+    "ticker": "BRR",
+    "page_number": 19,
+    "extraction_method": "pymupdf_text_layer",
+    "raw_text_excerpt": "VIETNAM RUBBER GROUP \nBA RIA RUBBER JOINT STOCK COMPANY \nNo.: 731/CSBR-QLTC \nRe: Explanation of the Increase in Q2/2026 Financial \nPerformance Compared to Q2/2025 \nSOCIALIST REPUBLIC OF VIETNAM \nIndependence – Freedom – Happiness \n \nHo Chi Minh City, July 20, 2026 \n \n                    \nTo: \n- State Securities Commission; \n- Hanoi Stock Exchange. \n \nDisclosing entity: Ba Ria Rubber Joint Stock Company, Stock code: BRR \nAddress: Duc Trung Hamlet,",
+    "nested_tables": 1
+  }
+}

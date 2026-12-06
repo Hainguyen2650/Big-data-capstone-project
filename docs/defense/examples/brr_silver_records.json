@@ -1,0 +1,128 @@
+{
+  "silver.pdf_pages": {
+    "rows": 1,
+    "examples": [
+      {
+        "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+        "document_id": "d25e2ae40a4ffc1f42df8d6c5dcd94c6f47439b510eac4f5cd8d6740829060e9",
+        "disclosure_id": "94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b",
+        "source": "ssc",
+        "ticker": "BRR",
+        "published_at": "2026-07-19 17:00:00",
+        "title": "Báo cáo tài chính quý 2/ 2026",
+        "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+        "file_sha256": "d25e2ae40a4ffc1f42df8d6c5dcd94c6f47439b510eac4f5cd8d6740829060e9",
+        "page_number": 19,
+        "page_width_pdf_points": 612.0,
+        "page_height_pdf_points": 792.0,
+        "has_text_layer": true,
+        "extraction_method": "pymupdf_text_layer",
+        "normalized_text": "VIETNAM RUBBER GROUP \nBA RIA RUBBER JOINT STOCK COMPANY \nNo.: 731/CSBR-QLTC \nRe: Explanation of the Increase in Q2/2026 Financial \nPerformance Compared to Q2/2025 \nSOCIALIST REPUBLIC OF VIETNAM \nIndependence – Freedom – Happiness \n \nHo Chi Minh City, July 20, 2026 \n \n \nTo: \n- State Securities Commission; \n- Hanoi Stock Exchange. \n \nDisclosing entity: Ba Ria Rubber Joint Stock Company, Stock code: BRR \nAddress: Duc Trung Hamlet, Ngai Giao Commune, Ho Chi Minh City. \n \nPursuant to Circular No. 96/2020/TT-BTC dated November 16, 2020 on information \ndisclosure on the securities market; \nThe summary table of sales volume, revenue, and profit for Quarter 2/2026 compared to \nthe same period last year of Ba Ria Rubber Joint Stock Company is presented as follows: \nUnit: VND \nNo. \nIndicators \nUnit \nQ2/2026 \nQ2/2025 \n2026/2025 \nComparison \n% \nChange \n1 \nSales quantity \ntons \n1873 \n1625 \n248 \n15.3% \n2 \nTotal revenue from goods sales and \nservice provision, of which: \nVND \n213,502,510,217 \n130,379,937,282 \n83,122,572,935 \n63.8% \n \n- Revenue from goods sales and \nservice provision \nVND \n118,016,365,535 \n86,016,216,444 \n32,000,149,091 \n37.2% \n \n- Revenue from banana products \nVND \n6,901,809,000 \n0 \n6,901,809,000 \n \n \n- Financial income \nVND \n8,210,875,614 \n3,881,223,364 \n4,329,652,250 \n111.6% \n \n- Other income \nVND \n80,373,460,068 \n40,482,497,474 \n39,890,962,594 \n98.5% \n3 \nProfit after tax \nVND \n84,376,097,948 \n41,257,809,418 \n43,118,288,530 \n104.5% \n \nThe business results for Q2/2026 recorded an increase in profit after tax of VND \n43,118,288,530 compared to Q2/2025, representing a growth rate of 104.5%. The main \nreasons are as follows: \n- Revenue from goods sales and service provision increased by VND \n32,000,149,091, primarily driven by higher sales volume and selling prices of rubber \nlatex compared to the same period last year. \n- \nRevenue from tissue-cultured banana sales was generated from high-tech specialized \nagricultural activities, as the Company expanded into new business lines. \n- \nFinancial income recorded an increase. \n- \nRubber tree liquidation activities achieved higher sales volume (acreage) and higher \nselling prices than the previous year.",
+        "text_char_count": 2184,
+        "block_count": 92,
+        "table_count": 1,
+        "confidence_mean": null,
+        "text_quality_rule": "text_present",
+        "ticker_valid": true,
+        "published_at_valid": true,
+        "processed_at": "2026-12-01 01:45:55.721430"
+      }
+    ]
+  },
+  "silver.text_blocks": {
+    "rows": 92,
+    "examples": [
+      {
+        "block_id": "0ceb2333f71f8f3a6c6b721c897f53a19f7f64ad43b186dbabacf687fc504337",
+        "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+        "disclosure_id": "94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b",
+        "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+        "ticker": "BRR",
+        "published_at": "2026-07-19 17:00:00",
+        "page_number": 19,
+        "sequence": 41,
+        "text": "213,502,510,217",
+        "confidence": null,
+        "x0_pdf_points": 290.45,
+        "y0_pdf_points": 411.62,
+        "x1_pdf_points": 360.52,
+        "y1_pdf_points": 424.91,
+        "bbox_valid": true,
+        "extraction_method": "pymupdf_text_layer",
+        "processed_at": "2026-12-01 01:45:55.721430"
+      },
+      {
+        "block_id": "4f6ce48cbd1caeb0abf3f021b0aaa2a01a32ae027b379b92fc273756f7f68432",
+        "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+        "disclosure_id": "94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b",
+        "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+        "ticker": "BRR",
+        "published_at": "2026-07-19 17:00:00",
+        "page_number": 19,
+        "sequence": 74,
+        "text": "43,118,288,530",
+        "confidence": null,
+        "x0_pdf_points": 461.02,
+        "y0_pdf_points": 486.47,
+        "x1_pdf_points": 526.03,
+        "y1_pdf_points": 500.27,
+        "bbox_valid": true,
+        "extraction_method": "pymupdf_text_layer",
+        "processed_at": "2026-12-01 01:45:55.721430"
+      }
+    ]
+  },
+  "silver.table_rows": {
+    "rows": 4,
+    "examples": [
+      {
+        "row_id": "e642a86142484c9c5230a082c90b00f7b00b34ed0b38e94c436f0caa3baafa95",
+        "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+        "disclosure_id": "94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b",
+        "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+        "ticker": "BRR",
+        "published_at": "2026-07-19 17:00:00",
+        "page_number": 19,
+        "table_index": 0,
+        "row_index": 0,
+        "cells": [
+          "No.",
+          "Indicators",
+          "Unit",
+          "Q2/2026",
+          "Q2/2025",
+          "2026/2025\nComparison",
+          "%\nChange"
+        ],
+        "cell_count": 7,
+        "row_text": "No. | Indicators | Unit | Q2/2026 | Q2/2025 | 2026/2025\nComparison | %\nChange",
+        "extraction_method": "pymupdf_text_layer",
+        "processed_at": "2026-12-01 01:45:55.721430"
+      },
+      {
+        "row_id": "01c75ef144ae253ec519e408e8d85d5a059286f01e4e1f471b2eb421f387f95f",
+        "page_extract_id": "cdb8bdc0324f87906102d8e469f10483609343a0d2dea250dd9f4130163ae690",
+        "disclosure_id": "94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b",
+        "source_uri": "s3://big-data-capstone-disclosures/ssc/BRR/94843ce4e0e5c4c0f8508a75d61c4d7a48ae9c322217d908091cdf2255e7a50b/94843ce4e0e5-d25e2ae40a4f-000000016618987_EN_CBTT_BaoCaoTaiChinhQuyII_2026_signed.pdf",
+        "ticker": "BRR",
+        "published_at": "2026-07-19 17:00:00",
+        "page_number": 19,
+        "table_index": 0,
+        "row_index": 1,
+        "cells": [
+          "1",
+          "Sales quantity",
+          "tons",
+          "1873",
+          "1625",
+          "248",
+          "15.3%"
+        ],
+        "cell_count": 7,
+        "row_text": "1 | Sales quantity | tons | 1873 | 1625 | 248 | 15.3%",
+        "extraction_method": "pymupdf_text_layer",
+        "processed_at": "2026-12-01 01:45:55.721430"
+      }
+    ]
+  }
+}
