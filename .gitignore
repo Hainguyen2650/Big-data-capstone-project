@@ -34,3 +34,4 @@ data/ssc-checkpoint
 /data/landing/
 /output/pdf/
 !eda/data/gold_source_audit.json
+.slide-build

@@ -1,0 +1,10 @@
+EVALUATE
+ROW(
+ "Health rows", COUNTROWS(Health),
+ "Fact rows", COUNTROWS(Facts),
+ "Companies", COUNTROWS(Company),
+ "Current validations", COUNTROWS(Validations),
+ "Unassigned validations", COUNTROWS(FILTER(Validations, ISBLANK(Validations[ticker]))),
+ "FPT current ratio", CALCULATE([Current Ratio], Company[ticker]="FPT", 'Year'[Year]=2025),
+ "FPT CFO profit", CALCULATE([CFO Profit], Company[ticker]="FPT", 'Year'[Year]=2025)
+)

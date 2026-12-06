@@ -1,4 +1,3 @@
-"""Recompute a bounded set of annual health features from existing Silver facts."""
 import argparse
 import json
 import time

@@ -284,6 +284,7 @@ def ensure_financial_tables(spark: SparkSession) -> None:
         data_origin STRING NOT NULL, processed_at TIMESTAMP NOT NULL
     ) USING iceberg PARTITIONED BY (years(reporting_period_end))""")
     contracts = {
+        "nessie.gold.financial_validations": {"ticker": "STRING"},
         "nessie.silver.financial_statement_facts": {
             "reporting_scope": "STRING", "source_priority": "INT", "sector": "STRING",
             "company_name": "STRING", "data_origin": "STRING", "report_bundle_id": "STRING",

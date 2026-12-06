@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "95c4da6aad934a3eba5f",
+  "displayName": "Facts and Lineage",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

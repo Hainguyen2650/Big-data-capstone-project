@@ -263,7 +263,7 @@ def build_health_features(spark, run_id, tickers=None, year=None, on_progress=No
             # Keep the selected accounting decisions alongside feature lineage.
             validations = None
             for name, (actual, expected) in checks.items():
-                frame = (base.select('feature_id', 'processing_run_id', 'source_uri', 'reporting_period_end',
+                frame = (base.select('feature_id', 'ticker', 'processing_run_id', 'source_uri', 'reporting_period_end',
                     c('flow_period_role').alias('period_role'), F.lit('company_period').alias('statement_type'),
                     F.lit(name).alias('validation_rule'), c('_check_'+name).alias('validation_status'),
                     actual.alias('actual_value'), expected.alias('expected_value'))

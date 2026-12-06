@@ -1,0 +1,1533 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\",\"DaxQueryView_Desktop\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Health\",\"Company\",\"Facts\",\"Validations\",\"DocumentQuality\",\"ExtractionProfile\",\"Year\",\"TrendYear\",\"Financial_Measures\",\"DataDir\"]"
+      }
+    ],
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "DataDir",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"D:/Big-data-capstone-project/eda/data/\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "af0f4959-d654-47e9-9451-9f5e4b2716f4"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "ac92d9b68547496cb908",
+        "fromColumn": "ticker",
+        "fromTable": "Health",
+        "toColumn": "ticker",
+        "toTable": "Company"
+      },
+      {
+        "name": "b5858375c4874bfa99ef",
+        "fromColumn": "year",
+        "fromTable": "Health",
+        "toColumn": "Year",
+        "toTable": "Year"
+      },
+      {
+        "name": "f2662af3213146aaa037",
+        "fromColumn": "ticker",
+        "fromTable": "Facts",
+        "toColumn": "ticker",
+        "toTable": "Company"
+      },
+      {
+        "name": "8e52ed06d7c846979abe",
+        "fromColumn": "fiscal_year",
+        "fromTable": "Facts",
+        "toColumn": "Year",
+        "toTable": "Year"
+      },
+      {
+        "name": "a3cbe853876f409f818d",
+        "fromColumn": "ticker",
+        "fromTable": "Validations",
+        "toColumn": "ticker",
+        "toTable": "Company"
+      },
+      {
+        "name": "8f6224338bcd44e38352",
+        "fromColumn": "year",
+        "fromTable": "Validations",
+        "toColumn": "Year",
+        "toTable": "Year"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Health",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "columns": [
+          {
+            "name": "feature_id",
+            "dataType": "string",
+            "lineageTag": "64f4d5d2-d175-4234-b0bd-ed2b70724a93",
+            "sourceColumn": "feature_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "processing_run_id",
+            "dataType": "string",
+            "lineageTag": "d0b4c606-514d-45a8-970b-ba47ac3a2f3c",
+            "sourceColumn": "processing_run_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "bf368dd4-f12f-4cec-aa4b-f7ffb02a67d1",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_uri",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "f6054f70-678e-46a5-af57-8b9dbe8ae52d",
+            "sourceColumn": "source_uri",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_period_end",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "lineageTag": "3ecdec5c-d074-4e7f-8581-6bebb840a82b",
+            "sourceColumn": "reporting_period_end",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "flow_period_role",
+            "dataType": "string",
+            "lineageTag": "7be510c7-0deb-48de-abf5-4966388e390f",
+            "sourceColumn": "flow_period_role",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "currency",
+            "dataType": "string",
+            "lineageTag": "d49909dd-3f12-40e9-bfd3-7cc8ab83a5c5",
+            "sourceColumn": "currency",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "current_ratio",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "588e1a5d-a4ae-49f8-96ec-94cb282e1d9d",
+            "sourceColumn": "current_ratio",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quick_ratio_ex_inventory",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "73e1d56f-dd0f-46f0-ab18-137450a13498",
+            "sourceColumn": "quick_ratio_ex_inventory",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cash_ratio",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "3e457abe-1d3c-45c8-a5a8-de5fa86f1e8c",
+            "sourceColumn": "cash_ratio",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "liabilities_to_assets",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "48881114-3bf9-4e19-a257-7d77c091ba7a",
+            "sourceColumn": "liabilities_to_assets",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "liabilities_to_equity",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "b833a59b-3ba2-41c3-a479-361a5c40926e",
+            "sourceColumn": "liabilities_to_equity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "gross_margin",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "77614ced-4aa8-45d4-a4dd-57c724a42e81",
+            "sourceColumn": "gross_margin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "operating_margin",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "ab4f65b4-6252-40f9-ac9b-c644b5bdb49d",
+            "sourceColumn": "operating_margin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_margin",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "29e5dd66-f5f5-4fad-b2d4-f01d1b3b93c9",
+            "sourceColumn": "net_margin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "roa_average_assets",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "8114896c-124e-4b88-b03d-e15f22dabc18",
+            "sourceColumn": "roa_average_assets",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "roe_average_equity",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "ef820c20-62aa-4497-a77c-15866c47f5d1",
+            "sourceColumn": "roe_average_equity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "operating_cashflow_to_net_income",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "b383c448-503a-4c09-b4f4-b49a1fd70b2c",
+            "sourceColumn": "operating_cashflow_to_net_income",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "operating_cashflow_to_current_liabilities",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "51e05b09-92d4-48e9-8b8f-7c36336405c2",
+            "sourceColumn": "operating_cashflow_to_current_liabilities",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "feature_coverage",
+            "dataType": "int64",
+            "lineageTag": "e4d485d2-6420-4e0d-87bb-0c847bb4484d",
+            "sourceColumn": "feature_coverage",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reliability_status",
+            "dataType": "string",
+            "lineageTag": "21ce53f9-2560-4675-b7b3-38bdffc18763",
+            "sourceColumn": "reliability_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_reasons",
+            "dataType": "string",
+            "lineageTag": "7ed48fdd-6acb-4f01-b175-e1ac9a193363",
+            "sourceColumn": "review_reasons",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "data_origin",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "b240fe6a-768d-4d78-bd6a-a3e91bd6ba93",
+            "sourceColumn": "data_origin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "processed_at",
+            "dataType": "string",
+            "lineageTag": "b4870198-bcc8-4ffc-9010-997f3577c60c",
+            "sourceColumn": "processed_at",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_scope",
+            "dataType": "string",
+            "lineageTag": "47c2d0fa-f9c9-4c9c-82ae-8d29f8ab7cfb",
+            "sourceColumn": "reporting_scope",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sector",
+            "dataType": "string",
+            "lineageTag": "06917bea-0acb-441c-a67d-b27ec669f58f",
+            "sourceColumn": "sector",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "company_name",
+            "dataType": "string",
+            "lineageTag": "f7f20848-e7d4-4d4d-8899-dc291922bf15",
+            "sourceColumn": "company_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fiscal_year",
+            "dataType": "int64",
+            "lineageTag": "9575e0ef-ad07-4cb0-9435-e36a0409b034",
+            "sourceColumn": "fiscal_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "total_assets",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "8a77c4b0-bacc-4405-8a8d-fbda224a0b2e",
+            "sourceColumn": "total_assets",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "total_liabilities",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "23ad2bff-c573-45c9-a75b-b8f88102bcc5",
+            "sourceColumn": "total_liabilities",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "equity",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "f4d1c4e3-9d77-4cd2-8d45-62a634701d7b",
+            "sourceColumn": "equity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net_revenue",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "2f7d9412-d0f0-44f8-a3c0-e54a56604e9c",
+            "sourceColumn": "net_revenue",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "profit_after_tax",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "daab1f9e-9ad6-4c67-ac4e-152ce165e1ec",
+            "sourceColumn": "profit_after_tax",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "operating_cash_flow",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "5cc8b7aa-aec0-4f03-bde3-c77fb0f6e6dc",
+            "sourceColumn": "operating_cash_flow",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "revenue_yoy",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "d8b3bce3-ab22-4e96-b589-af88f5fc30b8",
+            "sourceColumn": "revenue_yoy",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "profit_yoy",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "a804022c-6033-4b61-a3d7-4af25654f59a",
+            "sourceColumn": "profit_yoy",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "assets_yoy",
+            "dataType": "double",
+            "formatString": "0.00x",
+            "lineageTag": "6d8c57f1-f14c-448f-93b3-40a921b7bad7",
+            "sourceColumn": "assets_yoy",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "applicable_feature_count",
+            "dataType": "int64",
+            "lineageTag": "fe52af0a-ca20-43d5-825d-08db93b32ca6",
+            "sourceColumn": "applicable_feature_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "accounting_status",
+            "dataType": "string",
+            "lineageTag": "2b7d5337-0ff5-4ee9-bdb1-1f386e3b4942",
+            "sourceColumn": "accounting_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_period_start",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "lineageTag": "580fd085-caa9-4f66-8246-ad5db0fc83ce",
+            "sourceColumn": "reporting_period_start",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "financial_warning_flags",
+            "dataType": "string",
+            "lineageTag": "57b1fa4e-5ba9-49e0-8c6d-dd51d635c7b2",
+            "sourceColumn": "financial_warning_flags",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "input_fact_ids",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "ad4a3128-ca05-483c-bba0-1ead1e3afd59",
+            "sourceColumn": "input_fact_ids",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "transform_rule_version",
+            "dataType": "string",
+            "lineageTag": "09b3fbdc-6f27-4418-9202-2b9ae69b2988",
+            "sourceColumn": "transform_rule_version",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "lineageTag": "7cc2ed72-4b81-4ee2-a355-677edaafb63e",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_bank",
+            "dataType": "boolean",
+            "lineageTag": "33b77088-fce8-4d83-95c1-e2e61455d650",
+            "sourceColumn": "is_bank",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "audit_blocked",
+            "dataType": "boolean",
+            "lineageTag": "2f59a810-20e4-4e02-806f-cfd85df3270a",
+            "sourceColumn": "audit_blocked",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "rule_cohort",
+            "dataType": "string",
+            "lineageTag": "a5d85626-c330-45bf-bd13-279c0a2603a4",
+            "sourceColumn": "rule_cohort",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "coverage_pct",
+            "dataType": "double",
+            "formatString": "0.0%",
+            "lineageTag": "074663d6-cb31-4bb3-bb8c-8c425a40e208",
+            "sourceColumn": "coverage_pct",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "09581ec5-8d8b-46ac-9652-60cd190b5ee4",
+        "partitions": [
+          {
+            "name": "Health",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"gold_health_features.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=H,",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{{\"current_ratio\", type number},{\"quick_ratio_ex_inventory\", type number},{\"cash_ratio\", type number},{\"liabilities_to_assets\", type number},{\"liabilities_to_equity\", type number},{\"gross_margin\", type number},{\"operating_margin\", type number},{\"net_margin\", type number},{\"roa_average_assets\", type number},{\"roe_average_equity\", type number},{\"operating_cashflow_to_net_income\", type number},{\"operating_cashflow_to_current_liabilities\", type number},{\"total_assets\", type number},{\"total_liabilities\", type number},{\"equity\", type number},{\"net_revenue\", type number},{\"profit_after_tax\", type number},{\"operating_cash_flow\", type number},{\"revenue_yoy\", type number},{\"profit_yoy\", type number},{\"assets_yoy\", type number},{\"year\", Int64.Type},{\"fiscal_year\", Int64.Type},{\"feature_coverage\", Int64.Type},{\"applicable_feature_count\", Int64.Type},{\"reporting_period_end\", type date},{\"reporting_period_start\", type date}},\"en-US\")",
+                ",",
+                " IsBank=Table.AddColumn(T,\"is_bank\",each [sector]=\"Ngân hàng\",type logical),",
+                " Audit=Table.AddColumn(IsBank,\"audit_blocked\",each",
+                "   (if [total_assets]=null or [total_liabilities]=null or [equity]=null then false else",
+                "    Number.Abs([total_assets]-[total_liabilities]-[equity])>List.Max({1,Number.Abs([total_assets])*0.0001}))",
+                "   or List.Contains({\"failed\",\"blocked\",\"conflict\"},[accounting_status]),type logical),",
+                " Tier=Table.AddColumn(Audit,\"rule_cohort\",each if [transform_rule_version]=\"financial-transform-2026-12-v12\" then \"Current v12\" else \"Legacy rules\",type text),",
+                " C=Table.AddColumn(Tier,\"coverage_pct\",each if [applicable_feature_count]=null or [applicable_feature_count]=0 then null else [feature_coverage]/[applicable_feature_count],type number)",
+                "in C"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Company",
+        "columns": [
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "ff766904-afa2-47d0-95be-81e003b63dc8",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "company_name",
+            "dataType": "string",
+            "lineageTag": "95d6b4eb-94f7-4588-8ab3-a954fbaa4bed",
+            "sourceColumn": "company_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sector",
+            "dataType": "string",
+            "lineageTag": "6cba29f1-dd92-4e3e-a4b9-c8c8500a001b",
+            "sourceColumn": "sector",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "5d0da9da-6f34-4707-a6b1-e02747a35fbb",
+        "partitions": [
+          {
+            "name": "Company",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"dim_company.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=H,",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{},\"en-US\")",
+                "in T"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Facts",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "columns": [
+          {
+            "name": "fact_id",
+            "dataType": "string",
+            "lineageTag": "58f7a89c-381c-4859-b319-e0637097c90b",
+            "sourceColumn": "fact_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "e548f733-5c88-43f2-acf8-5c566ee3aed9",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "company_name",
+            "dataType": "string",
+            "lineageTag": "139f7782-58fa-4975-b118-0a0c088518e0",
+            "sourceColumn": "company_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sector",
+            "dataType": "string",
+            "lineageTag": "6c65faf6-634b-45bf-87fc-a16db47c0586",
+            "sourceColumn": "sector",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fiscal_year",
+            "dataType": "int64",
+            "lineageTag": "3c65c395-88f8-44f9-86e5-c0773158ac08",
+            "sourceColumn": "fiscal_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "statement_type",
+            "dataType": "string",
+            "lineageTag": "e3a387fd-c730-4b80-a2d7-8a0dc540e33f",
+            "sourceColumn": "statement_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "canonical_metric",
+            "dataType": "string",
+            "lineageTag": "0304b45c-5acd-4e6c-9b4f-8082f4970193",
+            "sourceColumn": "canonical_metric",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "canonical_label",
+            "dataType": "string",
+            "lineageTag": "82305bd7-3f53-4756-994a-3f58e0de83b5",
+            "sourceColumn": "canonical_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "account_label",
+            "dataType": "string",
+            "lineageTag": "0b3b0273-904e-496d-bcb0-76063aa4c4f6",
+            "sourceColumn": "account_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "normalized_value",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "00ea7dfc-8d9b-4aa7-8802-51bbdd8c66c8",
+            "sourceColumn": "normalized_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "currency",
+            "dataType": "string",
+            "lineageTag": "367a0f5e-ef91-4b2b-ad64-2f57f11b2641",
+            "sourceColumn": "currency",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "unit",
+            "dataType": "string",
+            "lineageTag": "2f7e54de-7e07-436e-888e-e8138fa6cdcc",
+            "sourceColumn": "unit",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_scope",
+            "dataType": "string",
+            "lineageTag": "ac6fadc6-c3d0-4248-93c2-bcd513486329",
+            "sourceColumn": "reporting_scope",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_period_end",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "lineageTag": "b6b6021f-da87-4f61-aa71-27cf564028ea",
+            "sourceColumn": "reporting_period_end",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "period_role",
+            "dataType": "string",
+            "lineageTag": "6c60f887-4586-426e-bbd9-58fab42b85bd",
+            "sourceColumn": "period_role",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_uri",
+            "dataType": "string",
+            "lineageTag": "1fe08fa0-782a-4ba3-bab9-8d633240c9c3",
+            "sourceColumn": "source_uri",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "page_number",
+            "dataType": "int64",
+            "lineageTag": "09260f57-70bd-4717-a414-60f0dac04d5b",
+            "sourceColumn": "page_number",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "row_index",
+            "dataType": "int64",
+            "lineageTag": "34134e4c-75ac-43ac-a84a-de1f75b45bde",
+            "sourceColumn": "row_index",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "value_column_index",
+            "dataType": "int64",
+            "lineageTag": "79af709a-3eb1-434a-96fa-6ab52b0befa4",
+            "sourceColumn": "value_column_index",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "data_origin",
+            "dataType": "string",
+            "lineageTag": "70ff6f87-93e8-402f-bcfd-da4814bf6167",
+            "sourceColumn": "data_origin",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "6cdecfcd-0812-4882-a124-2d08333fcd1c",
+        "partitions": [
+          {
+            "name": "Facts",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"gold_facts.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=Table.SelectColumns(H, {\"fact_id\",\"ticker\",\"company_name\",\"sector\",\"fiscal_year\",\"statement_type\",\"canonical_metric\",\"canonical_label\",\"account_label\",\"normalized_value\",\"currency\",\"unit\",\"reporting_scope\",\"reporting_period_end\",\"period_role\",\"source_uri\",\"page_number\",\"row_index\",\"value_column_index\",\"data_origin\"}),",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{{\"fiscal_year\", Int64.Type},{\"page_number\", Int64.Type},{\"row_index\", Int64.Type},{\"value_column_index\", Int64.Type},{\"normalized_value\", type number},{\"reporting_period_end\", type date}},\"en-US\")",
+                "in T"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Validations",
+        "columns": [
+          {
+            "name": "validation_id",
+            "dataType": "string",
+            "lineageTag": "ee77e923-ac64-4730-916c-fc3b4ee51fed",
+            "sourceColumn": "validation_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "processing_run_id",
+            "dataType": "string",
+            "lineageTag": "c948b2ce-46ec-4dbd-b5c9-02eeb8b361ac",
+            "sourceColumn": "processing_run_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_uri",
+            "dataType": "string",
+            "lineageTag": "6bf796d2-978b-4147-84a9-93ad4137d9e2",
+            "sourceColumn": "source_uri",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "statement_type",
+            "dataType": "string",
+            "lineageTag": "e0258e5d-4a1a-4511-bd9b-5523b5f8c25d",
+            "sourceColumn": "statement_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_period_end",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "lineageTag": "428a92fd-4875-4b96-9998-35004314519c",
+            "sourceColumn": "reporting_period_end",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "period_role",
+            "dataType": "string",
+            "lineageTag": "d4db04fa-3a69-4254-b8cc-614fbfeec1ba",
+            "sourceColumn": "period_role",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "validation_rule",
+            "dataType": "string",
+            "lineageTag": "8d2cae38-4995-4c8e-8eb4-7049a8e8e928",
+            "sourceColumn": "validation_rule",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "validation_status",
+            "dataType": "string",
+            "lineageTag": "cce3e386-d88d-4a95-a149-83eca22463a2",
+            "sourceColumn": "validation_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "actual_value",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "7610f9f9-cbce-49f7-aae7-36d46363e0e3",
+            "sourceColumn": "actual_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "expected_value",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "18d64827-bd8c-4ff7-95fe-6be7b54fdef8",
+            "sourceColumn": "expected_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "difference_value",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "10118440-afcb-4e92-b82f-095ffafd6ecd",
+            "sourceColumn": "difference_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "tolerance_value",
+            "dataType": "double",
+            "formatString": "0.00",
+            "lineageTag": "ea13ba98-3505-421c-9a2e-af314307b7cb",
+            "sourceColumn": "tolerance_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "checked_at",
+            "dataType": "dateTime",
+            "lineageTag": "3deba2ee-2195-4a47-be30-eb039d9148eb",
+            "sourceColumn": "checked_at",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "cd13f8bb-a743-45fb-ad29-aa1ade5672a4",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "lineageTag": "94d3434d-bae1-4d7f-9a99-4faacb9ebdbe",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "750de003-0ce1-4841-b337-6f6149a8e055",
+        "partitions": [
+          {
+            "name": "Validations",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"gold_validations.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=H,",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{{\"actual_value\", type number},{\"expected_value\", type number},{\"difference_value\", type number},{\"tolerance_value\", type number},{\"reporting_period_end\", type date},{\"checked_at\", type datetime}},\"en-US\")",
+                ",",
+                " R=Table.TransformColumns(T,{{\"validation_rule\",each if _=\"assets_equals_sources\" then \"assets_equals_total_funding\" else if _=\"current_plus_noncurrent_assets\" then \"assets_equals_current_plus_noncurrent\" else _,type text}}),",
+                " Y=Table.AddColumn(R,\"year\",each Date.Year([reporting_period_end]),Int64.Type),",
+                " Sorted=Table.Buffer(Table.Sort(Y,{{\"checked_at\",Order.Descending},{\"validation_id\",Order.Ascending}})),",
+                " Current=Table.Distinct(Sorted,{\"ticker\",\"reporting_period_end\",\"validation_rule\"})",
+                "in Current"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DocumentQuality",
+        "columns": [
+          {
+            "name": "document_id",
+            "dataType": "string",
+            "lineageTag": "087f03f7-4d94-4971-a6b1-2b01162e37d2",
+            "sourceColumn": "document_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "lineageTag": "c533a973-be40-476c-893f-897d3cbd4760",
+            "sourceColumn": "source",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_uri",
+            "dataType": "string",
+            "lineageTag": "ffec5f52-cf73-4e6c-b340-18dab043fcc4",
+            "sourceColumn": "source_uri",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "e6b0568f-32dc-45bf-aeda-490ab270155a",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "published_at",
+            "dataType": "string",
+            "lineageTag": "88b40b5c-0e54-4b8f-b4d8-f030d48de5d6",
+            "sourceColumn": "published_at",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "page_count",
+            "dataType": "string",
+            "lineageTag": "4185cf5d-e822-4cd1-8827-7551f03d2525",
+            "sourceColumn": "page_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "native_text_pages",
+            "dataType": "string",
+            "lineageTag": "da4d3b94-dc65-4f04-9d6b-5c917ec83ebb",
+            "sourceColumn": "native_text_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ocr_pages",
+            "dataType": "string",
+            "lineageTag": "9f2a4874-f57f-4fa1-8382-36aadf37cd4f",
+            "sourceColumn": "ocr_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "table_pages",
+            "dataType": "string",
+            "lineageTag": "14435fb0-87b9-4349-981a-aac4d10862f1",
+            "sourceColumn": "table_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "missing_ticker_pages",
+            "dataType": "string",
+            "lineageTag": "eb0fcaf8-3880-4408-a07f-1a4bad45dff4",
+            "sourceColumn": "missing_ticker_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "invalid_date_pages",
+            "dataType": "string",
+            "lineageTag": "0ae8098f-737c-4aea-8ea1-58b95f6534a6",
+            "sourceColumn": "invalid_date_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "empty_text_pages",
+            "dataType": "string",
+            "lineageTag": "c4582600-82bd-4e22-af7b-def31f0e290a",
+            "sourceColumn": "empty_text_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mean_ocr_confidence",
+            "dataType": "string",
+            "lineageTag": "1b729635-fcc7-4d75-a3b1-300f5cc92dd4",
+            "sourceColumn": "mean_ocr_confidence",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "extraction_methods",
+            "dataType": "string",
+            "lineageTag": "5ef2ff68-951a-4b38-895b-cbb3469bb753",
+            "sourceColumn": "extraction_methods",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "refreshed_at",
+            "dataType": "string",
+            "lineageTag": "e81efba9-ac89-4207-a9fb-a43282f92aaf",
+            "sourceColumn": "refreshed_at",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "b485cc6e-5939-4023-92d0-00640ebd2dab",
+        "partitions": [
+          {
+            "name": "DocumentQuality",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"gold_document_quality.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=H,",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{},\"en-US\")",
+                "in T"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ExtractionProfile",
+        "columns": [
+          {
+            "name": "profile_id",
+            "dataType": "string",
+            "lineageTag": "1d1b2a10-27b7-436e-9256-10b2e7cd2afe",
+            "sourceColumn": "profile_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "lineageTag": "f84c2df8-68cc-46c1-8c58-e72c138752af",
+            "sourceColumn": "source",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ticker",
+            "dataType": "string",
+            "lineageTag": "21e90dc1-c7d4-4e3b-b608-e3d3e9cf41a0",
+            "sourceColumn": "ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "published_year",
+            "dataType": "string",
+            "lineageTag": "bc03dce7-4760-41e9-ad30-79d6d1fcf0b2",
+            "sourceColumn": "published_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "published_quarter",
+            "dataType": "string",
+            "lineageTag": "97cd93ed-ae6b-4ddc-9697-247ce025068f",
+            "sourceColumn": "published_quarter",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "document_count",
+            "dataType": "string",
+            "lineageTag": "a80852cd-33e8-4819-b52a-d75eaf50d09f",
+            "sourceColumn": "document_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "page_count",
+            "dataType": "string",
+            "lineageTag": "ca5dc089-3b59-4816-9baa-4ead07f99fd1",
+            "sourceColumn": "page_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "native_text_pages",
+            "dataType": "string",
+            "lineageTag": "40471c3e-69f8-429c-8170-1665f347395a",
+            "sourceColumn": "native_text_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ocr_pages",
+            "dataType": "string",
+            "lineageTag": "10f39107-0398-41dd-8fb5-ae44e295c556",
+            "sourceColumn": "ocr_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "table_pages",
+            "dataType": "string",
+            "lineageTag": "d834cd31-7976-473c-a6c9-cf3fd50e7275",
+            "sourceColumn": "table_pages",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mean_ocr_confidence",
+            "dataType": "string",
+            "lineageTag": "432dee22-c0e1-46ac-9f94-43039d7c2d68",
+            "sourceColumn": "mean_ocr_confidence",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "refreshed_at",
+            "dataType": "string",
+            "lineageTag": "a45ade54-ac77-447b-b574-2dea2ece7996",
+            "sourceColumn": "refreshed_at",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "1d583c7f-cdf5-4473-8be9-4fa32557a0c6",
+        "partitions": [
+          {
+            "name": "ExtractionProfile",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " S=Csv.Document(File.Contents(DataDir & \"gold_extraction_profile_by_period.csv\"),[Delimiter=\",\",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),",
+                " H=Table.PromoteHeaders(S,[PromoteAllScalars=true]),",
+                " K=H,",
+                " N=Table.ReplaceValue(K,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(K)),",
+                " T=Table.TransformColumnTypes(N,{},\"en-US\")",
+                "in T"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Year",
+        "columns": [
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "lineageTag": "96ac21cf-6e9c-46b8-be0c-215de48a808c",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "634d3437-322d-4a4d-8684-2183c4341764",
+        "partitions": [
+          {
+            "name": "Year",
+            "mode": "import",
+            "source": {
+              "expression": "let Y=List.Sort(List.Distinct(List.RemoveNulls(List.Combine({Health[year],Facts[fiscal_year]})))) in Table.TransformColumnTypes(Table.FromList(Y,Splitter.SplitByNothing(),{\"Year\"}),{{\"Year\",Int64.Type}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "TrendYear",
+        "columns": [
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "lineageTag": "2aedefac-af4e-4a80-a0d5-9a48b13bbf3d",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "61cb71a6-1a99-4134-82b6-ccafaeba59cb",
+        "partitions": [
+          {
+            "name": "TrendYear",
+            "mode": "import",
+            "source": {
+              "expression": "let Y=List.Sort(List.Distinct(Health[year])) in Table.TransformColumnTypes(Table.FromList(Y,Splitter.SplitByNothing(),{\"Year\"}),{{\"Year\",Int64.Type}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Financial_Measures",
+        "columns": [
+          {
+            "name": "_dummy",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "c081c46b-309f-4826-8491-7dedfb0bf95b",
+            "sourceColumn": "_dummy",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "9ec8b7de-8520-48c6-8b95-25fdf74e7635",
+        "measures": [
+          {
+            "name": "As of Year",
+            "displayFolder": "Overview",
+            "expression": "COALESCE(SELECTEDVALUE('Year'[Year]),CALCULATE(MAX(Health[year]),REMOVEFILTERS('Year')))",
+            "formatString": "0",
+            "lineageTag": "3fb1cbec-95f3-464a-9687-8a57e1c9dccb"
+          },
+          {
+            "name": "Companies",
+            "displayFolder": "Overview",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(DISTINCTCOUNT(Health[ticker]),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "390d0e06-9c42-4b34-8450-fa795ee27f1d"
+          },
+          {
+            "name": "Company Periods",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(COUNTROWS(Health),0)",
+            "formatString": "#,0",
+            "lineageTag": "1f07b5fd-8fbc-4009-b622-e7125cc962fc"
+          },
+          {
+            "name": "Assets Tn",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[total_assets]),1000000000000),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "#,0.0",
+            "lineageTag": "9cb219e9-ffc3-4a54-a583-ad27cb10bdc0"
+          },
+          {
+            "name": "Profit Bn",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[profit_after_tax]),1000000000),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "#,0",
+            "lineageTag": "c8e5b0d1-c454-4568-93a0-6cb72b8174dc"
+          },
+          {
+            "name": "CFO Bn",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[operating_cash_flow]),1000000000),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "#,0",
+            "lineageTag": "51a2a878-a153-4bd8-8e94-9dc568c956ae"
+          },
+          {
+            "name": "Revenue Bn",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[net_revenue]),1000000000),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "#,0",
+            "lineageTag": "f104f75a-4be2-40db-b588-595031c2ba74"
+          },
+          {
+            "name": "Equity Bn",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[equity]),1000000000),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "#,0",
+            "lineageTag": "5e501c0e-027a-4448-a934-3e7c4ab3ddb4"
+          },
+          {
+            "name": "Median ROA",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE()),Health[roa_average_assets]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "59e4031d-1d3e-42f8-bab2-f1c8784fb1c3"
+          },
+          {
+            "name": "Median ROE",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE()),Health[roe_average_equity]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "1c9e9bbb-8fdc-4062-8d1b-7ec3edb95cde"
+          },
+          {
+            "name": "Median Liabilities Assets",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE()),Health[liabilities_to_assets]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "7ffddf74-f3b3-4605-8b7a-19b7fccc2573"
+          },
+          {
+            "name": "Median Liabilities Equity",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE()),Health[liabilities_to_equity]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "18822338-1dd5-45a1-9fa7-3d8ad3a2893e"
+          },
+          {
+            "name": "Median Current",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE() && Health[is_bank]=FALSE()),Health[current_ratio]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "5146f74b-fa0e-4da4-b1d6-9663d4db7da7"
+          },
+          {
+            "name": "Median Quick",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE() && Health[is_bank]=FALSE()),Health[quick_ratio_ex_inventory]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "211c10f1-c4c0-4fe1-997a-c854f338eff2"
+          },
+          {
+            "name": "Median Cash",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE() && Health[is_bank]=FALSE()),Health[cash_ratio]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "d0f4c6d1-9346-49f5-9e78-427717eef118"
+          },
+          {
+            "name": "Median Net Margin",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE() && Health[is_bank]=FALSE()),Health[net_margin]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "c13738fb-2196-4d36-baec-71f48a4532b6"
+          },
+          {
+            "name": "Median CFO Profit",
+            "displayFolder": "Ratios",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(MEDIANX(FILTER(Health,Health[audit_blocked]=FALSE() && Health[profit_after_tax]>0),Health[operating_cashflow_to_net_income]),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "7dfbb9aa-016a-46ac-8114-6a25a46aa7ab"
+          },
+          {
+            "name": "Coverage",
+            "displayFolder": "Quality",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(DIVIDE(SUM(Health[feature_coverage]),SUM(Health[applicable_feature_count])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "5eeeefc5-691b-4274-8c7f-4729b4ff5c91"
+          },
+          {
+            "name": "Negative CFO",
+            "displayFolder": "Cash Flow",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Health,NOT ISBLANK(Health[operating_cash_flow]) && Health[operating_cash_flow]<0)),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "0da6debd-0832-4d19-bb2b-6cd95019e20a"
+          },
+          {
+            "name": "Loss Companies",
+            "displayFolder": "Cash Flow",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Health,NOT ISBLANK(Health[profit_after_tax]) && Health[profit_after_tax]<0)),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "415d29c9-93f9-4f92-8b06-4070c1526f87"
+          },
+          {
+            "name": "Low Quick",
+            "displayFolder": "Cash Flow",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Health,Health[is_bank]=FALSE() && NOT ISBLANK(Health[quick_ratio_ex_inventory]) && Health[quick_ratio_ex_inventory]<1)),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "2aa3942d-28a6-4bfb-9f32-dfed1e11370c"
+          },
+          {
+            "name": "Blocked Rows",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Health,Health[audit_blocked]=TRUE())),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "cd11e168-8e43-4054-9c35-aceaa6234724"
+          },
+          {
+            "name": "Current Rules Rows",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Health,Health[rule_cohort]=\"Current v12\")),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "0",
+            "lineageTag": "7c705948-2e71-4e3d-ae86-3c7d043440c2"
+          },
+          {
+            "name": "Latest Check Count",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(Validations),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "d58f224c-9c32-4eda-8f87-598376e34df8"
+          },
+          {
+            "name": "Checks Passed",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Validations,Validations[validation_status]=\"passed\")),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "ff0833a0-c1d4-4627-80a6-c080461a324a"
+          },
+          {
+            "name": "Checks Missing",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Validations,Validations[validation_status]=\"not_evaluable\")),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "51f1f392-0828-44c5-86c7-c822db19eff5"
+          },
+          {
+            "name": "Checks Failed",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Validations,Validations[validation_status]=\"failed\")),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "6918e0ce-c6a1-4a96-8baa-aebac4b559c1"
+          },
+          {
+            "name": "Checks Not Applicable",
+            "displayFolder": "Quality",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(FILTER(Validations,Validations[validation_status]=\"not_applicable\")),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "9f6eba57-c08c-4ac5-bd47-66fa3fd6c8e9"
+          },
+          {
+            "name": "Fact Rows",
+            "displayFolder": "Facts",
+            "expression": "COALESCE(VAR y=[As of Year] RETURN CALCULATE(COUNTROWS(Facts),KEEPFILTERS('Year'[Year]=y)),0)",
+            "formatString": "#,0",
+            "lineageTag": "1051d4f0-fb13-48c8-9b31-9f32f7f30276"
+          },
+          {
+            "name": "Corpus Documents",
+            "displayFolder": "Quality",
+            "expression": "COUNTROWS(DocumentQuality)",
+            "formatString": "#,0",
+            "lineageTag": "666df304-4615-4208-a062-eaa39316c0ad"
+          },
+          {
+            "name": "Fact Value Bn",
+            "displayFolder": "Facts",
+            "expression": "IF(HASONEVALUE(Facts[fact_id]) && SELECTEDVALUE(Facts[currency])=\"VND\" && SELECTEDVALUE(Facts[unit])=\"vnd\",DIVIDE(SELECTEDVALUE(Facts[normalized_value]),1000000000))",
+            "formatString": "#,0.000",
+            "lineageTag": "dd489222-65a4-4a16-9339-c997742fb0ab"
+          },
+          {
+            "name": "Current Ratio",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()) && NOT SELECTEDVALUE(Health[is_bank],TRUE()),SELECTEDVALUE(Health[current_ratio])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "581b2d5f-d72d-41ee-a83e-2fee55c30d40"
+          },
+          {
+            "name": "Quick Ratio",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()) && NOT SELECTEDVALUE(Health[is_bank],TRUE()),SELECTEDVALUE(Health[quick_ratio_ex_inventory])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "43e7c9d0-e212-4ce8-838d-5c130e07eba4"
+          },
+          {
+            "name": "Cash Ratio",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()) && NOT SELECTEDVALUE(Health[is_bank],TRUE()),SELECTEDVALUE(Health[cash_ratio])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "8acb5355-b857-452a-a50b-c55f8a239312"
+          },
+          {
+            "name": "ROA",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()),SELECTEDVALUE(Health[roa_average_assets])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "c9b1abd4-e401-4f15-9bd0-17297ec9ac18"
+          },
+          {
+            "name": "ROE",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()),SELECTEDVALUE(Health[roe_average_equity])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "11194247-1102-4b07-882b-c851349a9b44"
+          },
+          {
+            "name": "Liabilities Assets",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()),SELECTEDVALUE(Health[liabilities_to_assets])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "51295698-a06b-475f-a457-2caccfc85070"
+          },
+          {
+            "name": "CFO Profit",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()) && SELECTEDVALUE(Health[profit_after_tax])>0,SELECTEDVALUE(Health[operating_cashflow_to_net_income])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.00x",
+            "lineageTag": "27db23cf-5314-4b46-b5e1-1fc88b0a52c6"
+          },
+          {
+            "name": "Revenue Growth",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()),SELECTEDVALUE(Health[revenue_yoy])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "07b592f9-e90d-4920-aa77-79487394b361"
+          },
+          {
+            "name": "Profit Growth",
+            "displayFolder": "Company",
+            "expression": "VAR y=[As of Year] RETURN CALCULATE(IF(COUNTROWS(Health)=1 && NOT SELECTEDVALUE(Health[audit_blocked],TRUE()),SELECTEDVALUE(Health[profit_yoy])),KEEPFILTERS('Year'[Year]=y))",
+            "formatString": "0.0%",
+            "lineageTag": "d585c9f9-b2f1-480f-bff0-193bcb9b4ef2"
+          },
+          {
+            "name": "Trend ROA",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([Median ROA],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "0.0%",
+            "lineageTag": "74ad9f9d-cac0-4bec-aa74-65e46ee2be4e"
+          },
+          {
+            "name": "Trend ROE",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([Median ROE],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "0.0%",
+            "lineageTag": "407829cd-e70c-4c07-8d7c-ed709ccb1385"
+          },
+          {
+            "name": "Trend Profit",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([Profit Bn],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "#,0",
+            "lineageTag": "4f4ada7f-17ba-43b4-aa7a-b74438748e5b"
+          },
+          {
+            "name": "Trend CFO",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([CFO Bn],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "#,0",
+            "lineageTag": "6c62fc28-e921-411e-a1bf-ce7838c19b23"
+          },
+          {
+            "name": "Trend Revenue",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([Revenue Bn],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "#,0",
+            "lineageTag": "c4a9e082-09cc-4ce5-97b9-a9714eae255e"
+          },
+          {
+            "name": "Trend Assets",
+            "displayFolder": "Trends",
+            "expression": "VAR y=SELECTEDVALUE(TrendYear[Year]) RETURN CALCULATE([Assets Tn],REMOVEFILTERS('Year'),TREATAS({y},'Year'[Year]))",
+            "formatString": "#,0.0",
+            "lineageTag": "2b10bebe-6086-4eb5-8786-2cfe8189d001"
+          },
+          {
+            "name": "Context",
+            "displayFolder": "Overview",
+            "expression": "\"FY \" & FORMAT([As of Year],\"0\") & \" | Consolidated | VND | \" & FORMAT([Companies],\"0\") & \" companies\"",
+            "formatString": "General",
+            "lineageTag": "959eeea4-116a-411a-a64a-ad647881fc35"
+          },
+          {
+            "name": "Cash Conversion Axis Min",
+            "displayFolder": "Display",
+            "expression": "MIN(0,MINX(VALUES(Company[sector]),[Median CFO Profit]))",
+            "formatString": "0.00",
+            "lineageTag": "78fe1317-c433-418d-9070-cfc205b4ae53"
+          },
+          {
+            "name": "Overview Insight",
+            "displayFolder": "Overview",
+            "expression": "\"FY \" & FORMAT([As of Year],\"0\") & \": \" & FORMAT([Negative CFO],\"0\") & \" companies report negative operating cash flow; \" & FORMAT([Loss Companies],\"0\") & \" report a loss. Ratios are peer medians, not sums; use the sector filter before comparing.\"",
+            "formatString": "General",
+            "lineageTag": "9ca82bc8-aaf3-4fa8-b964-643ab9f380e5"
+          },
+          {
+            "name": "Company Insight",
+            "displayFolder": "Overview",
+            "expression": "VAR y=[As of Year] RETURN IF(HASONEVALUE(Company[ticker]),SELECTEDVALUE(Company[ticker]) & \" | \" & IF(ISBLANK([Quick Ratio]),\"Liquidity: not applicable or unavailable\", \"Quick ratio \" & FORMAT([Quick Ratio],\"0.00x\")) & \" | CFO/profit \" & FORMAT([CFO Profit],\"0.00x\") & \" | Accounting: \" & CALCULATE(SELECTEDVALUE(Health[accounting_status]),'Year'[Year]=y),\"Select one company to inspect individual ratios. Use Overview for cohort medians.\")",
+            "formatString": "General",
+            "lineageTag": "66de926d-c9d0-4e01-8fc9-75c81a18c3ce"
+          },
+          {
+            "name": "Quality Note",
+            "displayFolder": "Overview",
+            "expression": "\"Only \" & FORMAT([Current Rules Rows],\"0\") & \" rows in the selected year use v12; remaining rows retain legacy rules. Missing checks are not passes. The PDF extraction corpus is independent of financial fact coverage.\"",
+            "formatString": "General",
+            "lineageTag": "64b2b69f-84c9-4830-9a06-700e544f1562"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Financial_Measures",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [_dummy=Int64.Type],{{1}})",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

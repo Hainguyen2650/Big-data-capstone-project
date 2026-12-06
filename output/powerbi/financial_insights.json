@@ -1,0 +1,104 @@
+{
+  "latest_year": 2025,
+  "companies": 100,
+  "negative_cfo": 31,
+  "loss_companies": 0,
+  "historical_ratio_findings": [],
+  "sectors": {
+    "Công nghiệp": {
+      "companies": 15,
+      "median_roa": 0.05954208,
+      "negative_cfo": 3
+    },
+    "Công nghệ Thông tin": {
+      "companies": 2,
+      "median_roa": 0.09820145499999999,
+      "negative_cfo": 0
+    },
+    "Dầu khí": {
+      "companies": 3,
+      "median_roa": 0.04050399,
+      "negative_cfo": 0
+    },
+    "Dịch vụ Tiêu dùng": {
+      "companies": 5,
+      "median_roa": 0.04977596,
+      "negative_cfo": 2
+    },
+    "Hàng Tiêu dùng": {
+      "companies": 13,
+      "median_roa": 0.10012316,
+      "negative_cfo": 2
+    },
+    "Nguyên vật liệu": {
+      "companies": 7,
+      "median_roa": 0.06432541,
+      "negative_cfo": 2
+    },
+    "Ngân hàng": {
+      "companies": 18,
+      "median_roa": 0.015362815,
+      "negative_cfo": 0
+    },
+    "Tiện ích Cộng đồng": {
+      "companies": 6,
+      "median_roa": 0.076190185,
+      "negative_cfo": 0
+    },
+    "Tài chính": {
+      "companies": 31,
+      "median_roa": 0.03863389,
+      "negative_cfo": 22
+    }
+  },
+  "examples": [
+    {
+      "ticker": "ACB",
+      "sector": "Ngân hàng",
+      "current_ratio": "",
+      "quick_ratio_ex_inventory": "",
+      "roa_average_assets": "0.01653533",
+      "roe_average_equity": "0.17557677",
+      "operating_cashflow_to_net_income": "1.80227946",
+      "liabilities_to_assets": "0.90786206",
+      "profit_yoy": "-0.06939161",
+      "accounting_status": "passed"
+    },
+    {
+      "ticker": "FPT",
+      "sector": "Công nghệ Thông tin",
+      "current_ratio": "1.40006112",
+      "quick_ratio_ex_inventory": "1.34723093",
+      "roa_average_assets": "0.14027976",
+      "roe_average_equity": "0.28266140",
+      "operating_cashflow_to_net_income": "0.90239829",
+      "liabilities_to_assets": "0.50366403",
+      "profit_yoy": "0.19145391",
+      "accounting_status": "partial"
+    },
+    {
+      "ticker": "HPG",
+      "sector": "Nguyên vật liệu",
+      "current_ratio": "1.10057872",
+      "quick_ratio_ex_inventory": "0.53968775",
+      "roa_average_assets": "0.06432541",
+      "roe_average_equity": "0.12620565",
+      "operating_cashflow_to_net_income": "1.11929975",
+      "liabilities_to_assets": "0.49119652",
+      "profit_yoy": "0.29075716",
+      "accounting_status": "partial"
+    },
+    {
+      "ticker": "VNM",
+      "sector": "Hàng Tiêu dùng",
+      "current_ratio": "1.95791690",
+      "quick_ratio_ex_inventory": "1.58863103",
+      "roa_average_assets": "0.17374428",
+      "roe_average_equity": "0.26645722",
+      "operating_cashflow_to_net_income": "0.92081101",
+      "liabilities_to_assets": "0.35318924",
+      "profit_yoy": "-0.00415780",
+      "accounting_status": "partial"
+    }
+  ]
+}

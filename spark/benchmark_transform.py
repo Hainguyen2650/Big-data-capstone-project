@@ -1,7 +1,3 @@
-"""Run sequential, bounded Airflow A/B trials; retain raw events and sampled pod memory.
-
-Uses only Python stdlib plus Docker/kubectl CLIs on the host. No OCR or synthetic rows.
-"""
 import argparse
 from datetime import datetime, timezone
 import json

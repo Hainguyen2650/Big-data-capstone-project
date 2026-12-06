@@ -1,4 +1,3 @@
-"""A bounded, observable Silver-to-Gold run for live demonstrations."""
 import json
 import os
 import pendulum
@@ -10,7 +9,7 @@ from kubernetes.client import models as k8s
 
 NAMESPACE=os.getenv('SPARK_K8S_NAMESPACE','big-data-capstone')
 KUBECONFIG=os.getenv('KUBECONFIG_FILE','/opt/airflow/.kube/config')
-IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.4.1')
+IMAGE=os.getenv('SPARK_IMAGE','big-data-capstone/spark-bronze:0.4.2')
 
 class TransformPodOperator(KubernetesPodOperator):
     """Use one local pod, or a client driver plus one or two Kubernetes executors."""

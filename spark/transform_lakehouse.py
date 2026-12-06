@@ -1,5 +1,3 @@
-"""Clean Bronze page extraction and publish conservative Silver/Gold Iceberg tables."""
-
 from __future__ import annotations
 
 import argparse

@@ -14,7 +14,7 @@ services:
       COLLECTOR_MAX_DOWNLOADS: "200"
       KUBECONFIG_FILE: /opt/airflow/.kube/config
       SPARK_K8S_NAMESPACE: big-data-capstone
-      SPARK_IMAGE: big-data-capstone/spark-bronze:0.4.1
+      SPARK_IMAGE: big-data-capstone/spark-bronze:0.4.2
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__PARALLELISM: "2"
       AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"

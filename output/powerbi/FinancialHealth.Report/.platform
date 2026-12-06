@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "FinancialHealth"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4ef9c214-5d3a-4c39-92b3-0ad780edf224"
+  }
+}

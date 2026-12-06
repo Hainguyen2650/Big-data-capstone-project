@@ -17,7 +17,7 @@ from kubernetes.client.rest import ApiException
 
 
 NAMESPACE = os.getenv("SPARK_K8S_NAMESPACE", "big-data-capstone")
-SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.4.1")
+SPARK_IMAGE = os.getenv("SPARK_IMAGE", "big-data-capstone/spark-bronze:0.4.2")
 LAKEHOUSE_BUCKET = os.getenv("LAKEHOUSE_BUCKET", "big-data-capstone-lakehouse")
 KUBECONFIG_FILE = os.getenv("KUBECONFIG_FILE", "/opt/airflow/.kube/config")
 BRONZE_LIMIT = int(os.getenv("SPARK_BRONZE_BATCH_SIZE", "4"))

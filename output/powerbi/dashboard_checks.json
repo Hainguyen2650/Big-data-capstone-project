@@ -1,0 +1,872 @@
+{
+  "template": "D:/DataViz.pbix",
+  "template_sha256": "2c718a694d5647c48af57a3bba91d9b3bd0a0b6a873da3ff3cd8ce63c47f488c",
+  "gold_manifest": {
+    "exported_at_utc": "2026-12-06T14:41:02.013058+00:00",
+    "format": "UTF-8 BOM CSV; null = empty field; nested values = JSON; exact Decimal text",
+    "consistency": "Each table is pinned to its main snapshot captured before export; tables are not a cross-table transaction.",
+    "tables": {
+      "gold.financial_metrics": {
+        "rows": 357779,
+        "snapshot_id": 6754265754787820871,
+        "csv": "gold_facts.csv",
+        "schema": {
+          "type": "struct",
+          "fields": [
+            {
+              "name": "fact_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "processing_run_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "source_uri",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "disclosure_id",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "ticker",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "published_at",
+              "type": "timestamp",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "statement_type",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "canonical_metric",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "canonical_label",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "account_code",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "account_label",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "parsed_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "normalized_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "period_role",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_period_start",
+              "type": "date",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_period_end",
+              "type": "date",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "fiscal_year",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "fiscal_quarter",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "page_number",
+              "type": "integer",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "table_index",
+              "type": "integer",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "row_index",
+              "type": "integer",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "value_column_index",
+              "type": "integer",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "column_header",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "taxonomy_version",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "reliability_status",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "review_reasons",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "processed_at",
+              "type": "timestamp",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "data_origin",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "source_sheet",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "source_cell",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_scope",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "sector",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "company_name",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "source_priority",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "raw_document_uris",
+              "type": {
+                "type": "array",
+                "elementType": "string",
+                "containsNull": true
+              },
+              "nullable": true,
+              "metadata": {}
+            }
+          ]
+        },
+        "derived_columns": []
+      },
+      "gold.financial_health_features": {
+        "rows": 990,
+        "snapshot_id": 8698606503290884794,
+        "csv": "gold_health_features.csv",
+        "schema": {
+          "type": "struct",
+          "fields": [
+            {
+              "name": "feature_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "processing_run_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ticker",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "source_uri",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_period_end",
+              "type": "date",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "flow_period_role",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "current_ratio",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "quick_ratio_ex_inventory",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "cash_ratio",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "liabilities_to_assets",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "liabilities_to_equity",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "gross_margin",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "operating_margin",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "net_margin",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "roa_average_assets",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "roe_average_equity",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "operating_cashflow_to_net_income",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "operating_cashflow_to_current_liabilities",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "feature_coverage",
+              "type": "integer",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "reliability_status",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "review_reasons",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "data_origin",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "processed_at",
+              "type": "timestamp",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_scope",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "sector",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "company_name",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "fiscal_year",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "total_assets",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "total_liabilities",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "equity",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "net_revenue",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "profit_after_tax",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "operating_cash_flow",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "revenue_yoy",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "profit_yoy",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "assets_yoy",
+              "type": "decimal(24,8)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "applicable_feature_count",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "accounting_status",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_period_start",
+              "type": "date",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "financial_warning_flags",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "input_fact_ids",
+              "type": {
+                "type": "array",
+                "elementType": "string",
+                "containsNull": true
+              },
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "transform_rule_version",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            }
+          ]
+        },
+        "derived_columns": [
+          "year"
+        ]
+      },
+      "gold.financial_validations": {
+        "rows": 2986,
+        "snapshot_id": 5992528561034444770,
+        "csv": "gold_validations.csv",
+        "schema": {
+          "type": "struct",
+          "fields": [
+            {
+              "name": "validation_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "processing_run_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "source_uri",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "statement_type",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "reporting_period_end",
+              "type": "date",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "period_role",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "validation_rule",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "validation_status",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "actual_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "expected_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "difference_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "tolerance_value",
+              "type": "decimal(38,4)",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "checked_at",
+              "type": "timestamp",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ticker",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            }
+          ]
+        },
+        "derived_columns": []
+      },
+      "gold.document_quality": {
+        "rows": 619,
+        "snapshot_id": 1362241264559067360,
+        "csv": "gold_document_quality.csv",
+        "schema": {
+          "type": "struct",
+          "fields": [
+            {
+              "name": "document_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "source_uri",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ticker",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "published_at",
+              "type": "timestamp",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "page_count",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "native_text_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ocr_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "table_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "missing_ticker_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "invalid_date_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "empty_text_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "mean_ocr_confidence",
+              "type": "double",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "extraction_methods",
+              "type": {
+                "type": "array",
+                "elementType": "string",
+                "containsNull": true
+              },
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "refreshed_at",
+              "type": "timestamp",
+              "nullable": false,
+              "metadata": {}
+            }
+          ]
+        },
+        "derived_columns": []
+      },
+      "gold.extraction_profile_by_period": {
+        "rows": 510,
+        "snapshot_id": 2736677986971355607,
+        "csv": "gold_extraction_profile_by_period.csv",
+        "schema": {
+          "type": "struct",
+          "fields": [
+            {
+              "name": "profile_id",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ticker",
+              "type": "string",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "published_year",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "published_quarter",
+              "type": "integer",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "document_count",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "page_count",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "native_text_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "ocr_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "table_pages",
+              "type": "long",
+              "nullable": false,
+              "metadata": {}
+            },
+            {
+              "name": "mean_ocr_confidence",
+              "type": "double",
+              "nullable": true,
+              "metadata": {}
+            },
+            {
+              "name": "refreshed_at",
+              "type": "timestamp",
+              "nullable": false,
+              "metadata": {}
+            }
+          ]
+        },
+        "derived_columns": []
+      }
+    },
+    "files": {
+      "gold_facts.csv": {
+        "rows": 357779,
+        "bytes": 320782670,
+        "sha256": "562668eb1e910df452c90259bb7291ea6fc91be81343ce48cb5236c1c911c48e"
+      },
+      "gold_health_features.csv": {
+        "rows": 990,
+        "bytes": 738111,
+        "sha256": "274ee08266464554a01b888f4a0364264fb5d6b7b5fab618d399adc34b252db2"
+      },
+      "gold_validations.csv": {
+        "rows": 2986,
+        "bytes": 1414776,
+        "sha256": "2e242f69fda2f7a39f8f66f2a9879b6ad6f71465f1a6b753ec9eeccae57c0bd7"
+      },
+      "gold_document_quality.csv": {
+        "rows": 619,
+        "bytes": 244802,
+        "sha256": "934e76288a48ffabcf76a9c99f7a7b30a2117e0894e8c488ccf2e558169860f9"
+      },
+      "gold_extraction_profile_by_period.csv": {
+        "rows": 510,
+        "bytes": 69562,
+        "sha256": "e13fc9ceb9ba7faa076b3ed574ccfbda6eb54a8cc68e7028442109968e33a18f"
+      },
+      "dim_company.csv": {
+        "rows": 100,
+        "bytes": 4016,
+        "sha256": "d8f8d6859bd398c4669f2ecca30c4fa7039356ffd53c8eb377e0e1f20264cc97"
+      },
+      "gold_facts.csv.gz": {
+        "rows": 357779,
+        "bytes": 27362827,
+        "sha256": "efb93567669088815caede47743c2808ec6a58ab7d58076629bb345c27e3cbf2"
+      }
+    }
+  },
+  "health_rows": 990,
+  "unique_business_grain": 990,
+  "latest_year": 2025,
+  "latest_companies": 100,
+  "arithmetic_findings": [],
+  "latest_medians": {
+    "roa_average_assets": 0.04453493,
+    "roe_average_equity": 0.1363351,
+    "liabilities_to_assets": 0.59256146
+  },
+  "pages": [
+    "Executive Overview",
+    "Sector Comparison",
+    "Company Detail",
+    "Cash Flow",
+    "Data Quality",
+    "Facts and Lineage"
+  ],
+  "validation_rule_aliases": {
+    "assets_equals_sources": "assets_equals_total_funding",
+    "current_plus_noncurrent_assets": "assets_equals_current_plus_noncurrent"
+  },
+  "boundary": "Legacy rows remain identifiable. No synthetic financial values. Corpus publication dates do not filter financial periods."
+}
